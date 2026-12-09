@@ -1,0 +1,1869 @@
+{
+    "number": "14",
+    "title": "Message Brokers and Queues",
+    "text": " So this one let's talk about our synchronous processing. So user center request and you immediately handle it is an example of synchronous programming. So this is what typically happens when you load your Instagram feed, you made a request to the Instagram API. Instagram API went to the database, grabbed the feed and immediately sent you the response. This is synchronous communication happening between you and Instagram back at. Right? When you're logging into a website that is also synchronous given your email and password, your website is logging in that is synchronous payments that you make are synchronous. Among its debited from one created to other example of synchronous system. So most interactions that we do on the web, they are all synchronous in nature. But there are some things that should not be done in a synchronous way. For example, speeding up a virtual machine. Let's say you are spinning up an EC2 server. Let's say hypothetically spinning up an EC2 machine takes 5 minutes. Would you just make an HTTP request to EC2 backend? It's spinning up a virtual machine takes up 5 minutes and you are not getting anything in response. That's not good. You should at least see something like this. You made a request. It's a hey, your request is processing. Right? Behind us it can go and create the EC2 machine. So your HTTP is not blocked on it. This is a synchronous communication. And this is where it's really important. When you do a synchronous communication, it gives you a very good user experience for quote unquote long running task. So let's talk about it in bitmortign how it is achieved. So whenever you're writing an asynchronous code, this is what your flow typically looks like. So your client makes a request. It comes to API server. API server typically registers something in DB hypothetically or at least pushes a task to a message Q or a message broker and immediately responds back to the user. This is typically happening. So let's say you're spinning up an EC2 machine. You made a request to EC2 backend or the AWS console. AWS console made one basic entry that I want to do this and it created a task and put into the broker. Broke from broker, there are worker nodes who are putting or pulling the task out, doing that massive processing and updating the database when it is done. So this is what happens when you spin up a virtual machine. Users are not waiting on that to happen synchronously, but rather user would get a response that hey, request acknowledge. I'm building the EC2 server behind the scenes. You don't have to worry about it. You can go ahead, roam around here or there close the browser. I don't care because when the system is steady, I'll update the status to 10. Right. So what happens is when you get the request, an AWS console makes an entry that hey, I'm spinning up this EC2 machine basic details. It puts and it puts in progress there and it sends a task to broker picked up by workers, then updated same row with from in progress to done. Right. So meanwhile, this is happening. You are not blocked. You can close your browser, you can roam around, you can wait, you can do whatever you want, but you are not waiting for this to be done synchronously. Now, this is the idea of asynchronous programming. So typically long running task like video encoding, decoding, massive encryption decryption, uploading huge amount of time that typically done in an asynchronous way. Right. Things are when you do things in an asynchronous way, it comes with its own set of challenges that we'll talk about, but a really important component that ensures or that enables you to do asynchronous processing is this broker, is this queue that you have. Right. We'll spend some time in this one talking about message queues, engine or other also called message brokers per se. Right. Okay. So message queues or message brokers weren't the same thing. They help services and applications communicate through messages. They're not synchronous communication. These are asynchronous communication. We just saw how easy to service put a message to be consumed by workers and workers doing their job well. Right. This is asynchronous processing. Right. Okay. Where you do this, where you want to have long running task, speeding up a C2 instance, let's say takes five minutes, synchronous processing, why? Because it is a long running task. You cannot let your HTTP request wait until for the five or 10 or 15 minutes. Right. Trigger dependent task on other machines. Let's say when something is done and you want to trigger something after that is also where you can do message passing. Right. Okay. Let's take an example of video processing to understand it better. So whenever we upload a particular video, the video needs to be converted into various resolutions. So for example, if NKBHD uploaded a video, it's a massive video, 1080p and what are like 4K and what not. But now on a cheap device, you cannot watch it because it would consume so much of bandwidth. So that's where you would want to convert that video into 360p, 480p, 720p. So now when your video upload service uploads a video to S3, it pushes a message into a message Q or a message broker. Because SQS, it is AWS offering and rabbit MQ rabbit MQ is a very popular open source message broker example. Right. So when it sends that message to message broker message broker that message is consumed by your video processing service in that message, you send a detail that hey, this was a video uploaded. This is the video ID. This is the one who uploaded a video and what was some basic information that this video processing service would use to process the video and re upload them to S3 in various formats. So for example, when that message is received by a video processing thing, the video processing broker, what they would do from that message, they would know the video ID from video ID, they would know which path on S3 that video lies in. It would download at say video from S3 on this machine. It would create multiple versions of it 360p, 480p, 720p and upload them back to S3. This should not be done synchronously. So that is why doing this our synchronously because this can take its own sweet time. One or two hours of processing. You are not blocked on it. MKBHD can just upload 180p and just go away. Right? Browser close, mobile app close, what not. Because behind us in this our synchronous processing is done and is taken care by re uploading the multiple resolutions of video on YouTube. This is a classic example of where a synchronous processing fits into the scheme of things. Now when you use a message broker like SQS or RabbitMQ, it's a like a video. They offer you certain guarantees. Let's talk about it. So message brokers as we said it helps us connect two systems. In the previous example, it helped us connect your video upload service to your video processing service. Video upload service uploaded video in the one format that your creator was uploading while processing service took that video and process it. Here we had to notify the video processing service today. A new video is uploaded, go process it. This notification was done by passing a message through this message broker. Right? One key advantage of using a broker is your broker buffers the message. Because now what happens is in this broker that you have, you can put in hundreds of messages. The messages would be lying here. They will not be disappearing. The message would be lying over here. Then someone can pick that up as their own sweet pace and do that processing. Let's take an example. Let's say I have an order service where I want to send emails to everyone who has placed an order on my system. Let's say there is a very high traffic for my order service. A lot of entries got created and I want to send email to every single one of them. So when I got a lot of order service, classic notification use case, I would put messages in this broker. Sorry, I put messages in this broker. The messages are buffered. Now I would have an email sender which is consumer which is pulling the message out from this broker and making call to your email API to send email to users. Right? Now here what can happen is your messages are still lying here without any problem. While our email sender is slowly consuming one at a time and sending the email notification to the users. Right? Now this can put the data and you can continue doing other work. While I am slowly processing all of these messages and sending email to whatever people I want to. Right? This is the idea. Your message brokers can very easily buffer a lot of messages and then your consumers can consume it at their own sweet pace. The next one. How long would a buffer retain the message? It's typically configurable. SQS offers you 14 days of maximum thing. I'd have changed because they are also evolving. So they like every broker has some sort of expirations. That I can hold messages for 14 days after that messages would keep on you because it cannot permanently do that. But it would give you a long enough duration to buck for your message over here that hey, any message whatever you get please proceed within 14 days otherwise I'm deleting the message. So that is configurable when you start your rabbit time queue or something will get this as a configuration that hey, this is the retention period that I would want to configure for my messages. The next one is a very interesting feature that your brokers can req the messages if not deleted. So here, think about it. Let's say I wanted to send notification. Email notification. Someone placed an order sent an email. It wanted to send an email notification. So it pushed a message over here which should have been consumed by your email center. But now what has happened? The message was consumed by email center but before it could make an API call it crashed. Now what happens? The message was consumed but email was not sent. That's wrong. Right? So now what happens is in this case every broker has different ways of handling it. But in a common sense what happens is broker gives you APIs to call to delete a particular message. So what you typically do is when you consume the message you send whatever you want to and then you delete a message. So when someone says that I read the message from a broker does not mean that a message is deleted from the broker. Message is still there. You have to explicitly consume and then delete the message from the broker. This way what happens is you are ensuring that you have done processing from message and then you are explicitly deleting it. Now what happens when you before deleting you are killing like your job killed. So then what happens is after some point in time after some time period whatever time is like it's configurable the message would reappear at the head of the queue later to be consumed by some other consumer. The idea being that it's never that you because you did not delete the message the message is permanently gone. You did not delete a message so it would show up after some time that is visibility time out. You have to use this property. It has something different but explore them. It will have fun doing it. But this is the beauty of it that because you are requested to delete the message when you are done processing which means that even if before you could process if a process crashed the message after some time would reappear at the head and then you can reprocess the message easily. That's the beauty of message brokers. This is where it ensures that you process and delete every single message that you should have consumed and you are the one in control of that. But very interesting side effect that it is possible that you consume the message you made an email API you send the email to the user but before you could delete the message your process crashed. So after some time the message would reappear again because you did you could not delete the last time. So some of your users might get email twice. So whenever you are designing a system with a message broker or a message queue always or always be very of the fact that some messages might be delivered to you more than once and you should be okay with that. Your logic that business logic your processing logic should handle that right. This is a side effect but it is very rare to happen a lot of things have pretty nice uptime but still edge case is edge case you still need to prepare yourself that hey I might receive a message multiple time. So in case you would so you depending on the logic that you are writing in your processing you need to handle that situation well right. Okay. Now a typical flow a typical flow while using a message queue let's say I want to subtitle a system I'm just taking various examples to have a very to help you build a very concrete understanding of it. So let's say user uploaded a particular video video what uploaded to s3 now what I want to do I want to do auto captioning that hey someone I have a very fancy machine learning algorithm that can understand that can take the audio out of video and can auto caption that can create subtitles out of it. So what I would do is when my video is uploaded or video is published I would send a message into this broker this message is consumed by captioner and then it downloads the videos from s3 updates the subtitles in this database simple right completely creating subtitle should not be done synchronously because it is a time consuming process. So what you are doing you are publishing the video letting people watch it after some time automatically subtitles would start showing up right. This is another case where you are seeing a synchronous processing in action. So whichever thing you can defer whichever thing you can delegate delegate to get the best performance out of it to get the gift a good user experience at the end of it right. Now as part of this message queues few things that I would want you to do as part of exercise first set up a bit MQ locally. Rebit MQ is a very popular open source message queue set it up locally write some code to push the data into rebit MQ and pull the data out of it you'll understand what what happens behind the scenes and more importantly skim through the documentation of rebit MQ to see the kind of features the kind of guarantees it provides and try to play around with that to build a solid understanding if you are on AWS or if you have access to AWS console replace rebit MQ with sqs and play around with the guarantees that it offers you'll understand how to use that system and more importantly build products around it right. So yeah that's all what I wanted to cover in this one I hope you found it interesting hope you found it amazing that's it for this one I'll see you in the next one thanks",
+    "chunks": [
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 0.0,
+            "end": 4.16,
+            "text": " So this one let's talk about our synchronous processing."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 4.16,
+            "end": 10.72,
+            "text": " So user center request and you immediately handle it is an example of synchronous programming."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 10.72,
+            "end": 16.68,
+            "text": " So this is what typically happens when you load your Instagram feed, you made a request"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 16.68,
+            "end": 18.64,
+            "text": " to the Instagram API."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 18.64,
+            "end": 23.96,
+            "text": " Instagram API went to the database, grabbed the feed and immediately sent you the response."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 23.96,
+            "end": 28.96,
+            "text": " This is synchronous communication happening between you and Instagram back at."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 28.96,
+            "end": 29.96,
+            "text": " Right?"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 29.96,
+            "end": 34.76,
+            "text": " When you're logging into a website that is also synchronous given your email and password,"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 34.76,
+            "end": 40.44,
+            "text": " your website is logging in that is synchronous payments that you make are synchronous."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 40.44,
+            "end": 45.120000000000005,
+            "text": " Among its debited from one created to other example of synchronous system."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 45.120000000000005,
+            "end": 49.8,
+            "text": " So most interactions that we do on the web, they are all synchronous in nature."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 49.8,
+            "end": 54.120000000000005,
+            "text": " But there are some things that should not be done in a synchronous way."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 54.120000000000005,
+            "end": 56.64,
+            "text": " For example, speeding up a virtual machine."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 56.64,
+            "end": 59.92,
+            "text": " Let's say you are spinning up an EC2 server."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 59.92,
+            "end": 63.72,
+            "text": " Let's say hypothetically spinning up an EC2 machine takes 5 minutes."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 63.72,
+            "end": 68.36,
+            "text": " Would you just make an HTTP request to EC2 backend?"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 68.36,
+            "end": 72.28,
+            "text": " It's spinning up a virtual machine takes up 5 minutes and you are not getting anything"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 72.28,
+            "end": 73.28,
+            "text": " in response."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 73.28,
+            "end": 75.28,
+            "text": " That's not good."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 75.28,
+            "end": 77.12,
+            "text": " You should at least see something like this."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 77.12,
+            "end": 78.12,
+            "text": " You made a request."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 78.12,
+            "end": 80.96000000000001,
+            "text": " It's a hey, your request is processing."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 80.96000000000001,
+            "end": 81.96000000000001,
+            "text": " Right?"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 81.96000000000001,
+            "end": 85.08,
+            "text": " Behind us it can go and create the EC2 machine."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 85.08,
+            "end": 88.2,
+            "text": " So your HTTP is not blocked on it."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 88.2,
+            "end": 91.16,
+            "text": " This is a synchronous communication."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 91.16,
+            "end": 93.52,
+            "text": " And this is where it's really important."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 93.52,
+            "end": 98.03999999999999,
+            "text": " When you do a synchronous communication, it gives you a very good user experience for"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 98.03999999999999,
+            "end": 100.28,
+            "text": " quote unquote long running task."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 100.28,
+            "end": 104.03999999999999,
+            "text": " So let's talk about it in bitmortign how it is achieved."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 104.03999999999999,
+            "end": 109.8,
+            "text": " So whenever you're writing an asynchronous code, this is what your flow typically looks"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 109.8,
+            "end": 110.8,
+            "text": " like."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 110.8,
+            "end": 113.28,
+            "text": " So your client makes a request."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 113.28,
+            "end": 115.36,
+            "text": " It comes to API server."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 115.36,
+            "end": 121.6,
+            "text": " API server typically registers something in DB hypothetically or at least pushes a task"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 121.6,
+            "end": 128.35999999999999,
+            "text": " to a message Q or a message broker and immediately responds back to the user."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 128.35999999999999,
+            "end": 129.35999999999999,
+            "text": " This is typically happening."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 129.35999999999999,
+            "end": 131.56,
+            "text": " So let's say you're spinning up an EC2 machine."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 131.56,
+            "end": 135.6,
+            "text": " You made a request to EC2 backend or the AWS console."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 135.6,
+            "end": 141.76,
+            "text": " AWS console made one basic entry that I want to do this and it created a task and put"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 141.76,
+            "end": 143.44,
+            "text": " into the broker."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 143.44,
+            "end": 149.2,
+            "text": " Broke from broker, there are worker nodes who are putting or pulling the task out, doing"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 149.2,
+            "end": 153.04,
+            "text": " that massive processing and updating the database when it is done."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 153.04,
+            "end": 156.04,
+            "text": " So this is what happens when you spin up a virtual machine."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 156.04,
+            "end": 162.48,
+            "text": " Users are not waiting on that to happen synchronously, but rather user would get a response that"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 162.48,
+            "end": 163.95999999999998,
+            "text": " hey, request acknowledge."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 163.96,
+            "end": 167.84,
+            "text": " I'm building the EC2 server behind the scenes."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 167.84,
+            "end": 168.88,
+            "text": " You don't have to worry about it."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 168.88,
+            "end": 172.24,
+            "text": " You can go ahead, roam around here or there close the browser."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 172.24,
+            "end": 177.72,
+            "text": " I don't care because when the system is steady, I'll update the status to 10."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 177.72,
+            "end": 178.72,
+            "text": " Right."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 178.72,
+            "end": 183.48000000000002,
+            "text": " So what happens is when you get the request, an AWS console makes an entry that hey, I'm"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 183.48000000000002,
+            "end": 185.44,
+            "text": " spinning up this EC2 machine basic details."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 185.44,
+            "end": 192.4,
+            "text": " It puts and it puts in progress there and it sends a task to broker picked up by workers,"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 192.4,
+            "end": 196.32,
+            "text": " then updated same row with from in progress to done."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 196.32,
+            "end": 197.32,
+            "text": " Right."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 197.32,
+            "end": 199.20000000000002,
+            "text": " So meanwhile, this is happening."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 199.20000000000002,
+            "end": 200.20000000000002,
+            "text": " You are not blocked."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 200.20000000000002,
+            "end": 204.08,
+            "text": " You can close your browser, you can roam around, you can wait, you can do whatever you want,"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 204.08,
+            "end": 207.52,
+            "text": " but you are not waiting for this to be done synchronously."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 207.52,
+            "end": 211.16,
+            "text": " Now, this is the idea of asynchronous programming."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 211.16,
+            "end": 216.64000000000001,
+            "text": " So typically long running task like video encoding, decoding, massive encryption decryption,"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 216.64000000000001,
+            "end": 220.64000000000001,
+            "text": " uploading huge amount of time that typically done in an asynchronous way."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 220.64,
+            "end": 221.64,
+            "text": " Right."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 221.64,
+            "end": 225.64,
+            "text": " Things are when you do things in an asynchronous way, it comes with its own set of challenges"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 225.64,
+            "end": 233.23999999999998,
+            "text": " that we'll talk about, but a really important component that ensures or that enables you"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 233.23999999999998,
+            "end": 237.67999999999998,
+            "text": " to do asynchronous processing is this broker, is this queue that you have."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 237.67999999999998,
+            "end": 238.67999999999998,
+            "text": " Right."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 238.67999999999998,
+            "end": 243.72,
+            "text": " We'll spend some time in this one talking about message queues, engine or other also called"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 243.72,
+            "end": 245.11999999999998,
+            "text": " message brokers per se."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 245.11999999999998,
+            "end": 246.11999999999998,
+            "text": " Right."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 246.11999999999998,
+            "end": 247.11999999999998,
+            "text": " Okay."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 247.12,
+            "end": 251.04,
+            "text": " So message queues or message brokers weren't the same thing."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 251.04,
+            "end": 256.44,
+            "text": " They help services and applications communicate through messages."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 256.44,
+            "end": 257.76,
+            "text": " They're not synchronous communication."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 257.76,
+            "end": 259.56,
+            "text": " These are asynchronous communication."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 259.56,
+            "end": 266.36,
+            "text": " We just saw how easy to service put a message to be consumed by workers and workers doing"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 266.36,
+            "end": 267.68,
+            "text": " their job well."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 267.68,
+            "end": 268.68,
+            "text": " Right."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 268.68,
+            "end": 270.68,
+            "text": " This is asynchronous processing."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 270.68,
+            "end": 271.68,
+            "text": " Right."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 271.68,
+            "end": 272.68,
+            "text": " Okay."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 272.68,
+            "end": 276.16,
+            "text": " Where you do this, where you want to have long running task, speeding up a C2 instance,"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 276.16,
+            "end": 279.08000000000004,
+            "text": " let's say takes five minutes, synchronous processing, why?"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 279.08000000000004,
+            "end": 280.36,
+            "text": " Because it is a long running task."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 280.36,
+            "end": 285.40000000000003,
+            "text": " You cannot let your HTTP request wait until for the five or 10 or 15 minutes."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 285.40000000000003,
+            "end": 286.40000000000003,
+            "text": " Right."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 286.40000000000003,
+            "end": 288.84000000000003,
+            "text": " Trigger dependent task on other machines."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 288.84000000000003,
+            "end": 293.24,
+            "text": " Let's say when something is done and you want to trigger something after that is also"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 293.24,
+            "end": 295.24,
+            "text": " where you can do message passing."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 295.24,
+            "end": 296.24,
+            "text": " Right."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 296.24,
+            "end": 297.24,
+            "text": " Okay."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 297.24,
+            "end": 299.20000000000005,
+            "text": " Let's take an example of video processing to understand it better."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 299.20000000000005,
+            "end": 303.44000000000005,
+            "text": " So whenever we upload a particular video, the video needs to be converted into various"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 303.44000000000005,
+            "end": 304.44000000000005,
+            "text": " resolutions."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 304.44,
+            "end": 310.64,
+            "text": " So for example, if NKBHD uploaded a video, it's a massive video, 1080p and what are like"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 310.64,
+            "end": 312.32,
+            "text": " 4K and what not."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 312.32,
+            "end": 317.24,
+            "text": " But now on a cheap device, you cannot watch it because it would consume so much of bandwidth."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 317.24,
+            "end": 322.56,
+            "text": " So that's where you would want to convert that video into 360p, 480p, 720p."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 322.56,
+            "end": 329.28,
+            "text": " So now when your video upload service uploads a video to S3, it pushes a message into a message"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 329.28,
+            "end": 331.28,
+            "text": " Q or a message broker."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 331.28,
+            "end": 337.17999999999995,
+            "text": " Because SQS, it is AWS offering and rabbit MQ rabbit MQ is a very popular open source message"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 337.17999999999995,
+            "end": 338.17999999999995,
+            "text": " broker example."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 338.17999999999995,
+            "end": 339.17999999999995,
+            "text": " Right."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 339.17999999999995,
+            "end": 344.97999999999996,
+            "text": " So when it sends that message to message broker message broker that message is consumed"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 344.97999999999996,
+            "end": 349.58,
+            "text": " by your video processing service in that message, you send a detail that hey, this was a video"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 349.58,
+            "end": 350.58,
+            "text": " uploaded."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 350.58,
+            "end": 351.58,
+            "text": " This is the video ID."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 351.58,
+            "end": 355.08,
+            "text": " This is the one who uploaded a video and what was some basic information that this video"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 355.08,
+            "end": 360.71999999999997,
+            "text": " processing service would use to process the video and re upload them to S3 in various"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 360.72,
+            "end": 361.72,
+            "text": " formats."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 361.72,
+            "end": 365.92,
+            "text": " So for example, when that message is received by a video processing thing, the video processing"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 365.92,
+            "end": 370.20000000000005,
+            "text": " broker, what they would do from that message, they would know the video ID from video ID,"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 370.20000000000005,
+            "end": 372.88000000000005,
+            "text": " they would know which path on S3 that video lies in."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 372.88000000000005,
+            "end": 376.04,
+            "text": " It would download at say video from S3 on this machine."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 376.04,
+            "end": 382.76000000000005,
+            "text": " It would create multiple versions of it 360p, 480p, 720p and upload them back to S3."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 382.76000000000005,
+            "end": 384.52000000000004,
+            "text": " This should not be done synchronously."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 384.52000000000004,
+            "end": 388.36,
+            "text": " So that is why doing this our synchronously because this can take its own sweet time."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 388.36,
+            "end": 390.36,
+            "text": " One or two hours of processing."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 390.36,
+            "end": 391.36,
+            "text": " You are not blocked on it."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 391.36,
+            "end": 395.36,
+            "text": " MKBHD can just upload 180p and just go away."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 395.36,
+            "end": 396.36,
+            "text": " Right?"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 396.36,
+            "end": 399.0,
+            "text": " Browser close, mobile app close, what not."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 399.0,
+            "end": 404.04,
+            "text": " Because behind us in this our synchronous processing is done and is taken care by re uploading"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 404.04,
+            "end": 408.36,
+            "text": " the multiple resolutions of video on YouTube."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 408.36,
+            "end": 414.16,
+            "text": " This is a classic example of where a synchronous processing fits into the scheme of things."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 414.16,
+            "end": 420.32,
+            "text": " Now when you use a message broker like SQS or RabbitMQ, it's a like a video."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 420.32,
+            "end": 422.56,
+            "text": " They offer you certain guarantees."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 422.56,
+            "end": 423.56,
+            "text": " Let's talk about it."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 423.56,
+            "end": 427.64,
+            "text": " So message brokers as we said it helps us connect two systems."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 427.64,
+            "end": 433.0,
+            "text": " In the previous example, it helped us connect your video upload service to your video processing"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 433.0,
+            "end": 434.0,
+            "text": " service."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 434.0,
+            "end": 439.12,
+            "text": " Video upload service uploaded video in the one format that your creator was uploading while"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 439.12,
+            "end": 442.48,
+            "text": " processing service took that video and process it."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 442.48,
+            "end": 445.71999999999997,
+            "text": " Here we had to notify the video processing service today."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 445.71999999999997,
+            "end": 448.6,
+            "text": " A new video is uploaded, go process it."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 448.6,
+            "end": 454.36,
+            "text": " This notification was done by passing a message through this message broker."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 454.36,
+            "end": 455.36,
+            "text": " Right?"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 455.36,
+            "end": 460.16,
+            "text": " One key advantage of using a broker is your broker buffers the message."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 460.16,
+            "end": 465.56,
+            "text": " Because now what happens is in this broker that you have, you can put in hundreds of messages."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 465.56,
+            "end": 467.36,
+            "text": " The messages would be lying here."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 467.36,
+            "end": 469.44,
+            "text": " They will not be disappearing."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 469.44,
+            "end": 471.76000000000005,
+            "text": " The message would be lying over here."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 471.76000000000005,
+            "end": 476.64000000000004,
+            "text": " Then someone can pick that up as their own sweet pace and do that processing."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 476.64000000000004,
+            "end": 478.08000000000004,
+            "text": " Let's take an example."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 478.08,
+            "end": 484.03999999999996,
+            "text": " Let's say I have an order service where I want to send emails to everyone who has placed"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 484.03999999999996,
+            "end": 485.44,
+            "text": " an order on my system."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 485.44,
+            "end": 488.2,
+            "text": " Let's say there is a very high traffic for my order service."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 488.2,
+            "end": 492.68,
+            "text": " A lot of entries got created and I want to send email to every single one of them."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 492.68,
+            "end": 498.79999999999995,
+            "text": " So when I got a lot of order service, classic notification use case, I would put messages"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 498.79999999999995,
+            "end": 500.79999999999995,
+            "text": " in this broker."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 500.79999999999995,
+            "end": 503.88,
+            "text": " Sorry, I put messages in this broker."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 503.88,
+            "end": 505.47999999999996,
+            "text": " The messages are buffered."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 505.48,
+            "end": 511.20000000000005,
+            "text": " Now I would have an email sender which is consumer which is pulling the message out from this"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 511.20000000000005,
+            "end": 516.8000000000001,
+            "text": " broker and making call to your email API to send email to users."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 516.8000000000001,
+            "end": 517.8000000000001,
+            "text": " Right?"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 517.8000000000001,
+            "end": 522.52,
+            "text": " Now here what can happen is your messages are still lying here without any problem."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 522.52,
+            "end": 527.24,
+            "text": " While our email sender is slowly consuming one at a time and sending the email notification"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 527.24,
+            "end": 528.24,
+            "text": " to the users."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 528.24,
+            "end": 529.24,
+            "text": " Right?"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 529.24,
+            "end": 532.76,
+            "text": " Now this can put the data and you can continue doing other work."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 532.76,
+            "end": 537.96,
+            "text": " While I am slowly processing all of these messages and sending email to whatever people"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 537.96,
+            "end": 538.96,
+            "text": " I want to."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 538.96,
+            "end": 539.96,
+            "text": " Right?"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 539.96,
+            "end": 540.96,
+            "text": " This is the idea."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 540.96,
+            "end": 547.4399999999999,
+            "text": " Your message brokers can very easily buffer a lot of messages and then your consumers"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 547.4399999999999,
+            "end": 550.48,
+            "text": " can consume it at their own sweet pace."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 550.48,
+            "end": 551.48,
+            "text": " The next one."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 551.48,
+            "end": 553.92,
+            "text": " How long would a buffer retain the message?"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 553.92,
+            "end": 555.88,
+            "text": " It's typically configurable."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 555.88,
+            "end": 560.2,
+            "text": " SQS offers you 14 days of maximum thing."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 560.2,
+            "end": 562.4000000000001,
+            "text": " I'd have changed because they are also evolving."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 562.4000000000001,
+            "end": 566.0400000000001,
+            "text": " So they like every broker has some sort of expirations."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 566.0400000000001,
+            "end": 570.36,
+            "text": " That I can hold messages for 14 days after that messages would keep on you because it cannot"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 570.36,
+            "end": 572.24,
+            "text": " permanently do that."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 572.24,
+            "end": 576.76,
+            "text": " But it would give you a long enough duration to buck for your message over here that hey,"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 576.76,
+            "end": 581.1600000000001,
+            "text": " any message whatever you get please proceed within 14 days otherwise I'm deleting the message."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 581.1600000000001,
+            "end": 585.1600000000001,
+            "text": " So that is configurable when you start your rabbit time queue or something will get this"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 585.16,
+            "end": 590.52,
+            "text": " as a configuration that hey, this is the retention period that I would want to configure for my"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 590.52,
+            "end": 591.68,
+            "text": " messages."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 591.68,
+            "end": 597.4,
+            "text": " The next one is a very interesting feature that your brokers can req the messages if not"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 597.4,
+            "end": 598.4,
+            "text": " deleted."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 598.4,
+            "end": 599.4,
+            "text": " So here, think about it."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 599.4,
+            "end": 602.4,
+            "text": " Let's say I wanted to send notification."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 602.4,
+            "end": 603.4,
+            "text": " Email notification."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 603.4,
+            "end": 605.4,
+            "text": " Someone placed an order sent an email."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 605.4,
+            "end": 606.7199999999999,
+            "text": " It wanted to send an email notification."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 606.7199999999999,
+            "end": 611.16,
+            "text": " So it pushed a message over here which should have been consumed by your email center."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 611.16,
+            "end": 612.3199999999999,
+            "text": " But now what has happened?"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 612.32,
+            "end": 619.2,
+            "text": " The message was consumed by email center but before it could make an API call it crashed."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 619.2,
+            "end": 620.36,
+            "text": " Now what happens?"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 620.36,
+            "end": 624.48,
+            "text": " The message was consumed but email was not sent."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 624.48,
+            "end": 625.48,
+            "text": " That's wrong."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 625.48,
+            "end": 626.48,
+            "text": " Right?"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 626.48,
+            "end": 631.5200000000001,
+            "text": " So now what happens is in this case every broker has different ways of handling it."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 631.5200000000001,
+            "end": 638.36,
+            "text": " But in a common sense what happens is broker gives you APIs to call to delete a particular"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 638.36,
+            "end": 639.36,
+            "text": " message."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 639.36,
+            "end": 644.72,
+            "text": " So what you typically do is when you consume the message you send whatever you want to"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 644.72,
+            "end": 646.32,
+            "text": " and then you delete a message."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 646.32,
+            "end": 651.36,
+            "text": " So when someone says that I read the message from a broker does not mean that a message"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 651.36,
+            "end": 653.2,
+            "text": " is deleted from the broker."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 653.2,
+            "end": 654.2,
+            "text": " Message is still there."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 654.2,
+            "end": 660.28,
+            "text": " You have to explicitly consume and then delete the message from the broker."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 660.28,
+            "end": 665.32,
+            "text": " This way what happens is you are ensuring that you have done processing from message and"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 665.32,
+            "end": 667.64,
+            "text": " then you are explicitly deleting it."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 667.64,
+            "end": 673.72,
+            "text": " Now what happens when you before deleting you are killing like your job killed."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 673.72,
+            "end": 677.84,
+            "text": " So then what happens is after some point in time after some time period whatever time is"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 677.84,
+            "end": 682.92,
+            "text": " like it's configurable the message would reappear at the head of the queue later to be consumed"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 682.92,
+            "end": 684.96,
+            "text": " by some other consumer."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 684.96,
+            "end": 690.16,
+            "text": " The idea being that it's never that you because you did not delete the message the message"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 690.16,
+            "end": 691.72,
+            "text": " is permanently gone."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 691.72,
+            "end": 696.52,
+            "text": " You did not delete a message so it would show up after some time that is visibility time"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 696.52,
+            "end": 697.52,
+            "text": " out."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 697.52,
+            "end": 698.52,
+            "text": " You have to use this property."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 698.52,
+            "end": 701.92,
+            "text": " It has something different but explore them."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 701.92,
+            "end": 704.3199999999999,
+            "text": " It will have fun doing it."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 704.3199999999999,
+            "end": 709.4,
+            "text": " But this is the beauty of it that because you are requested to delete the message when"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 709.4,
+            "end": 715.52,
+            "text": " you are done processing which means that even if before you could process if a process"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 715.52,
+            "end": 719.64,
+            "text": " crashed the message after some time would reappear at the head and then you can reprocess"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 719.64,
+            "end": 721.24,
+            "text": " the message easily."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 721.24,
+            "end": 724.1999999999999,
+            "text": " That's the beauty of message brokers."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 724.2,
+            "end": 731.8000000000001,
+            "text": " This is where it ensures that you process and delete every single message that you should"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 731.8000000000001,
+            "end": 735.6800000000001,
+            "text": " have consumed and you are the one in control of that."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 735.6800000000001,
+            "end": 741.1600000000001,
+            "text": " But very interesting side effect that it is possible that you consume the message you made"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 741.1600000000001,
+            "end": 746.0,
+            "text": " an email API you send the email to the user but before you could delete the message your"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 746.0,
+            "end": 747.4000000000001,
+            "text": " process crashed."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 747.4000000000001,
+            "end": 752.0,
+            "text": " So after some time the message would reappear again because you did you could not delete"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 752.0,
+            "end": 753.0,
+            "text": " the last time."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 753.08,
+            "end": 757.52,
+            "text": " So some of your users might get email twice."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 757.52,
+            "end": 764.36,
+            "text": " So whenever you are designing a system with a message broker or a message queue always"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 764.36,
+            "end": 771.04,
+            "text": " or always be very of the fact that some messages might be delivered to you more than once"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 771.04,
+            "end": 772.96,
+            "text": " and you should be okay with that."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 772.96,
+            "end": 778.92,
+            "text": " Your logic that business logic your processing logic should handle that right."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 778.92,
+            "end": 785.0,
+            "text": " This is a side effect but it is very rare to happen a lot of things have pretty nice"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 785.0,
+            "end": 790.9599999999999,
+            "text": " uptime but still edge case is edge case you still need to prepare yourself that hey I might"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 790.9599999999999,
+            "end": 792.68,
+            "text": " receive a message multiple time."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 792.68,
+            "end": 797.8,
+            "text": " So in case you would so you depending on the logic that you are writing in your processing"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 797.8,
+            "end": 801.68,
+            "text": " you need to handle that situation well right."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 801.68,
+            "end": 802.68,
+            "text": " Okay."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 802.68,
+            "end": 808.56,
+            "text": " Now a typical flow a typical flow while using a message queue let's say I want to subtitle"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 808.56,
+            "end": 812.8,
+            "text": " a system I'm just taking various examples to have a very to help you build a very concrete"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 812.8,
+            "end": 814.52,
+            "text": " understanding of it."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 814.52,
+            "end": 818.9599999999999,
+            "text": " So let's say user uploaded a particular video video what uploaded to s3 now what I want"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 818.9599999999999,
+            "end": 823.4799999999999,
+            "text": " to do I want to do auto captioning that hey someone I have a very fancy machine learning"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 823.4799999999999,
+            "end": 827.88,
+            "text": " algorithm that can understand that can take the audio out of video and can auto caption"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 827.88,
+            "end": 830.5999999999999,
+            "text": " that can create subtitles out of it."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 830.5999999999999,
+            "end": 835.8,
+            "text": " So what I would do is when my video is uploaded or video is published I would send a message"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 835.8,
+            "end": 842.7199999999999,
+            "text": " into this broker this message is consumed by captioner and then it downloads the videos"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 842.7199999999999,
+            "end": 849.9599999999999,
+            "text": " from s3 updates the subtitles in this database simple right completely creating subtitle"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 849.9599999999999,
+            "end": 853.16,
+            "text": " should not be done synchronously because it is a time consuming process."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 853.16,
+            "end": 858.0,
+            "text": " So what you are doing you are publishing the video letting people watch it after some"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 858.0,
+            "end": 862.1999999999999,
+            "text": " time automatically subtitles would start showing up right."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 862.2,
+            "end": 867.44,
+            "text": " This is another case where you are seeing a synchronous processing in action."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 867.44,
+            "end": 873.32,
+            "text": " So whichever thing you can defer whichever thing you can delegate delegate to get the best"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 873.32,
+            "end": 878.24,
+            "text": " performance out of it to get the gift a good user experience at the end of it right."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 878.24,
+            "end": 883.2800000000001,
+            "text": " Now as part of this message queues few things that I would want you to do as part of exercise"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 883.2800000000001,
+            "end": 885.84,
+            "text": " first set up a bit MQ locally."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 885.84,
+            "end": 890.96,
+            "text": " Rebit MQ is a very popular open source message queue set it up locally write some code to push"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 890.96,
+            "end": 896.12,
+            "text": " the data into rebit MQ and pull the data out of it you'll understand what what happens"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 896.12,
+            "end": 901.24,
+            "text": " behind the scenes and more importantly skim through the documentation of rebit MQ to"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 901.24,
+            "end": 906.6800000000001,
+            "text": " see the kind of features the kind of guarantees it provides and try to play around with that"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 906.6800000000001,
+            "end": 912.0400000000001,
+            "text": " to build a solid understanding if you are on AWS or if you have access to AWS console"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 912.0400000000001,
+            "end": 916.84,
+            "text": " replace rebit MQ with sqs and play around with the guarantees that it offers you'll understand"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 916.84,
+            "end": 922.2800000000001,
+            "text": " how to use that system and more importantly build products around it right."
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 922.2800000000001,
+            "end": 926.2,
+            "text": " So yeah that's all what I wanted to cover in this one I hope you found it interesting"
+        },
+        {
+            "number": "14",
+            "title": "Message Brokers and Queues",
+            "start": 926.2,
+            "end": 929.6800000000001,
+            "text": " hope you found it amazing that's it for this one I'll see you in the next one thanks"
+        }
+    ]
+}

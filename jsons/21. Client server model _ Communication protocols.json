@@ -1,0 +1,2471 @@
+{
+    "number": "21",
+    "title": "Client server model _ Communication protocols",
+    "text": " So, in this one, let's talk about the client server model. This is one of the most common ways through which two machines talk to each other. One acts as the client who demands something to be done from the server and the server is the one who does the heavy lifting to get it done. For example, client says, hey server, give me the profile with this particular ID. Hey server, please delete the post with this particular ID. Hey server, spin up and easy to instance for me. Hey server, send an email to this user. Hey server, do this. Hey server, do that. Now, the way your client tells the server what needs to be done is what this model describes. So whenever two machines need to talk to each other. So here when I say machine, it could also be our end user's mobile device. It could be web browser. It could be literally anything. So the idea is the way the communication happens between the two is always over the network because what's common between the two machines, the underlying network. So the communication happens over the network between the client and the server. And the two very famous protocols out of which one is more famous than the other that is used to exchange the data between the two is TCP and UDP. UDP, very few use cases use that and it's not really like it's critical for very few set of applications. But most of the communication that you hear about, they're all TCP based communication, which is where we dive deeper into TCP and ignore UDP for now. So almost all applications that you see, almost all web applications, almost all backend APIs that you create, they all listen on web server, web server understands TCP through which over which the communication happens because it is reliable. TCP inherently gives you those properties through which the communication layer between the two is reliable. TCP takes care of retransmission, TCP takes care of quality, TCP takes care of a lot of things. Right? So here some important properties that you definitely need to know about TCP. We do not go very deep into TCP but something that you really, really, really need to know about TCP are number one. The TCP connection requires three way handshake for setup, which means that whenever your client needs to do some or needs to tell server to do something and if there is no connection established between the two, this connection is established with a three way handshake. When I say three way handshake, it means your client sends something to the server, server acknowledges it and then client sends a confirmation. Right? This is protocol specification. But if you understand this closely, you would realize that if two machines are very far from each other, client has to send the packet all over the network to the server, server has to then send an acknowledgement to the client that it is open to service the connection, then the client acknowledges it again. So this three way handshake requires you to do packet movement thrice over the network. So it is expensive. But if you want to use TCP, this needs to be done. So every time a TCP connection is established, this is what is happening behind the scenes, a three way handshake. Right? From that, when the job is done between the client and the server and now either one of them wants to terminate the connection, what happens? There happens a two way teardown which means your client sends something, hey please terminate the connection, servers are okay and connection terminated. So two way handshake for the teardown. So three way for setup, two way for teardown which means that if you are establishing TCP connection every time between your client and the server, three way handshake will always happen two way teardown will always happen upon termination. Okay. So here one key thing to remember, a lot of people think that hey once my request is sent and I get that response, my connection is broke. Not really, not necessarily. The TCP, the TCP protocol does not enforce anything like this. The TCP protocol does not say that hey once you send the data as in the response and it's done. No. The TCP connection does not break immediately after the data is exchanged. It remains as is. It breaks only when there is a network interruption. Due to any reason, if any switch in the network, the actual physical hardware switch I'm talking about, if that flips, that breaks the connection, that reboots. Something like that, if there is a network interruption between your client and the server, that is where the connection is terminated. Number one, number two, when either party client or server wants to terminate a connection, until then the connection remains open forever. Always remember this, your TCP does not enforce a termination. It's up to the involved parties, the client and the server to decide when to terminate or either due to some enforceance or circumstances the network itself terminates or other network itself interrupts the connection. Okay. So TCP is just about establishing the connection and it's about whatever data I can say, I can define any way through which I would want to send the data. TCP creates those packets and sends the data over the network. So TCP takes care of that. Now the way your client can tell server, hey, invoke this API, hey, do this, hey, do that. That protocol is totally up to us. So TCP does not dictate what data can be sent over it. It's up to us on how we want to do it. TCP just takes care of taking the data from one place, putting it into another, or rather chopping it into bytes and sending it and sequencing those bytes and whatnot. These are internals of TCP. You can explore it on your own. But the idea is your TCP does not restrict on what can be sent in it. It's up to you or what we want to do with it. Now a common format which means that when whichever format your client sends the data, your server needs to understand it and in or otherwise oversaw. So for anyone to talk to the server they need to send data in a particular format. Right. This is exactly how humans communicate. If I communicate in a particular language and you do not understand that, then you don't know what to do with it. That exact same thing is what message I am, I am trying to communicate needs to be sent in a particular format to you so that you understand it. This is what a common protocol between us is the common language in this case English. Similarly, a client and a server agrees upon a common language that tells the server what I need to do with that which is in most common cases HTTP. Your client sends an HTTP request. Your server understands that if I get this bytes, if I have this kind of format, it is an HTTP request. So it knows what to do with it and then it does that appropriate things and sends back the response in the HTTP response format which client understands. So HTTP is the common language of communication between your client and the server and it is by far the most common one out there. So HTTP, if we go because HTTP is the most common one, so we need to know it in depth. So HTTP is just a format in which a data is sent from the client to the server. When I say data, it means early quest which means you are telling the server what needs to be done and your server needs to understand. So HTTP is just a format through which you are able to send the data. So HTTP request headers, response headers and what not the body. There is a protocol specification of HTTP that both the parties like a client needs to encode it, send it, server needs to decode it, understand it, do the action, generate the response, send the response to the client, client understands the response and does whatever it needs to do with that. Right. So this is a format. Now this means because TCP does not dictated it only has to be HTTP which means that you can define your own custom format so long as your server understands it as simple as that. For example, if I am writing a simple key value store, I can define my own format. Hey, once the TCP connection is established, I would send GET space K and a slash and as soon as you get slash and understand that is a command and the first word you split it by space, the first thing that you do, the first thing that you get is the command that you would want to run. Second thing is the key that I want you to do with it like whatever arguments that command is. Now this is a format that you defined. So long as a server understands it good enough. HTTP is a common format that most web servers understand which is why the world is working with HTTP but it does not mean that you cannot define your own format. So long as your server supports it, your server understands it, your server knows what to do when it receives a command or a set of input over the TCP connection you are good. Right. So always remember everything, almost everything in computer science is all about abstractions. This has been abstracted. TCP just takes care of sending the data from one place in a reliable way to other. Now what data you send, how that other machine interprets it, it's a RIDEC, it's a TCP's HIDEC. So you can define your own custom format also, you can use HTTP, you can use web sockets, you can use HTTP too, anything. No one cares about it. The idea is so long as your client knows how to send, your server knows how to interpret and get it done good enough. This is something that you should always remember that HTTP is not an enforcement, you can define your own format as well. For example, let me give you a practical example, RIDEC does not use HTTP to get the key, put the key, delete the key. It has defined its own custom format which is optimized for its own use case. So a lot of tools, a lot of databases, a lot of technologies, they defried their own custom formats but then which means that you need to have your own clients to do that. The idea is you keep it agnostic, it's up to you. HTTP is a common way to do it, it's a common way to do it. Right? So in most cases, the HTTP, the APS hours that you write will mostly be an HTTP but it need not be that it can only be an HTTP, be open to other possibilities. Right? Okay. Now, HTTP, as a protocol, have multiple specifications. HTTP 1.1 is by far the most adopted, the world is now some of, part of the world has moved to HTTP 2 and a very small fragment to HTTP 3 but in most cases, you would always see HTTP 1.1 still used very heavily in production which is what will go through the key things that you need to know about HTTP 1.1. HTTP to HTTP 3 are just enhancement on top of it but this is bare minimum that you should definitely know. So HTTP 1.1 is the most commonly used one of the two date. So for a client and server to talk over HTTP, they need to first establish the TCP connection. It can also happen over UDP but in most cases, it is TCP because it is reliable. So now what happens is in HTTP 1.1, your connection is terminated by the web server as part of specification when it sends the response back to the client. So your client, your client wanted to get something done from the server, client created a request, made a request to the server, server received data, server generated response, server send a response to the client and the connection is broken. This is a very common behavior that you see while you write HTTP based web servers. It is typically terminated, it is not an enforcement which is where you see a header like keep it alive or keep alive header just Google about it. So if this header is passed your server would not terminate the connection. So long as the server supports that header but the idea is that typically your connection is broken once you send the request, you get the response to TCP connection is broken. So you almost tend to create a new connection for every request response which is expensive because 3 way handshake 2 way to get down one request, one response. So for one request and one response, we are sending 3 handshake for our creation and 2 handshake for termination. So it gets very expensive but as I said that it is not mandatory that hey I have to always terminate the connection. There are modern web servers that understands the header connection keep alive. So you pass the case connection and value as keep alive in the HTTP header. Google about it in case you are unaware. Very simple thing but Google about it to get a deeper understanding. Now here what happens is when you pass this header while making the request it tells the server to not terminate the connection unless explicitly asked. So this is how your server. So it is up to the server to decide if I want to terminate or not. When it gets keep alive server does not terminate the connection which is what I was saying. That TCP does not enforce a termination of connection. TCP says hey my connection will open forever unless there is an network interruptions or you folks chose to decide to terminate. So your keep alive header is a way for your client to tell the server that hey please not terminate the connection. I might reuse it again. So this is how it looks like. There is no hard bound rules to anything. Everything is flexible in the world of software engineering. Always remember this. Okay. Now the next one that I would like to talk about is web socket. Web socket is the heart and soul of any real time application. So web web socket does is web socket is meant to do by directional communication. Now what is by directional? So over here in HTTP 1.1 what we saw was client had to invoke an API to the server for which it need to establish the TCP connection. Fire the request get the response and terminate the connection. Now that is expensive and here your client had to make a request for a server to do something. Now what it was or wants to proactively send it to the client that could never happen. This is a limitation of having unidirectional communication which is what web socket solves us for. So what web socket solves us? It solves us for proactive communication from the server to the client without client asking for it. I will give a practical example for that. Imagine you are building a messaging application. Instructor messaging, LinkedIn messaging, anything. Now one way for you to receive a new message is hey you have established the connection periodically. You make a call to the backend server to check hey do I have any new message? Do I have any new message? Do I have any new message? Do I have any new message? You keep pinging the server which is short polling. You are polling the server to see if there is something new for you. If you have something new for you image it is rendering it in the UI. The message you get in the response and you render it in the UI right? That is one way to do it. But if you look carefully, making requests every few seconds is very expensive. Now to give a very rich user experience, it is always better that your server proactively pushes the incoming messages to the user. This happens or this requires servers to proactively push the reader to the client which is what bi-directional communication is all about and is facilitated by web socket. So if this pictorial representation of it tells exactly what happens behind the scenes. So for web sockets, your client, obviously your client has to initiate a connection to the server because clients, I don't know clients, I think unless the connection is established. Your client establishes the connection with the server. Once the connection, so this is a normal TCP connection. When the TCP connection is established by doing a three way handshake, then the connection is not terminated unless there is a network interaction or both of them decides to terminate. So connection remains as is and the actual data is sent one after another. Any real time message is stock market ticker water. You can build a lot of real time stock for that. But if you look carefully, there is no termination in between unless all the data is sent or until wherever the connection remains open. There is no termination at all. Which means that once the connection is established, all of your latencies are literally transmitting the actual data and getting the actual data. No overhead of anything. So this is why it is used to build real time applications. For example, messaging apps, chat applications, real time experiences, we'll talk about those use cases in some time. But if I were to do this with HTTP 1.1, what would happen? You would have three way handshake, one request, one response, two way teardown, then again three way handshake, one request, one response and then two way teardown. You look closely that here we did so much of actual data transfer rather than worrying about just handshakes for creation and termination. Here every time after use sent request and get response, you have to terminate it and so on and so forth. So this is a very significant overhead when you use HTTP 1.1. When you say, but if there is a problem, then why are we even using HTTP 1.1? Why can't we just use WebSockets for all? Persistent connections are very costly. You should not have because it puts a lot of load on your server. So unless there is a very specific need for you to have those connections open forever, having those persistent connections, it only makes sense when you need them. Otherwise, you don't need it. This is this overhead, a lot of companies, a lot of products just accept because it's fine. Right? Because managing WebSockets is a huge pain. So always remember, where to use WebSockets? Whenever you need anything, quote unquote, real time low latency, this is where WebSockets are your friend. Because this is where your connection is established and then only latency that you encourage for actual data transfer and nothing else. So practical use cases of this is chat. Real time likes on live streams. So let's say some of your favorite celebrity went live on Instagram. There is a small heart button that you press. You tap on it. The cell phone celebrity screen you see, hearts popping out. Right? Real time interaction, which is what is powered through WebSockets. Then stock market takes. If you invest in stock market, you would have seen stock market ticker. Every second you get what is happening in the market and the graph goes up and down and up and down. How that is happening? The backend servers of your favorite app, you're stock trading up like zero, that grew and what not. They're constantly sending data to us. So first your client establishes connection with the backend and then your stock market ticking server, they constantly emit the data to you one after another. Right? So this is why you would use WebSockets. When you want to build real time experience, something where you need server to proactively push to you, that is where you would use WebSockets. Right? So as part of exercise for you to have deeper understanding of WebSockets, HTTP 1.1, I assume all of you have it in case you don't write a simple HTTP Web server. Use Flask, use Django, use your favorite programming language and write a simple, expose a simple HTTP based REST API. Data requires, get a response, code it out. That's where you get deeper understanding. Pick your favorite language and start coding it in. Right? Write a simple to do application that takes the data, puts into DB, gets the data, sends it back to the user, build a small front end, build a small backend to get understanding. Right? But specifically to have deeper into WebSockets, there is a very good library called Socket IO. Almost everyone uses that. So try to build a chat application in Socket IO. You can find a ton of tutorials about building chat applications using Socket IO. Do that. Do that. And you see, you would see the benefits of having real time communication. You would see the stark differences that come in when you are proactively sending data from the server to the client without client requesting for it. And you'd see how real time, how great the user experience becomes. Right? I would highly, highly, highly recommend you to implement this. Understand what Socket IO is. You might want to go, like, you may use other languages, but JavaScript preferable. You will find a ton of tutorials around it. JavaScript plus Socket IO. Like, maybe a MongoDB in backend. Even if you don't want to add data, it's fine. But at least build a simple chat application using Socket IO. It would solidify a lot of concepts in your head. Right? And yeah, this is all what I wanted to cover in this one. I hope you found it interesting. Hope you found it. I'm using that set for this one. I'll see you in the next one. Thanks a lot.",
+    "chunks": [
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 0.0,
+            "end": 3.44,
+            "text": " So, in this one, let's talk about the client server model."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 3.44,
+            "end": 7.68,
+            "text": " This is one of the most common ways through which two machines talk to each other."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 7.68,
+            "end": 12.08,
+            "text": " One acts as the client who demands something to be done from the server and the server is"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 12.08,
+            "end": 14.64,
+            "text": " the one who does the heavy lifting to get it done."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 14.64,
+            "end": 19.52,
+            "text": " For example, client says, hey server, give me the profile with this particular ID."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 19.52,
+            "end": 22.400000000000002,
+            "text": " Hey server, please delete the post with this particular ID."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 22.400000000000002,
+            "end": 24.72,
+            "text": " Hey server, spin up and easy to instance for me."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 24.72,
+            "end": 26.88,
+            "text": " Hey server, send an email to this user."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 26.88,
+            "end": 27.88,
+            "text": " Hey server, do this."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 27.88,
+            "end": 29.2,
+            "text": " Hey server, do that."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 29.2,
+            "end": 37.2,
+            "text": " Now, the way your client tells the server what needs to be done is what this model describes."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 37.2,
+            "end": 39.76,
+            "text": " So whenever two machines need to talk to each other."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 39.76,
+            "end": 43.2,
+            "text": " So here when I say machine, it could also be our end user's mobile device."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 43.2,
+            "end": 44.2,
+            "text": " It could be web browser."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 44.2,
+            "end": 46.04,
+            "text": " It could be literally anything."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 46.04,
+            "end": 50.96,
+            "text": " So the idea is the way the communication happens between the two is always over the network"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 50.96,
+            "end": 54.64,
+            "text": " because what's common between the two machines, the underlying network."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 54.64,
+            "end": 59.76,
+            "text": " So the communication happens over the network between the client and the server."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 59.76,
+            "end": 64.6,
+            "text": " And the two very famous protocols out of which one is more famous than the other that is"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 64.6,
+            "end": 68.96000000000001,
+            "text": " used to exchange the data between the two is TCP and UDP."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 68.96000000000001,
+            "end": 74.8,
+            "text": " UDP, very few use cases use that and it's not really like it's critical for very few"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 74.8,
+            "end": 76.12,
+            "text": " set of applications."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 76.12,
+            "end": 80.88,
+            "text": " But most of the communication that you hear about, they're all TCP based communication,"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 80.88,
+            "end": 85.47999999999999,
+            "text": " which is where we dive deeper into TCP and ignore UDP for now."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 85.47999999999999,
+            "end": 91.11999999999999,
+            "text": " So almost all applications that you see, almost all web applications, almost all backend APIs"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 91.11999999999999,
+            "end": 95.72,
+            "text": " that you create, they all listen on web server, web server understands TCP through which"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 95.72,
+            "end": 99.75999999999999,
+            "text": " over which the communication happens because it is reliable."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 99.75999999999999,
+            "end": 105.19999999999999,
+            "text": " TCP inherently gives you those properties through which the communication layer between"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 105.19999999999999,
+            "end": 106.8,
+            "text": " the two is reliable."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 106.8,
+            "end": 111.44,
+            "text": " TCP takes care of retransmission, TCP takes care of quality, TCP takes care of a lot of"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 111.44,
+            "end": 112.44,
+            "text": " things."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 112.44,
+            "end": 113.44,
+            "text": " Right?"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 113.44,
+            "end": 116.72,
+            "text": " So here some important properties that you definitely need to know about TCP."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 116.72,
+            "end": 121.08,
+            "text": " We do not go very deep into TCP but something that you really, really, really need to know"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 121.08,
+            "end": 123.96,
+            "text": " about TCP are number one."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 123.96,
+            "end": 131.0,
+            "text": " The TCP connection requires three way handshake for setup, which means that whenever your client"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 131.0,
+            "end": 135.64,
+            "text": " needs to do some or needs to tell server to do something and if there is no connection"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 135.64,
+            "end": 140.72,
+            "text": " established between the two, this connection is established with a three way handshake."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 140.72,
+            "end": 144.64,
+            "text": " When I say three way handshake, it means your client sends something to the server, server"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 144.64,
+            "end": 147.44,
+            "text": " acknowledges it and then client sends a confirmation."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 147.44,
+            "end": 148.44,
+            "text": " Right?"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 148.44,
+            "end": 150.27999999999997,
+            "text": " This is protocol specification."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 150.27999999999997,
+            "end": 156.23999999999998,
+            "text": " But if you understand this closely, you would realize that if two machines are very far"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 156.23999999999998,
+            "end": 163.6,
+            "text": " from each other, client has to send the packet all over the network to the server, server"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 163.6,
+            "end": 167.6,
+            "text": " has to then send an acknowledgement to the client that it is open to service the connection,"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 167.6,
+            "end": 170.28,
+            "text": " then the client acknowledges it again."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 170.28,
+            "end": 175.88,
+            "text": " So this three way handshake requires you to do packet movement thrice over the network."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 175.88,
+            "end": 178.0,
+            "text": " So it is expensive."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 178.0,
+            "end": 181.88,
+            "text": " But if you want to use TCP, this needs to be done."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 181.88,
+            "end": 187.72,
+            "text": " So every time a TCP connection is established, this is what is happening behind the scenes,"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 187.72,
+            "end": 189.92,
+            "text": " a three way handshake."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 189.92,
+            "end": 190.92,
+            "text": " Right?"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 190.92,
+            "end": 197.67999999999998,
+            "text": " From that, when the job is done between the client and the server and now either one of"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 197.67999999999998,
+            "end": 199.92,
+            "text": " them wants to terminate the connection, what happens?"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 199.92,
+            "end": 205.72,
+            "text": " There happens a two way teardown which means your client sends something, hey please terminate"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 205.72,
+            "end": 208.79999999999998,
+            "text": " the connection, servers are okay and connection terminated."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 208.79999999999998,
+            "end": 212.2,
+            "text": " So two way handshake for the teardown."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 212.2,
+            "end": 217.07999999999998,
+            "text": " So three way for setup, two way for teardown which means that if you are establishing TCP"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 217.08,
+            "end": 222.36,
+            "text": " connection every time between your client and the server, three way handshake will always"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 222.36,
+            "end": 225.60000000000002,
+            "text": " happen two way teardown will always happen upon termination."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 225.60000000000002,
+            "end": 226.60000000000002,
+            "text": " Okay."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 226.60000000000002,
+            "end": 232.28,
+            "text": " So here one key thing to remember, a lot of people think that hey once my request is sent"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 232.28,
+            "end": 234.12,
+            "text": " and I get that response, my connection is broke."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 234.12,
+            "end": 236.04000000000002,
+            "text": " Not really, not necessarily."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 236.04000000000002,
+            "end": 241.68,
+            "text": " The TCP, the TCP protocol does not enforce anything like this."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 241.68,
+            "end": 248.0,
+            "text": " The TCP protocol does not say that hey once you send the data as in the response and it's"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 248.0,
+            "end": 249.0,
+            "text": " done."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 249.0,
+            "end": 250.0,
+            "text": " No."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 250.0,
+            "end": 255.16,
+            "text": " The TCP connection does not break immediately after the data is exchanged."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 255.16,
+            "end": 257.92,
+            "text": " It remains as is."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 257.92,
+            "end": 261.68,
+            "text": " It breaks only when there is a network interruption."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 261.68,
+            "end": 267.2,
+            "text": " Due to any reason, if any switch in the network, the actual physical hardware switch I'm talking"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 267.2,
+            "end": 271.36,
+            "text": " about, if that flips, that breaks the connection, that reboots."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 271.36,
+            "end": 275.48,
+            "text": " Something like that, if there is a network interruption between your client and the server,"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 275.48,
+            "end": 277.44,
+            "text": " that is where the connection is terminated."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 277.44,
+            "end": 283.08000000000004,
+            "text": " Number one, number two, when either party client or server wants to terminate a connection,"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 283.08000000000004,
+            "end": 288.68,
+            "text": " until then the connection remains open forever."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 288.68,
+            "end": 294.16,
+            "text": " Always remember this, your TCP does not enforce a termination."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 294.16,
+            "end": 299.12,
+            "text": " It's up to the involved parties, the client and the server to decide when to terminate or"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 299.12,
+            "end": 304.4,
+            "text": " either due to some enforceance or circumstances the network itself terminates or other network"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 304.4,
+            "end": 308.12,
+            "text": " itself interrupts the connection."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 308.12,
+            "end": 309.36,
+            "text": " Okay."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 309.36,
+            "end": 315.92,
+            "text": " So TCP is just about establishing the connection and it's about whatever data I can say,"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 315.92,
+            "end": 320.08,
+            "text": " I can define any way through which I would want to send the data."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 320.08,
+            "end": 324.44,
+            "text": " TCP creates those packets and sends the data over the network."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 324.44,
+            "end": 326.52,
+            "text": " So TCP takes care of that."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 326.52,
+            "end": 332.84,
+            "text": " Now the way your client can tell server, hey, invoke this API, hey, do this, hey, do"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 332.84,
+            "end": 333.84,
+            "text": " that."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 333.84,
+            "end": 336.52,
+            "text": " That protocol is totally up to us."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 336.52,
+            "end": 340.71999999999997,
+            "text": " So TCP does not dictate what data can be sent over it."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 340.71999999999997,
+            "end": 343.32,
+            "text": " It's up to us on how we want to do it."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 343.32,
+            "end": 348.0,
+            "text": " TCP just takes care of taking the data from one place, putting it into another, or rather"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 348.0,
+            "end": 351.76,
+            "text": " chopping it into bytes and sending it and sequencing those bytes and whatnot."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 351.76,
+            "end": 353.03999999999996,
+            "text": " These are internals of TCP."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 353.03999999999996,
+            "end": 354.68,
+            "text": " You can explore it on your own."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 354.68,
+            "end": 360.28000000000003,
+            "text": " But the idea is your TCP does not restrict on what can be sent in it."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 360.28000000000003,
+            "end": 363.24,
+            "text": " It's up to you or what we want to do with it."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 363.24,
+            "end": 370.28000000000003,
+            "text": " Now a common format which means that when whichever format your client sends the data,"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 370.28000000000003,
+            "end": 375.44,
+            "text": " your server needs to understand it and in or otherwise oversaw."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 375.44,
+            "end": 379.8,
+            "text": " So for anyone to talk to the server they need to send data in a particular format."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 379.8,
+            "end": 380.8,
+            "text": " Right."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 380.8,
+            "end": 382.72,
+            "text": " This is exactly how humans communicate."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 382.72,
+            "end": 387.6,
+            "text": " If I communicate in a particular language and you do not understand that, then you don't"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 387.6,
+            "end": 389.44,
+            "text": " know what to do with it."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 389.44,
+            "end": 396.72,
+            "text": " That exact same thing is what message I am, I am trying to communicate needs to be sent"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 396.72,
+            "end": 400.96000000000004,
+            "text": " in a particular format to you so that you understand it."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 400.96000000000004,
+            "end": 407.32,
+            "text": " This is what a common protocol between us is the common language in this case English."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 407.32,
+            "end": 412.88,
+            "text": " Similarly, a client and a server agrees upon a common language that tells the server"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 412.88,
+            "end": 418.76,
+            "text": " what I need to do with that which is in most common cases HTTP."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 418.76,
+            "end": 421.71999999999997,
+            "text": " Your client sends an HTTP request."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 421.71999999999997,
+            "end": 426.08,
+            "text": " Your server understands that if I get this bytes, if I have this kind of format, it is an"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 426.08,
+            "end": 427.08,
+            "text": " HTTP request."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 427.08,
+            "end": 431.76,
+            "text": " So it knows what to do with it and then it does that appropriate things and sends back the"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 431.76,
+            "end": 435.88,
+            "text": " response in the HTTP response format which client understands."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 435.88,
+            "end": 442.0,
+            "text": " So HTTP is the common language of communication between your client and the server and it is"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 442.0,
+            "end": 444.52,
+            "text": " by far the most common one out there."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 444.52,
+            "end": 450.52,
+            "text": " So HTTP, if we go because HTTP is the most common one, so we need to know it in depth."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 450.52,
+            "end": 458.12,
+            "text": " So HTTP is just a format in which a data is sent from the client to the server."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 458.12,
+            "end": 462.92,
+            "text": " When I say data, it means early quest which means you are telling the server what needs"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 462.92,
+            "end": 465.64,
+            "text": " to be done and your server needs to understand."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 465.64,
+            "end": 470.52,
+            "text": " So HTTP is just a format through which you are able to send the data."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 470.52,
+            "end": 474.15999999999997,
+            "text": " So HTTP request headers, response headers and what not the body."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 474.15999999999997,
+            "end": 480.4,
+            "text": " There is a protocol specification of HTTP that both the parties like a client needs to encode"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 480.4,
+            "end": 488.12,
+            "text": " it, send it, server needs to decode it, understand it, do the action, generate the response, send"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 488.12,
+            "end": 492.64,
+            "text": " the response to the client, client understands the response and does whatever it needs to do"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 492.64,
+            "end": 493.64,
+            "text": " with that."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 493.64,
+            "end": 494.64,
+            "text": " Right."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 494.64,
+            "end": 495.64,
+            "text": " So this is a format."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 495.64,
+            "end": 501.47999999999996,
+            "text": " Now this means because TCP does not dictated it only has to be HTTP which means that you"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 501.47999999999996,
+            "end": 509.12,
+            "text": " can define your own custom format so long as your server understands it as simple as that."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 509.12,
+            "end": 514.72,
+            "text": " For example, if I am writing a simple key value store, I can define my own format."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 514.72,
+            "end": 523.28,
+            "text": " Hey, once the TCP connection is established, I would send GET space K and a slash and as"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 523.28,
+            "end": 528.68,
+            "text": " soon as you get slash and understand that is a command and the first word you split it"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 528.68,
+            "end": 532.56,
+            "text": " by space, the first thing that you do, the first thing that you get is the command that"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 532.56,
+            "end": 534.36,
+            "text": " you would want to run."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 534.36,
+            "end": 539.48,
+            "text": " Second thing is the key that I want you to do with it like whatever arguments that command"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 539.48,
+            "end": 540.48,
+            "text": " is."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 540.48,
+            "end": 543.04,
+            "text": " Now this is a format that you defined."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 543.04,
+            "end": 546.3199999999999,
+            "text": " So long as a server understands it good enough."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 546.3199999999999,
+            "end": 551.72,
+            "text": " HTTP is a common format that most web servers understand which is why the world is working"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 551.72,
+            "end": 556.32,
+            "text": " with HTTP but it does not mean that you cannot define your own format."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 556.32,
+            "end": 561.1600000000001,
+            "text": " So long as your server supports it, your server understands it, your server knows what to"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 561.1600000000001,
+            "end": 568.12,
+            "text": " do when it receives a command or a set of input over the TCP connection you are good."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 568.12,
+            "end": 569.12,
+            "text": " Right."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 569.12,
+            "end": 575.6,
+            "text": " So always remember everything, almost everything in computer science is all about abstractions."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 575.6,
+            "end": 576.6,
+            "text": " This has been abstracted."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 576.6,
+            "end": 582.24,
+            "text": " TCP just takes care of sending the data from one place in a reliable way to other."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 582.24,
+            "end": 587.36,
+            "text": " Now what data you send, how that other machine interprets it, it's a RIDEC, it's a TCP's"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 587.36,
+            "end": 588.36,
+            "text": " HIDEC."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 588.36,
+            "end": 592.9200000000001,
+            "text": " So you can define your own custom format also, you can use HTTP, you can use web sockets,"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 592.9200000000001,
+            "end": 595.76,
+            "text": " you can use HTTP too, anything."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 595.76,
+            "end": 597.36,
+            "text": " No one cares about it."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 597.36,
+            "end": 601.88,
+            "text": " The idea is so long as your client knows how to send, your server knows how to interpret"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 601.88,
+            "end": 604.6,
+            "text": " and get it done good enough."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 604.6,
+            "end": 610.36,
+            "text": " This is something that you should always remember that HTTP is not an enforcement, you can"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 610.36,
+            "end": 612.52,
+            "text": " define your own format as well."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 612.52,
+            "end": 618.6800000000001,
+            "text": " For example, let me give you a practical example, RIDEC does not use HTTP to get the key, put"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 618.6800000000001,
+            "end": 619.9200000000001,
+            "text": " the key, delete the key."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 619.9200000000001,
+            "end": 624.4,
+            "text": " It has defined its own custom format which is optimized for its own use case."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 624.4,
+            "end": 629.4,
+            "text": " So a lot of tools, a lot of databases, a lot of technologies, they defried their own custom"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 629.4,
+            "end": 632.84,
+            "text": " formats but then which means that you need to have your own clients to do that."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 632.84,
+            "end": 636.36,
+            "text": " The idea is you keep it agnostic, it's up to you."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 636.36,
+            "end": 639.1600000000001,
+            "text": " HTTP is a common way to do it, it's a common way to do it."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 639.1600000000001,
+            "end": 640.1600000000001,
+            "text": " Right?"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 640.1600000000001,
+            "end": 645.08,
+            "text": " So in most cases, the HTTP, the APS hours that you write will mostly be an HTTP but it need"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 645.08,
+            "end": 649.6,
+            "text": " not be that it can only be an HTTP, be open to other possibilities."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 649.6,
+            "end": 650.6,
+            "text": " Right?"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 650.6,
+            "end": 651.6,
+            "text": " Okay."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 651.6,
+            "end": 655.96,
+            "text": " Now, HTTP, as a protocol, have multiple specifications."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 655.96,
+            "end": 662.08,
+            "text": " HTTP 1.1 is by far the most adopted, the world is now some of, part of the world has moved"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 662.08,
+            "end": 667.7,
+            "text": " to HTTP 2 and a very small fragment to HTTP 3 but in most cases, you would always see"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 667.7,
+            "end": 673.24,
+            "text": " HTTP 1.1 still used very heavily in production which is what will go through the key things"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 673.24,
+            "end": 675.84,
+            "text": " that you need to know about HTTP 1.1."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 675.84,
+            "end": 679.84,
+            "text": " HTTP to HTTP 3 are just enhancement on top of it but this is bare minimum that you should"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 679.84,
+            "end": 681.44,
+            "text": " definitely know."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 681.44,
+            "end": 688.4000000000001,
+            "text": " So HTTP 1.1 is the most commonly used one of the two date."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 688.4,
+            "end": 694.56,
+            "text": " So for a client and server to talk over HTTP, they need to first establish the TCP connection."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 694.56,
+            "end": 699.52,
+            "text": " It can also happen over UDP but in most cases, it is TCP because it is reliable."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 699.52,
+            "end": 708.36,
+            "text": " So now what happens is in HTTP 1.1, your connection is terminated by the web server as part of"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 708.36,
+            "end": 712.48,
+            "text": " specification when it sends the response back to the client."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 712.48,
+            "end": 718.3199999999999,
+            "text": " So your client, your client wanted to get something done from the server, client created a request,"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 718.32,
+            "end": 722.6800000000001,
+            "text": " made a request to the server, server received data, server generated response, server send"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 722.6800000000001,
+            "end": 725.2800000000001,
+            "text": " a response to the client and the connection is broken."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 725.2800000000001,
+            "end": 730.84,
+            "text": " This is a very common behavior that you see while you write HTTP based web servers."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 730.84,
+            "end": 737.0400000000001,
+            "text": " It is typically terminated, it is not an enforcement which is where you see a header like keep it"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 737.0400000000001,
+            "end": 740.6,
+            "text": " alive or keep alive header just Google about it."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 740.6,
+            "end": 745.0400000000001,
+            "text": " So if this header is passed your server would not terminate the connection."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 745.04,
+            "end": 751.28,
+            "text": " So long as the server supports that header but the idea is that typically your connection"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 751.28,
+            "end": 756.3199999999999,
+            "text": " is broken once you send the request, you get the response to TCP connection is broken."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 756.3199999999999,
+            "end": 763.28,
+            "text": " So you almost tend to create a new connection for every request response which is expensive"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 763.28,
+            "end": 767.1999999999999,
+            "text": " because 3 way handshake 2 way to get down one request, one response."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 767.1999999999999,
+            "end": 773.48,
+            "text": " So for one request and one response, we are sending 3 handshake for our creation and"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 773.48,
+            "end": 775.32,
+            "text": " 2 handshake for termination."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 775.32,
+            "end": 780.44,
+            "text": " So it gets very expensive but as I said that it is not mandatory that hey I have to always"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 780.44,
+            "end": 781.84,
+            "text": " terminate the connection."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 781.84,
+            "end": 786.5600000000001,
+            "text": " There are modern web servers that understands the header connection keep alive."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 786.5600000000001,
+            "end": 790.84,
+            "text": " So you pass the case connection and value as keep alive in the HTTP header."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 790.84,
+            "end": 792.84,
+            "text": " Google about it in case you are unaware."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 792.84,
+            "end": 796.32,
+            "text": " Very simple thing but Google about it to get a deeper understanding."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 796.32,
+            "end": 800.12,
+            "text": " Now here what happens is when you pass this header while making the request it tells the"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 800.12,
+            "end": 805.0,
+            "text": " server to not terminate the connection unless explicitly asked."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 805.0,
+            "end": 807.36,
+            "text": " So this is how your server."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 807.36,
+            "end": 810.96,
+            "text": " So it is up to the server to decide if I want to terminate or not."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 810.96,
+            "end": 814.8,
+            "text": " When it gets keep alive server does not terminate the connection which is what I was saying."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 814.8,
+            "end": 818.36,
+            "text": " That TCP does not enforce a termination of connection."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 818.36,
+            "end": 822.64,
+            "text": " TCP says hey my connection will open forever unless there is an network interruptions or"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 822.64,
+            "end": 826.4,
+            "text": " you folks chose to decide to terminate."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 826.4,
+            "end": 830.9599999999999,
+            "text": " So your keep alive header is a way for your client to tell the server that hey please"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 830.9599999999999,
+            "end": 832.04,
+            "text": " not terminate the connection."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 832.04,
+            "end": 835.04,
+            "text": " I might reuse it again."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 835.04,
+            "end": 837.6,
+            "text": " So this is how it looks like."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 837.6,
+            "end": 840.64,
+            "text": " There is no hard bound rules to anything."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 840.64,
+            "end": 843.64,
+            "text": " Everything is flexible in the world of software engineering."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 843.64,
+            "end": 845.12,
+            "text": " Always remember this."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 845.12,
+            "end": 846.12,
+            "text": " Okay."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 846.12,
+            "end": 849.0799999999999,
+            "text": " Now the next one that I would like to talk about is web socket."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 849.0799999999999,
+            "end": 855.0799999999999,
+            "text": " Web socket is the heart and soul of any real time application."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 855.08,
+            "end": 861.76,
+            "text": " So web web socket does is web socket is meant to do by directional communication."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 861.76,
+            "end": 863.5200000000001,
+            "text": " Now what is by directional?"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 863.5200000000001,
+            "end": 870.4000000000001,
+            "text": " So over here in HTTP 1.1 what we saw was client had to invoke an API to the server for"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 870.4000000000001,
+            "end": 873.4000000000001,
+            "text": " which it need to establish the TCP connection."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 873.4000000000001,
+            "end": 876.6800000000001,
+            "text": " Fire the request get the response and terminate the connection."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 876.6800000000001,
+            "end": 882.72,
+            "text": " Now that is expensive and here your client had to make a request for a server to do something."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 882.72,
+            "end": 889.4,
+            "text": " Now what it was or wants to proactively send it to the client that could never happen."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 889.4,
+            "end": 894.2,
+            "text": " This is a limitation of having unidirectional communication which is what web socket solves"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 894.2,
+            "end": 895.28,
+            "text": " us for."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 895.28,
+            "end": 897.0,
+            "text": " So what web socket solves us?"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 897.0,
+            "end": 903.5600000000001,
+            "text": " It solves us for proactive communication from the server to the client without client asking"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 903.5600000000001,
+            "end": 904.5600000000001,
+            "text": " for it."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 904.5600000000001,
+            "end": 906.96,
+            "text": " I will give a practical example for that."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 906.96,
+            "end": 909.32,
+            "text": " Imagine you are building a messaging application."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 909.32,
+            "end": 911.9200000000001,
+            "text": " Instructor messaging, LinkedIn messaging, anything."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 911.92,
+            "end": 918.64,
+            "text": " Now one way for you to receive a new message is hey you have established the connection periodically."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 918.64,
+            "end": 922.16,
+            "text": " You make a call to the backend server to check hey do I have any new message?"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 922.16,
+            "end": 923.4799999999999,
+            "text": " Do I have any new message?"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 923.4799999999999,
+            "end": 924.8,
+            "text": " Do I have any new message?"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 924.8,
+            "end": 926.36,
+            "text": " Do I have any new message?"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 926.36,
+            "end": 929.1999999999999,
+            "text": " You keep pinging the server which is short polling."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 929.1999999999999,
+            "end": 933.04,
+            "text": " You are polling the server to see if there is something new for you."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 933.04,
+            "end": 935.9599999999999,
+            "text": " If you have something new for you image it is rendering it in the UI."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 935.9599999999999,
+            "end": 939.16,
+            "text": " The message you get in the response and you render it in the UI right?"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 939.16,
+            "end": 940.4399999999999,
+            "text": " That is one way to do it."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 940.44,
+            "end": 946.4000000000001,
+            "text": " But if you look carefully, making requests every few seconds is very expensive."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 946.4000000000001,
+            "end": 951.6,
+            "text": " Now to give a very rich user experience, it is always better that your server proactively"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 951.6,
+            "end": 954.9200000000001,
+            "text": " pushes the incoming messages to the user."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 954.9200000000001,
+            "end": 960.1600000000001,
+            "text": " This happens or this requires servers to proactively push the reader to the client which is what"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 960.1600000000001,
+            "end": 965.72,
+            "text": " bi-directional communication is all about and is facilitated by web socket."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 965.72,
+            "end": 972.0,
+            "text": " So if this pictorial representation of it tells exactly what happens behind the scenes."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 972.0,
+            "end": 976.88,
+            "text": " So for web sockets, your client, obviously your client has to initiate a connection to"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 976.88,
+            "end": 980.96,
+            "text": " the server because clients, I don't know clients, I think unless the connection is established."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 980.96,
+            "end": 985.32,
+            "text": " Your client establishes the connection with the server."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 985.32,
+            "end": 987.6,
+            "text": " Once the connection, so this is a normal TCP connection."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 987.6,
+            "end": 993.88,
+            "text": " When the TCP connection is established by doing a three way handshake, then the connection"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 993.88,
+            "end": 998.6,
+            "text": " is not terminated unless there is a network interaction or both of them decides to terminate."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 998.6,
+            "end": 1003.4399999999999,
+            "text": " So connection remains as is and the actual data is sent one after another."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1003.4399999999999,
+            "end": 1005.68,
+            "text": " Any real time message is stock market ticker water."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1005.68,
+            "end": 1007.32,
+            "text": " You can build a lot of real time stock for that."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1007.32,
+            "end": 1013.88,
+            "text": " But if you look carefully, there is no termination in between unless all the data is sent or until"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1013.88,
+            "end": 1015.6,
+            "text": " wherever the connection remains open."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1015.6,
+            "end": 1017.2,
+            "text": " There is no termination at all."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1017.2,
+            "end": 1023.16,
+            "text": " Which means that once the connection is established, all of your latencies are literally transmitting"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1023.16,
+            "end": 1025.8799999999999,
+            "text": " the actual data and getting the actual data."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1025.8799999999999,
+            "end": 1029.0,
+            "text": " No overhead of anything."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1029.0,
+            "end": 1032.0,
+            "text": " So this is why it is used to build real time applications."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1032.0,
+            "end": 1036.6,
+            "text": " For example, messaging apps, chat applications, real time experiences, we'll talk about those"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1036.6,
+            "end": 1038.48,
+            "text": " use cases in some time."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1038.48,
+            "end": 1042.44,
+            "text": " But if I were to do this with HTTP 1.1, what would happen?"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1042.44,
+            "end": 1047.04,
+            "text": " You would have three way handshake, one request, one response, two way teardown, then again"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1047.04,
+            "end": 1050.92,
+            "text": " three way handshake, one request, one response and then two way teardown."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1050.92,
+            "end": 1056.8400000000001,
+            "text": " You look closely that here we did so much of actual data transfer rather than worrying"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1056.8400000000001,
+            "end": 1060.88,
+            "text": " about just handshakes for creation and termination."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1060.88,
+            "end": 1065.8000000000002,
+            "text": " Here every time after use sent request and get response, you have to terminate it and so"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1065.8000000000002,
+            "end": 1066.8000000000002,
+            "text": " on and so forth."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1066.8000000000002,
+            "end": 1070.8400000000001,
+            "text": " So this is a very significant overhead when you use HTTP 1.1."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1070.8400000000001,
+            "end": 1075.4,
+            "text": " When you say, but if there is a problem, then why are we even using HTTP 1.1?"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1075.4,
+            "end": 1078.3600000000001,
+            "text": " Why can't we just use WebSockets for all?"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1078.3600000000001,
+            "end": 1080.3600000000001,
+            "text": " Persistent connections are very costly."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1081.08,
+            "end": 1084.52,
+            "text": " You should not have because it puts a lot of load on your server."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1084.52,
+            "end": 1091.1999999999998,
+            "text": " So unless there is a very specific need for you to have those connections open forever,"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1091.1999999999998,
+            "end": 1094.32,
+            "text": " having those persistent connections, it only makes sense when you need them."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1094.32,
+            "end": 1095.7199999999998,
+            "text": " Otherwise, you don't need it."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1095.7199999999998,
+            "end": 1099.8799999999999,
+            "text": " This is this overhead, a lot of companies, a lot of products just accept because it's"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1099.8799999999999,
+            "end": 1100.8799999999999,
+            "text": " fine."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1100.8799999999999,
+            "end": 1101.8799999999999,
+            "text": " Right?"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1101.8799999999999,
+            "end": 1103.4399999999998,
+            "text": " Because managing WebSockets is a huge pain."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1103.4399999999998,
+            "end": 1106.32,
+            "text": " So always remember, where to use WebSockets?"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1106.32,
+            "end": 1110.8,
+            "text": " Whenever you need anything, quote unquote, real time low latency, this is where WebSockets"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1110.8,
+            "end": 1113.12,
+            "text": " are your friend."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1113.12,
+            "end": 1117.4399999999998,
+            "text": " Because this is where your connection is established and then only latency that you"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1117.4399999999998,
+            "end": 1120.28,
+            "text": " encourage for actual data transfer and nothing else."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1120.28,
+            "end": 1123.56,
+            "text": " So practical use cases of this is chat."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1123.56,
+            "end": 1124.56,
+            "text": " Real time likes on live streams."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1124.56,
+            "end": 1127.36,
+            "text": " So let's say some of your favorite celebrity went live on Instagram."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1127.36,
+            "end": 1129.28,
+            "text": " There is a small heart button that you press."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1129.28,
+            "end": 1130.6,
+            "text": " You tap on it."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1130.6,
+            "end": 1133.8,
+            "text": " The cell phone celebrity screen you see, hearts popping out."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1133.8,
+            "end": 1134.8,
+            "text": " Right?"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1134.8,
+            "end": 1138.96,
+            "text": " Real time interaction, which is what is powered through WebSockets."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1138.96,
+            "end": 1139.96,
+            "text": " Then stock market takes."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1139.96,
+            "end": 1142.8,
+            "text": " If you invest in stock market, you would have seen stock market ticker."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1142.8,
+            "end": 1146.96,
+            "text": " Every second you get what is happening in the market and the graph goes up and down and"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1146.96,
+            "end": 1147.96,
+            "text": " up and down."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1147.96,
+            "end": 1148.96,
+            "text": " How that is happening?"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1148.96,
+            "end": 1153.12,
+            "text": " The backend servers of your favorite app, you're stock trading up like zero, that grew"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1153.12,
+            "end": 1154.12,
+            "text": " and what not."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1154.12,
+            "end": 1155.52,
+            "text": " They're constantly sending data to us."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1155.52,
+            "end": 1159.0,
+            "text": " So first your client establishes connection with the backend and then your stock market"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1159.0,
+            "end": 1164.08,
+            "text": " ticking server, they constantly emit the data to you one after another."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1164.08,
+            "end": 1165.08,
+            "text": " Right?"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1165.08,
+            "end": 1167.1999999999998,
+            "text": " So this is why you would use WebSockets."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1167.1999999999998,
+            "end": 1172.36,
+            "text": " When you want to build real time experience, something where you need server to proactively"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1172.36,
+            "end": 1175.32,
+            "text": " push to you, that is where you would use WebSockets."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1175.32,
+            "end": 1176.32,
+            "text": " Right?"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1176.32,
+            "end": 1182.1599999999999,
+            "text": " So as part of exercise for you to have deeper understanding of WebSockets, HTTP 1.1, I assume"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1182.1599999999999,
+            "end": 1186.12,
+            "text": " all of you have it in case you don't write a simple HTTP Web server."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1186.12,
+            "end": 1189.84,
+            "text": " Use Flask, use Django, use your favorite programming language and write a simple, expose"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1189.84,
+            "end": 1192.52,
+            "text": " a simple HTTP based REST API."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1192.52,
+            "end": 1195.04,
+            "text": " Data requires, get a response, code it out."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1195.04,
+            "end": 1196.28,
+            "text": " That's where you get deeper understanding."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1196.28,
+            "end": 1198.36,
+            "text": " Pick your favorite language and start coding it in."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1198.36,
+            "end": 1199.36,
+            "text": " Right?"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1199.36,
+            "end": 1203.2,
+            "text": " Write a simple to do application that takes the data, puts into DB, gets the data, sends"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1203.2,
+            "end": 1207.8799999999999,
+            "text": " it back to the user, build a small front end, build a small backend to get understanding."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1207.8799999999999,
+            "end": 1208.8799999999999,
+            "text": " Right?"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1208.8799999999999,
+            "end": 1212.48,
+            "text": " But specifically to have deeper into WebSockets, there is a very good library called Socket"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1212.48,
+            "end": 1213.48,
+            "text": " IO."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1213.48,
+            "end": 1214.68,
+            "text": " Almost everyone uses that."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1214.68,
+            "end": 1218.0,
+            "text": " So try to build a chat application in Socket IO."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1218.0,
+            "end": 1223.48,
+            "text": " You can find a ton of tutorials about building chat applications using Socket IO."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1223.48,
+            "end": 1224.48,
+            "text": " Do that."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1224.48,
+            "end": 1225.48,
+            "text": " Do that."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1225.48,
+            "end": 1228.52,
+            "text": " And you see, you would see the benefits of having real time communication."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1228.52,
+            "end": 1234.2,
+            "text": " You would see the stark differences that come in when you are proactively sending data from"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1234.2,
+            "end": 1237.6,
+            "text": " the server to the client without client requesting for it."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1237.6,
+            "end": 1241.2,
+            "text": " And you'd see how real time, how great the user experience becomes."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1241.2,
+            "end": 1242.2,
+            "text": " Right?"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1242.2,
+            "end": 1246.12,
+            "text": " I would highly, highly, highly recommend you to implement this."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1246.12,
+            "end": 1247.12,
+            "text": " Understand what Socket IO is."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1247.12,
+            "end": 1251.2399999999998,
+            "text": " You might want to go, like, you may use other languages, but JavaScript preferable."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1251.2399999999998,
+            "end": 1252.8799999999999,
+            "text": " You will find a ton of tutorials around it."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1252.8799999999999,
+            "end": 1253.8799999999999,
+            "text": " JavaScript plus Socket IO."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1253.8799999999999,
+            "end": 1255.9599999999998,
+            "text": " Like, maybe a MongoDB in backend."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1255.9599999999998,
+            "end": 1258.1999999999998,
+            "text": " Even if you don't want to add data, it's fine."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1258.1999999999998,
+            "end": 1261.4399999999998,
+            "text": " But at least build a simple chat application using Socket IO."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1261.4399999999998,
+            "end": 1264.84,
+            "text": " It would solidify a lot of concepts in your head."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1264.84,
+            "end": 1265.84,
+            "text": " Right?"
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1265.84,
+            "end": 1268.4799999999998,
+            "text": " And yeah, this is all what I wanted to cover in this one."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1268.4799999999998,
+            "end": 1269.4799999999998,
+            "text": " I hope you found it interesting."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1269.4799999999998,
+            "end": 1270.4799999999998,
+            "text": " Hope you found it."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1270.4799999999998,
+            "end": 1271.4799999999998,
+            "text": " I'm using that set for this one."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1271.4799999999998,
+            "end": 1272.4799999999998,
+            "text": " I'll see you in the next one."
+        },
+        {
+            "number": "21",
+            "title": "Client server model _ Communication protocols",
+            "start": 1272.4799999999998,
+            "end": 1273.4799999999998,
+            "text": " Thanks a lot."
+        }
+    ]
+}

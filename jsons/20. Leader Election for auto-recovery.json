@@ -1,0 +1,1022 @@
+{
+    "number": "20",
+    "title": "Leader Election for auto-recovery",
+    "text": " So, one of the most interesting concepts around automatic recovery is doing automatic recovery with leader election. Now, the way I put it is leader election is the base condition of your recursion. Let me talk about it. Hypothetical. Let's say you have a bunch of servers, NetAvServic, STDP request. And now if one of the server goes down, another server comes back up. But who does that? Let's say there is a component called orchestrator. Right? Orchestrator's job is to do that, hey, if one of the server goes down, I'll spill up a new machine and put it behind a load balancer, which is what? This orchestrator is doing. Right? So, this orchestrator is keeping an eye on all the three servers that are behind a load balancer. If one of the server goes down, this orchestrator spends up a new machine and puts it behind a load balancer. Right? Okay. The orchestrator is the one which is keeping an eye on the server. Right? But who's keeping an eye on orchestrator? So you need an orchestrator for the orchestrator. But then who's keeping an eye on that orchestrator? You need another orchestrator for that. So where does it stop? This is where leader election comes in. Leader election is a way for you to auto recover from failures. You need almost zero human intervention. You need zero human intervention to recover from failures like this. This is importance of leader election for automatic recovery. Right? Okay. Let's take an example to understand it really well. So, in a leader fallover setup, instead of having one orchestrator, we would have an orchestrator leader and an orchestrator worker. Right? So we have an orchestrator leader. We have another which is orchestrator worker. An orchestrator worker is the one that is keeping an eye on the servers. Right? If one of them goes down, orchestrator worker is the one that would spin up one and put it behind the load balancer. An orchestrator leader is the one that is keeping an eye on orchestrator workers. In case one of the worker goes down, leader spins up a new worker and makes up a new worker and makes it do the work that an orchestrator worker is supposed to do, which is keeping an eye on this thing. Right? So this is how you are ensuring if this goes down, taken care of, if one of the orchestrator workers goes down, orchestrator leader takes care of. But now, what happens when leader goes down? When leader goes down, which is where all the existing orchestrator workers, they would do leader election and make one of them the leader. And your system automatically recovers. Why? Because now, because you didn't have leader, there was no one to monitor it. Now, one of the workers promoted itself to be the leader, which is where leader election algorithms kick in and distribute systems that is concept of leader election algorithms, just to Google search away, pick your favorite leader election algorithm and make your orchestrator, leaders and workers follow that leader election algorithm. So when any of the workers figures out that a leader does not exist anymore, there would be a leader election algorithm kicked in amongst the workers, electing one of them to be the new leader. And the system again restores because now your system is auto recoverable. Because if one of the back ends up a goes down, orchestrator worker would spin back up. If one of the orchestrator workers, orchestrator worker goes down, orchestrator leader is doing that. And when orchestrator leader goes down, workers run a leader election algorithm and make one of them as the new leader. So here with zero human intervention, you are ensuring very high availability of your system. This is the beauty of leader election. This is where leader election actually comes in and now you understand why I said what I said that leader election is the base condition of recursion because you would have a component to monitor something, but who monitors the one who monitors you need another one, then who does that? Then who does that? Right? Which is where at one point in time you stop and apply leader election. That's the job of leader election. When you configure those systems such that where your system is auto recoverable from a node failure, that's where is the base condition of your recursion. That is exactly where you stop. And now your entire system is basically auto recoverable. You don't need any human intervention whatsoever whatsoever. And your system is just highly recoverable from any sort of failures. And this is where you use leader election for auto recovery from failures. This is a very generic concept. Leader election over there. So what I would encourage you to do is read about leader election. And now you can relate what you're reading about leader election in this context. Why do you need leader election? This is why you need leader election because leader is keeping an eye on worker. Worker is doing the grant work. This is what leader election is all about. This is exactly how you work at your job. You have a manager. You have a bunch of teammates. Manager typically takes care of standup. But if the day manager is absent, one of the employees, one of the team member becomes quote unquote manager and drives the standup. So no matter what happens, your standup never fails to happen. There is always someone stepping up temporarily to become the leader and does that job. If a leader is offered a month, that person will continue to do that. If leader comes back up, he or she can take its place back otherwise it would continue to function. Let this be covered. This person take care of standup. That's exactly how this is modeled. And now you know why you need leader election and where you can put it handy. But where it actually comes in handy. To make your system auto recover from failures is the key job of leader election in general when you put in any distributed system. So read about leader election. Read about leader election algorithm. There are many out there bullies the best one, the most simplest one out there. Read about them. You will have quite a good time doing it. If possible, if possible, it's a stretch. Implement one. It's not really difficult to implement one but try implementing one just for fun. And you don't need distributed systems for that. Just a hack for it. And I also edit in this note. Just a hack for it. That the workers that you would spin up create multiple threads instead of multiple machines. Let each worker be a thread and let one of the thread kill itself. And then with, sorry, not one of the, but let the master thread kill itself or the leader thread kill itself. And then you would see the leader election happening between other threads and one of them becoming the leader. And you can simulate it without having a need of multiple machine and doing distributed system between that. Just use threads to mimic leader election. You'd know how that tick functions and how your system is auto recovering from failure. You'll have very nice time implementing it. Right? And yeah, this is what I wanted to cover about leader election for auto recovery. You see how you need zero human intervention to recover from failures. Yeah. And that's all what I wanted to cover in this one. I hope you found it interesting. I'll see you in the next one. Thanks a lot.",
+    "chunks": [
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 0.0,
+            "end": 7.34,
+            "text": " So, one of the most interesting concepts around automatic recovery is doing automatic recovery"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 7.34,
+            "end": 8.34,
+            "text": " with leader election."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 8.34,
+            "end": 13.84,
+            "text": " Now, the way I put it is leader election is the base condition of your recursion."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 13.84,
+            "end": 14.84,
+            "text": " Let me talk about it."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 14.84,
+            "end": 15.84,
+            "text": " Hypothetical."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 15.84,
+            "end": 21.04,
+            "text": " Let's say you have a bunch of servers, NetAvServic, STDP request."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 21.04,
+            "end": 26.0,
+            "text": " And now if one of the server goes down, another server comes back up."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 26.0,
+            "end": 27.32,
+            "text": " But who does that?"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 27.32,
+            "end": 30.32,
+            "text": " Let's say there is a component called orchestrator."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 30.32,
+            "end": 31.32,
+            "text": " Right?"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 31.32,
+            "end": 36.6,
+            "text": " Orchestrator's job is to do that, hey, if one of the server goes down, I'll spill up a new"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 36.6,
+            "end": 39.44,
+            "text": " machine and put it behind a load balancer, which is what?"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 39.44,
+            "end": 40.44,
+            "text": " This orchestrator is doing."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 40.44,
+            "end": 41.44,
+            "text": " Right?"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 41.44,
+            "end": 45.36,
+            "text": " So, this orchestrator is keeping an eye on all the three servers that are behind a load"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 45.36,
+            "end": 46.36,
+            "text": " balancer."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 46.36,
+            "end": 51.24,
+            "text": " If one of the server goes down, this orchestrator spends up a new machine and puts it behind a"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 51.24,
+            "end": 52.24,
+            "text": " load balancer."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 52.24,
+            "end": 53.24,
+            "text": " Right?"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 53.24,
+            "end": 54.24,
+            "text": " Okay."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 54.24,
+            "end": 57.64,
+            "text": " The orchestrator is the one which is keeping an eye on the server."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 57.64,
+            "end": 58.64,
+            "text": " Right?"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 58.64,
+            "end": 61.0,
+            "text": " But who's keeping an eye on orchestrator?"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 61.0,
+            "end": 63.96,
+            "text": " So you need an orchestrator for the orchestrator."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 63.96,
+            "end": 66.84,
+            "text": " But then who's keeping an eye on that orchestrator?"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 66.84,
+            "end": 68.6,
+            "text": " You need another orchestrator for that."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 68.6,
+            "end": 71.12,
+            "text": " So where does it stop?"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 71.12,
+            "end": 74.28,
+            "text": " This is where leader election comes in."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 74.28,
+            "end": 79.64,
+            "text": " Leader election is a way for you to auto recover from failures."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 79.64,
+            "end": 82.68,
+            "text": " You need almost zero human intervention."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 82.72000000000001,
+            "end": 88.32000000000001,
+            "text": " You need zero human intervention to recover from failures like this."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 88.32000000000001,
+            "end": 91.92,
+            "text": " This is importance of leader election for automatic recovery."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 91.92,
+            "end": 92.92,
+            "text": " Right?"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 92.92,
+            "end": 93.92,
+            "text": " Okay."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 93.92,
+            "end": 96.52000000000001,
+            "text": " Let's take an example to understand it really well."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 96.52000000000001,
+            "end": 104.60000000000001,
+            "text": " So, in a leader fallover setup, instead of having one orchestrator, we would have an orchestrator"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 104.60000000000001,
+            "end": 107.56,
+            "text": " leader and an orchestrator worker."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 107.56,
+            "end": 108.56,
+            "text": " Right?"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 108.56,
+            "end": 109.80000000000001,
+            "text": " So we have an orchestrator leader."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 109.80000000000001,
+            "end": 112.16000000000001,
+            "text": " We have another which is orchestrator worker."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 112.16,
+            "end": 116.6,
+            "text": " An orchestrator worker is the one that is keeping an eye on the servers."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 116.6,
+            "end": 117.6,
+            "text": " Right?"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 117.6,
+            "end": 122.08,
+            "text": " If one of them goes down, orchestrator worker is the one that would spin up one and put it"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 122.08,
+            "end": 123.88,
+            "text": " behind the load balancer."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 123.88,
+            "end": 129.24,
+            "text": " An orchestrator leader is the one that is keeping an eye on orchestrator workers."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 129.24,
+            "end": 137.07999999999998,
+            "text": " In case one of the worker goes down, leader spins up a new worker and makes up a new worker"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 137.07999999999998,
+            "end": 142.0,
+            "text": " and makes it do the work that an orchestrator worker is supposed to do, which is keeping an"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 142.0,
+            "end": 143.0,
+            "text": " eye on this thing."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 143.0,
+            "end": 144.0,
+            "text": " Right?"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 144.0,
+            "end": 149.0,
+            "text": " So this is how you are ensuring if this goes down, taken care of, if one of the orchestrator"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 149.0,
+            "end": 151.64,
+            "text": " workers goes down, orchestrator leader takes care of."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 151.64,
+            "end": 155.0,
+            "text": " But now, what happens when leader goes down?"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 155.0,
+            "end": 159.4,
+            "text": " When leader goes down, which is where all the existing orchestrator workers, they would do"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 159.4,
+            "end": 164.4,
+            "text": " leader election and make one of them the leader."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 164.4,
+            "end": 166.6,
+            "text": " And your system automatically recovers."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 166.6,
+            "end": 167.6,
+            "text": " Why?"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 167.6,
+            "end": 171.76,
+            "text": " Because now, because you didn't have leader, there was no one to monitor it."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 171.76,
+            "end": 175.48,
+            "text": " Now, one of the workers promoted itself to be the leader, which is where leader election"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 175.48,
+            "end": 179.2,
+            "text": " algorithms kick in and distribute systems that is concept of leader election algorithms,"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 179.2,
+            "end": 184.07999999999998,
+            "text": " just to Google search away, pick your favorite leader election algorithm and make your orchestrator,"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 184.07999999999998,
+            "end": 187.88,
+            "text": " leaders and workers follow that leader election algorithm."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 187.88,
+            "end": 194.39999999999998,
+            "text": " So when any of the workers figures out that a leader does not exist anymore, there would"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 194.39999999999998,
+            "end": 200.48,
+            "text": " be a leader election algorithm kicked in amongst the workers, electing one of them to be the"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 200.48,
+            "end": 201.48,
+            "text": " new leader."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 201.48,
+            "end": 207.2,
+            "text": " And the system again restores because now your system is auto recoverable."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 207.2,
+            "end": 211.72,
+            "text": " Because if one of the back ends up a goes down, orchestrator worker would spin back up."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 211.72,
+            "end": 215.79999999999998,
+            "text": " If one of the orchestrator workers, orchestrator worker goes down, orchestrator leader is doing"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 215.79999999999998,
+            "end": 216.79999999999998,
+            "text": " that."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 216.79999999999998,
+            "end": 222.04,
+            "text": " And when orchestrator leader goes down, workers run a leader election algorithm and make one"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 222.04,
+            "end": 224.07999999999998,
+            "text": " of them as the new leader."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 224.07999999999998,
+            "end": 230.16,
+            "text": " So here with zero human intervention, you are ensuring very high availability of your"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 230.16,
+            "end": 231.68,
+            "text": " system."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 231.68,
+            "end": 233.72,
+            "text": " This is the beauty of leader election."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 233.72,
+            "end": 238.16,
+            "text": " This is where leader election actually comes in and now you understand why I said what"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 238.16,
+            "end": 243.16,
+            "text": " I said that leader election is the base condition of recursion because you would have a component"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 243.16,
+            "end": 247.56,
+            "text": " to monitor something, but who monitors the one who monitors you need another one, then who"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 247.56,
+            "end": 248.56,
+            "text": " does that?"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 248.56,
+            "end": 249.56,
+            "text": " Then who does that?"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 249.56,
+            "end": 250.56,
+            "text": " Right?"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 250.56,
+            "end": 254.72,
+            "text": " Which is where at one point in time you stop and apply leader election."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 254.72,
+            "end": 257.0,
+            "text": " That's the job of leader election."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 257.0,
+            "end": 262.84,
+            "text": " When you configure those systems such that where your system is auto recoverable from"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 262.84,
+            "end": 266.84,
+            "text": " a node failure, that's where is the base condition of your recursion."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 266.84,
+            "end": 269.52,
+            "text": " That is exactly where you stop."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 269.52,
+            "end": 274.44,
+            "text": " And now your entire system is basically auto recoverable."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 274.44,
+            "end": 280.32,
+            "text": " You don't need any human intervention whatsoever whatsoever."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 280.32,
+            "end": 285.36,
+            "text": " And your system is just highly recoverable from any sort of failures."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 285.36,
+            "end": 292.28000000000003,
+            "text": " And this is where you use leader election for auto recovery from failures."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 292.28000000000003,
+            "end": 294.28000000000003,
+            "text": " This is a very generic concept."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 294.28000000000003,
+            "end": 295.44,
+            "text": " Leader election over there."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 295.44,
+            "end": 299.12,
+            "text": " So what I would encourage you to do is read about leader election."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 299.12,
+            "end": 304.56,
+            "text": " And now you can relate what you're reading about leader election in this context."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 304.56,
+            "end": 306.6,
+            "text": " Why do you need leader election?"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 306.6,
+            "end": 311.68,
+            "text": " This is why you need leader election because leader is keeping an eye on worker."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 311.68,
+            "end": 314.76,
+            "text": " Worker is doing the grant work."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 314.76,
+            "end": 316.96,
+            "text": " This is what leader election is all about."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 316.96,
+            "end": 319.71999999999997,
+            "text": " This is exactly how you work at your job."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 319.71999999999997,
+            "end": 321.03999999999996,
+            "text": " You have a manager."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 321.03999999999996,
+            "end": 322.68,
+            "text": " You have a bunch of teammates."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 322.68,
+            "end": 324.68,
+            "text": " Manager typically takes care of standup."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 324.68,
+            "end": 331.0,
+            "text": " But if the day manager is absent, one of the employees, one of the team member becomes"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 331.0,
+            "end": 333.76,
+            "text": " quote unquote manager and drives the standup."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 333.76,
+            "end": 337.84,
+            "text": " So no matter what happens, your standup never fails to happen."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 337.84,
+            "end": 344.03999999999996,
+            "text": " There is always someone stepping up temporarily to become the leader and does that job."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 344.04,
+            "end": 348.32,
+            "text": " If a leader is offered a month, that person will continue to do that."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 348.32,
+            "end": 353.56,
+            "text": " If leader comes back up, he or she can take its place back otherwise it would continue"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 353.56,
+            "end": 354.56,
+            "text": " to function."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 354.56,
+            "end": 355.56,
+            "text": " Let this be covered."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 355.56,
+            "end": 357.6,
+            "text": " This person take care of standup."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 357.6,
+            "end": 359.96000000000004,
+            "text": " That's exactly how this is modeled."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 359.96000000000004,
+            "end": 364.12,
+            "text": " And now you know why you need leader election and where you can put it handy."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 364.12,
+            "end": 366.40000000000003,
+            "text": " But where it actually comes in handy."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 366.40000000000003,
+            "end": 372.84000000000003,
+            "text": " To make your system auto recover from failures is the key job of leader election in general"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 372.84,
+            "end": 375.84,
+            "text": " when you put in any distributed system."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 375.84,
+            "end": 377.59999999999997,
+            "text": " So read about leader election."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 377.59999999999997,
+            "end": 379.4,
+            "text": " Read about leader election algorithm."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 379.4,
+            "end": 384.4,
+            "text": " There are many out there bullies the best one, the most simplest one out there."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 384.4,
+            "end": 385.4,
+            "text": " Read about them."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 385.4,
+            "end": 387.84,
+            "text": " You will have quite a good time doing it."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 387.84,
+            "end": 391.44,
+            "text": " If possible, if possible, it's a stretch."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 391.44,
+            "end": 392.44,
+            "text": " Implement one."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 392.44,
+            "end": 397.35999999999996,
+            "text": " It's not really difficult to implement one but try implementing one just for fun."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 397.35999999999996,
+            "end": 400.12,
+            "text": " And you don't need distributed systems for that."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 400.12,
+            "end": 402.12,
+            "text": " Just a hack for it."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 402.12,
+            "end": 404.16,
+            "text": " And I also edit in this note."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 404.16,
+            "end": 405.56,
+            "text": " Just a hack for it."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 405.56,
+            "end": 410.92,
+            "text": " That the workers that you would spin up create multiple threads instead of multiple machines."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 410.92,
+            "end": 416.32,
+            "text": " Let each worker be a thread and let one of the thread kill itself."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 416.32,
+            "end": 422.12,
+            "text": " And then with, sorry, not one of the, but let the master thread kill itself or the leader"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 422.12,
+            "end": 423.72,
+            "text": " thread kill itself."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 423.72,
+            "end": 428.4,
+            "text": " And then you would see the leader election happening between other threads and one of them becoming"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 428.4,
+            "end": 429.4,
+            "text": " the leader."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 429.4,
+            "end": 433.35999999999996,
+            "text": " And you can simulate it without having a need of multiple machine and doing distributed"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 433.35999999999996,
+            "end": 434.67999999999995,
+            "text": " system between that."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 434.67999999999995,
+            "end": 438.4,
+            "text": " Just use threads to mimic leader election."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 438.4,
+            "end": 442.35999999999996,
+            "text": " You'd know how that tick functions and how your system is auto recovering from failure."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 442.35999999999996,
+            "end": 444.67999999999995,
+            "text": " You'll have very nice time implementing it."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 444.67999999999995,
+            "end": 445.67999999999995,
+            "text": " Right?"
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 445.67999999999995,
+            "end": 449.52,
+            "text": " And yeah, this is what I wanted to cover about leader election for auto recovery."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 449.52,
+            "end": 454.03999999999996,
+            "text": " You see how you need zero human intervention to recover from failures."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 454.03999999999996,
+            "end": 455.03999999999996,
+            "text": " Yeah."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 455.03999999999996,
+            "end": 456.47999999999996,
+            "text": " And that's all what I wanted to cover in this one."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 456.47999999999996,
+            "end": 458.03999999999996,
+            "text": " I hope you found it interesting."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 458.04,
+            "end": 460.04,
+            "text": " I'll see you in the next one."
+        },
+        {
+            "number": "20",
+            "title": "Leader Election for auto-recovery",
+            "start": 460.04,
+            "end": 460.52000000000004,
+            "text": " Thanks a lot."
+        }
+    ]
+}

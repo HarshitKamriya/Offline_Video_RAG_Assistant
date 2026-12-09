@@ -1,0 +1,651 @@
+{
+    "number": "16",
+    "title": "Realtime Pubsub",
+    "text": " So, let's talk about real-time pubs. They are very similar to message streams and message brokers, but very different at the same time. So, in case of both message brokers and message streams, they pull the message out from the broker, right? All the message streams. So, either from SQS or Kinesis, the consumers are pulling message out. This gives them the superpower that everyone can move at their own sweet pace while the messages are being buffered. But what real-time pubs have does is they say that, hey, why should you pull if I can push? So, where real-time pubs have come from? Is the fact that if I have a real-time pubs setup and if someone sent an event to real-time pubs serve, the event would be immediately broadcasted to everyone who has subscribed to it. They will not be pulling from it, but instead it would be pushed to all of them who are subscribed to that. A great example for real-time pubs is Redis pubs up. Redis, as a database, typically known as for its caching capabilities, but it also has something called as pubs up, right? So, what it does is on that redis, you can configure, you can subscribe to a channel. And whoever is subscribed to the channel, whenever a publisher publishes on that channel, subscribers would get it immediately. So, subscribers are not pulling from the channel, but rather Redis is pushing the data to the corresponding subscriber. Now, where does it help? This helps in getting things really fast delivered to subscriber, because you don't want to wait for that to pull the data. What if you push it? So, it gives you very low latency communication, because as soon as you get the message, as soon as Redis gets the message, it pushes it to the consumers, and that is brilliant. Because now you can build very low latency applications because of this. A lot of tools, especially messaging apps, use this very well. Practical users of this is when you do message broadcast. So, a lot of servers are connected to the same broker, this Redis pubs up. And now what you can do is when one server pushes the message, Redis responds and sends this message to everyone who is subscribed to this channel. It's literally their push gate rather than them pulling it. A great example, a great, a great, a great, well-willed example for the disc configuration push. For example, let's say a server has changed some configuration. And now you want this configuration to be delivered to every single one of your API servers. So, now what can happen is all API servers can be connected to the same Redis pubs up. When one of the server changes the configuration, it pushes an event into Redis pubs up, which is sent to all the servers, all the servers can handle it. Right? Such a beautiful way to do proactive communication between servers. Redis pubs up is a great tool if you know it how to use well. We will talk about it in detail in one of the systems in the future, but you get this idea. So, now what I want to do, I want all of you to do is do this setup Redis locally. I'm sure you would have it by now, but setup Redis locally, go through Redis pubs up documentation. Once you go through the Redis pubs up documentation, try to run a simple hello world following the documentation, right? Test real time broadcast. Have multiple clients. So, on your terminal, create rather create five or six terminal screens. Make four of the subscribers, one of them publishers. The message onto that channel. You see how immediately all subscribers receive it. Now, an interesting thing that you I want all of you to test is see if you can persist the message. What happens when you send 10 messages and then a new subscriber joins? Would it get all the historical messages or not? We'll find it very amusing. Let me give you a spoiler alert. It does not. So, what it tells us is that Redis real time pubs up do not store anything on it. So, when you're using Redis pubs up and you send data to it, it would immediately broadcast to everyone who is connected at that very moment. It does not store anything. It does not buffer any message. And I would want you all to test it out. Because that's where you understand it. Hey, what's the limitation of the system? The limitation of Redis pubs up is that nothing is buffered over here. Zero buffering. Whenever someone sends a message, whoever is connected and subscribe to that channel at that moment gets it. And if after that someone new joins in and subscribe to that YouTube channel does not mean here she would get all the historical messages. Because Redis does not buffer anything. Right? So, I want you all to practice this exact same thing and understand how things work. This force simple things do that and build an understanding of real time pubs. It has fascinating applications in messaging systems, in doing configuration push. These are two very widely used, very widely used use case of real time pubs, especially using Redis. Right? And this is what I wanted to cover in this one. I hope you found it interesting. Hope you found it amusing. I'll see you the next one. Thanks a ton.",
+    "chunks": [
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 0.0,
+            "end": 3.02,
+            "text": " So, let's talk about real-time pubs."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 3.02,
+            "end": 7.0200000000000005,
+            "text": " They are very similar to message streams and message brokers, but very different at the"
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 7.0200000000000005,
+            "end": 8.02,
+            "text": " same time."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 8.02,
+            "end": 14.66,
+            "text": " So, in case of both message brokers and message streams, they pull the message out from the"
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 14.66,
+            "end": 15.66,
+            "text": " broker, right?"
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 15.66,
+            "end": 16.66,
+            "text": " All the message streams."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 16.66,
+            "end": 21.26,
+            "text": " So, either from SQS or Kinesis, the consumers are pulling message out."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 21.26,
+            "end": 26.78,
+            "text": " This gives them the superpower that everyone can move at their own sweet pace while the messages"
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 26.78,
+            "end": 27.98,
+            "text": " are being buffered."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 28.98,
+            "end": 37.22,
+            "text": " But what real-time pubs have does is they say that, hey, why should you pull if I can push?"
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 37.22,
+            "end": 40.34,
+            "text": " So, where real-time pubs have come from?"
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 40.34,
+            "end": 48.260000000000005,
+            "text": " Is the fact that if I have a real-time pubs setup and if someone sent an event to real-time"
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 48.260000000000005,
+            "end": 53.78,
+            "text": " pubs serve, the event would be immediately broadcasted to everyone who has subscribed to"
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 53.78,
+            "end": 54.78,
+            "text": " it."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 54.78,
+            "end": 61.54,
+            "text": " They will not be pulling from it, but instead it would be pushed to all of them who are"
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 61.54,
+            "end": 62.94,
+            "text": " subscribed to that."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 62.94,
+            "end": 66.98,
+            "text": " A great example for real-time pubs is Redis pubs up."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 66.98,
+            "end": 72.9,
+            "text": " Redis, as a database, typically known as for its caching capabilities, but it also has"
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 72.9,
+            "end": 75.18,
+            "text": " something called as pubs up, right?"
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 75.18,
+            "end": 82.1,
+            "text": " So, what it does is on that redis, you can configure, you can subscribe to a channel."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 82.1,
+            "end": 87.66,
+            "text": " And whoever is subscribed to the channel, whenever a publisher publishes on that channel, subscribers"
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 87.66,
+            "end": 89.66,
+            "text": " would get it immediately."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 89.66,
+            "end": 95.97999999999999,
+            "text": " So, subscribers are not pulling from the channel, but rather Redis is pushing the data"
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 95.97999999999999,
+            "end": 97.94,
+            "text": " to the corresponding subscriber."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 97.94,
+            "end": 99.38,
+            "text": " Now, where does it help?"
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 99.38,
+            "end": 106.78,
+            "text": " This helps in getting things really fast delivered to subscriber, because you don't want"
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 106.78,
+            "end": 109.5,
+            "text": " to wait for that to pull the data."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 109.5,
+            "end": 110.5,
+            "text": " What if you push it?"
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 110.5,
+            "end": 115.94,
+            "text": " So, it gives you very low latency communication, because as soon as you get the message, as"
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 115.94,
+            "end": 122.54,
+            "text": " soon as Redis gets the message, it pushes it to the consumers, and that is brilliant."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 122.54,
+            "end": 125.94,
+            "text": " Because now you can build very low latency applications because of this."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 125.94,
+            "end": 131.02,
+            "text": " A lot of tools, especially messaging apps, use this very well."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 131.02,
+            "end": 133.82,
+            "text": " Practical users of this is when you do message broadcast."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 133.82,
+            "end": 140.22,
+            "text": " So, a lot of servers are connected to the same broker, this Redis pubs up."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 140.22,
+            "end": 145.02,
+            "text": " And now what you can do is when one server pushes the message, Redis responds and sends"
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 145.02,
+            "end": 148.57999999999998,
+            "text": " this message to everyone who is subscribed to this channel."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 148.57999999999998,
+            "end": 152.3,
+            "text": " It's literally their push gate rather than them pulling it."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 152.3,
+            "end": 158.18,
+            "text": " A great example, a great, a great, a great, well-willed example for the disc configuration push."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 158.18,
+            "end": 163.62,
+            "text": " For example, let's say a server has changed some configuration."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 163.62,
+            "end": 167.7,
+            "text": " And now you want this configuration to be delivered to every single one of your API servers."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 167.7,
+            "end": 173.22,
+            "text": " So, now what can happen is all API servers can be connected to the same Redis pubs up."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 173.22,
+            "end": 178.38,
+            "text": " When one of the server changes the configuration, it pushes an event into Redis pubs up, which"
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 178.38,
+            "end": 182.94,
+            "text": " is sent to all the servers, all the servers can handle it."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 182.94,
+            "end": 183.94,
+            "text": " Right?"
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 183.94,
+            "end": 188.22,
+            "text": " Such a beautiful way to do proactive communication between servers."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 188.22,
+            "end": 191.57999999999998,
+            "text": " Redis pubs up is a great tool if you know it how to use well."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 191.57999999999998,
+            "end": 195.78,
+            "text": " We will talk about it in detail in one of the systems in the future, but you get this"
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 195.78,
+            "end": 196.78,
+            "text": " idea."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 196.78,
+            "end": 202.7,
+            "text": " So, now what I want to do, I want all of you to do is do this setup Redis locally."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 202.7,
+            "end": 208.22,
+            "text": " I'm sure you would have it by now, but setup Redis locally, go through Redis pubs up documentation."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 208.22,
+            "end": 213.7,
+            "text": " Once you go through the Redis pubs up documentation, try to run a simple hello world following the"
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 213.7,
+            "end": 215.3,
+            "text": " documentation, right?"
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 215.3,
+            "end": 217.02,
+            "text": " Test real time broadcast."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 217.02,
+            "end": 218.02,
+            "text": " Have multiple clients."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 218.02,
+            "end": 223.3,
+            "text": " So, on your terminal, create rather create five or six terminal screens."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 223.3,
+            "end": 225.86,
+            "text": " Make four of the subscribers, one of them publishers."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 225.86,
+            "end": 227.86,
+            "text": " The message onto that channel."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 227.86,
+            "end": 230.86,
+            "text": " You see how immediately all subscribers receive it."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 230.86,
+            "end": 236.42000000000002,
+            "text": " Now, an interesting thing that you I want all of you to test is see if you can persist"
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 236.42000000000002,
+            "end": 237.42000000000002,
+            "text": " the message."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 237.42000000000002,
+            "end": 242.10000000000002,
+            "text": " What happens when you send 10 messages and then a new subscriber joins?"
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 242.10000000000002,
+            "end": 244.82000000000002,
+            "text": " Would it get all the historical messages or not?"
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 244.82000000000002,
+            "end": 246.54000000000002,
+            "text": " We'll find it very amusing."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 246.54000000000002,
+            "end": 247.78000000000003,
+            "text": " Let me give you a spoiler alert."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 247.78000000000003,
+            "end": 248.78000000000003,
+            "text": " It does not."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 248.78000000000003,
+            "end": 255.26000000000002,
+            "text": " So, what it tells us is that Redis real time pubs up do not store anything on it."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 255.26,
+            "end": 259.65999999999997,
+            "text": " So, when you're using Redis pubs up and you send data to it, it would immediately"
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 259.65999999999997,
+            "end": 263.9,
+            "text": " broadcast to everyone who is connected at that very moment."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 263.9,
+            "end": 265.53999999999996,
+            "text": " It does not store anything."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 265.53999999999996,
+            "end": 268.02,
+            "text": " It does not buffer any message."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 268.02,
+            "end": 271.21999999999997,
+            "text": " And I would want you all to test it out."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 271.21999999999997,
+            "end": 272.21999999999997,
+            "text": " Because that's where you understand it."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 272.21999999999997,
+            "end": 273.94,
+            "text": " Hey, what's the limitation of the system?"
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 273.94,
+            "end": 278.18,
+            "text": " The limitation of Redis pubs up is that nothing is buffered over here."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 278.18,
+            "end": 279.18,
+            "text": " Zero buffering."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 279.18,
+            "end": 284.86,
+            "text": " Whenever someone sends a message, whoever is connected and subscribe to that channel at"
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 284.86,
+            "end": 287.1,
+            "text": " that moment gets it."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 287.1,
+            "end": 291.90000000000003,
+            "text": " And if after that someone new joins in and subscribe to that YouTube channel does not"
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 291.90000000000003,
+            "end": 294.38,
+            "text": " mean here she would get all the historical messages."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 294.38,
+            "end": 296.22,
+            "text": " Because Redis does not buffer anything."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 296.22,
+            "end": 297.22,
+            "text": " Right?"
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 297.22,
+            "end": 303.14,
+            "text": " So, I want you all to practice this exact same thing and understand how things work."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 303.14,
+            "end": 308.46000000000004,
+            "text": " This force simple things do that and build an understanding of real time pubs."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 308.46000000000004,
+            "end": 313.34000000000003,
+            "text": " It has fascinating applications in messaging systems, in doing configuration push."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 313.34,
+            "end": 319.97999999999996,
+            "text": " These are two very widely used, very widely used use case of real time pubs, especially"
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 319.97999999999996,
+            "end": 320.97999999999996,
+            "text": " using Redis."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 320.97999999999996,
+            "end": 321.97999999999996,
+            "text": " Right?"
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 321.97999999999996,
+            "end": 323.29999999999995,
+            "text": " And this is what I wanted to cover in this one."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 323.29999999999995,
+            "end": 324.29999999999995,
+            "text": " I hope you found it interesting."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 324.29999999999995,
+            "end": 325.29999999999995,
+            "text": " Hope you found it amusing."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 325.29999999999995,
+            "end": 326.29999999999995,
+            "text": " I'll see you the next one."
+        },
+        {
+            "number": "16",
+            "title": "Realtime Pubsub",
+            "start": 326.29999999999995,
+            "end": 327.29999999999995,
+            "text": " Thanks a ton."
+        }
+    ]
+}

@@ -1,0 +1,2289 @@
+{
+    "number": "25",
+    "title": "Introduction to Big Data Tools",
+    "text": " So, let's talk about big data processing. This video will act as an introduction to big data. We will form that necessary intuition, that necessary building blocks that would help you understand the entire big data ecosystem. So big data processing is all about a set of tools that help you process data in a distributed fashion. The idea is because one machine is not able, is not capable of processing a huge amount of data. We do divide and conquer. This essentially is big data processing. One machine not able to do something, you distributed, get it done in a like by leveraging a lot of hardware, right? Okay. So companies use this to process massive amount of data and extract insights out of it. Doing models, ML like machine learning models that you have to move data across databases into sales system into advertisement business into what not, right? So all of this is done through big data tools. Big data processing is literally all about processing huge amount of data not just to do sums and counts and mince and max, but also to copy paste data in other place, transform the data, enrich the data. We'll take examples of all of these to understand, right? Okay. The key thing over here is you are all doing it on a commodity hardware. What does commodity hardware mean? Comodity hardware means that these are not specialized hardware. These are normal general purpose computation hardware that you get on any cloud. They are not very specific because specialized hardware are very costly. These are commodity hardware which you can find anywhere. So let's take an example to understand where big data fits it. Let's say I want to count word frequency and let's say I have a one terabyte. Of textual data set, right? Now for each word I want to find out in that one TB of text data set, how many time the word occurred? We'll start with a very simple approach. The very simple approach is you have that entire one TB data set on a machine. You read it character by character. As soon as you encounter a space, you update your in memory hash map or a hash table. You created word and put it in the hash table that word frequency of word plus plus, right? This is what you are doing. This requires you to traverse that entire one TB of text file exactly once. Prepare this hash map, right? Now here the thing is that this is a simple approach that is running in order and time. You would say, but why do you want to make it faster? You are doing it in any way the more really efficient way. But now think of it that it can take like can you make it faster? Can you parallelize it? Because this is something that looks very parallelizable. And hey, instead of me reading from first byte to last byte, can I not just use threads? That hey, if I have let's say 10 threads, it's thread reads one tenth of the text and acts on it. It would be much faster, right? So obviously you are seeing order N. You would say what's better than order N. You have multiple codes on your machine. Do those things in parallel? What's stopping you from doing those things in parallel? Literally nothing. So you can easily parallelize this code and create each thread to handle a chunk of data. Let's say you create 10 threads, each thread would handle 100 GB of data. Problem solved. You get a 10X speed benefit out of it, right? But now think of it. Instead of 1 TV, what if data is 10 TV? Something that cannot fit on one machine. Data is huge. Processing is huge. Computation is something is wrong, right? Computation is huge that is beyond the capability of a particular machine. Now even if it is not, let's say the computation itself is slow and your computation can be parallelized. Should you not do it? Of course you should. Right? Here we just pin up 10 threads. What if I spin up 100 threads? But if you only have to see if you then what will 100 threads do? Nothing. But if you have 10 machines, each machine you spin 2 to threads. You will do overall processing much faster. This is what you are trying to do. You are trying to distribute the computation across multiple machines and get the output sooner than ever. This is where you are leveraging the distributed computational capabilities. Now imagine you do not have a big data processing tool. Let's understand what distributed computing would be. How would you do that? So the idea is that you would want to leverage multiple computers. Each computer has multiple CPUs. You are just leveraging. You are not just using one computer having two or four CPUs. You are having 10 or 20 such machines. So you have large number of CPUs to get those things done. So what you will do is you will split the file into partitions. Let's say 10 partitions each of 100 GB. Your distributed partition across multiple servers. So let's say you have 10 servers. You give a partition to each server. Let each server compute a word frequency independently on that. Then it sends this word frequency to one machine which combines the results and sends back to you the result. This is exactly your distributed computing or big data processing is all about. So the flow would look something like this. Let's say you have four machines to do things. But out of those four machines you make one machine the coordinator. You will not submit job to all of them. You will submit job to one of those machines. That machine would then split the file into partition, put it into each of the word cut, ask it to process that chunk, compute a word frequency map, send it to the coordinator and coordinator will tell the user the job done. So now this coordinator is the one that is coordinating the execution of the job across multiple machines. Gathering the result and sending the result back to the user. Now think about it. What about failures? What if one machine while processing that 100 GB partition crashed? Who will take care of recovery? What who is ensuring the completion? Let's say a machine partially computer, result and send it back. Who takes care of completion? What if this machine never did but it never sent a response? Who takes care of completion then? So someone has to take the browser which is where this coordinator would do. But now think of it. Do we have to write this coordinator every time we want to do this? Can this not be taken care of once by a good open source tool? This is exactly what Big Data tool does. That we just take care of writing the business logic and the tool whichever we are using takes care of failures, recovery, scaling, completion, error reporting, logging, transformation, what not. This is the essence of Big Data processing. One node not able to do that distributing it but who takes care of distribution, who takes care of completion, who ensures everything? The tool ensures. When I say the tool ensures it, one process in the tool ensures it is typically the coordinator process. Every tool has a different terminology FII. The idea is this is where your Big Data tool comes in. Big Data tool makes your life so so so so so simple. Plus when the job is complete, Big Data tool takes care of cleaning up things, cleaning up temporary files and what not making it prepared for the next job that is coming to execute on that. You don't have to worry about it at all. This is where Big Data tool shines. They take care of all the heavy lifting. All the mundane things, the people have implemented it just once, open source it, everyone is just using it. Two very good example of Big Data tools are spark and fling. What are plathora out there? Huge number of tools out there. Each one is also specific niche. These two you should definitely know about. Okay. So what spark does? Spark takes care of large scale data processing. Exactly what I just explained on commodity hardware. One of the spark nodes is the master, everyone else is the worker. They do what you ask them to do. Spark will take care of distribution. Spark will take care of completion. Even if one of the nodes goes down, it would ensure that it is sending it to any other available node to get it answered. For example, in case of word frequency that you are computing, let's have this worker went down. Right. Now this coordinator will know that hey, this worker was responsible for this chunk. I will take this chunk and give it to other worker which is available. So coordinators job is to ensure the completion of it to ensure the thorough completion of the job. Spark does that for you. You don't have to worry about it. That's what spark does. Right. That's the job of the big data processing too. So for example, let's say you want to combine your users database, your orders database, your payments database, your logistic database and put them into a data warehouse like Amazon Redshift. Who will do that? It's huge amount of data that you need to read and put it there. And maybe one database is myc-colvern is postgres, one is MongoDB, one is something else. Spark has connectors for every one of them. You write it like some good open source folks have write it once. You just have to use it. You don't have to rebuild that entire stuff again. Spark will do it for you. Right. So you just write a business logic, read this, read this, read this. This is of your merge, this is of your right it. So it has connectors to all possible databases and all possible warehouses and sinks and whatnot. Right. Spark will do it for you. This is where your big data processing shines. Now imagine one machine reading data from all these database, emerging it, transforming it and putting it very slow. Doing it in a distributed way is so fast. Which is where you level distributed computing through Spark. Spark has native integrations with our native connectors for almost all popular databases out there. Problem solved. You don't have to know the dialect of the database. You just use simple data frames to use that. And that's the beauty of existing big data tools. You don't have to worry about a lot of mundane things. It will take care of completion. It will ensure that no line or no row or no document is missed. That's what it's role is. It would ensure completion no matter what. Right. Okay. Another example. Let's say I have want to have like I let's say I'm getting a lot of events being ingested into Kafka. Some some user facing events. Now what I want to do is I want to enrich those events. Let's say a blog is published. I want to enrich those events with who published the blog? Who did the user make the payment or not? Is this a paid user or not? And then I want to send those events to elastic search so that my CEO can visualize it. Now Spark is the one that will take care of making this call merging it enriching it and what not. You will write that logic. You will write that Spark business logic. But do you get in a distributed way doing it quickly is what Spark would do because this is high throughput thing. One machine will not be able to make two database calls and reach the information make a third database call to update it. This needs to be done in a distributed way which means multiple machines would be there. Who would be reading from the Kafka making call to this database enriching the information putting it into elastic search for visualization by your CEO. This is where big data computing comes in big data computing is not just about doing some things in averages and percentiles and what not. It's about computing anything that you would want to do in a distributed fashion can be taken care by a good distributed processing tool like Spark. Spark is the most famous one out there. So that's why I'm heavily using Spark. But the thing is that there are tons and tons of tools available out there and each tool is also a very niche problem. Just check out Doug DB. Just check out flink, flume, knife, I, Pino. There are huge number of Apache opens or soft as Apache has a plethora of big data processing tools highly recommend you to check them out. You may need to know few of them. Spark is definitely one of them. Everything else is optional but Spark you should definitely know really well. But this is the remains the concept of big data processing no matter which tool you are using. The tool always takes care of distribution and basic problems solving for you like handling mundane tasks ensuring completion ensuring failure ensuring recovery. So that you focus only on the business project. You don't have to reinvent the wheel again. This is exactly what any and every big data engineering tool but data engineering tool will do for you. What you need to know is how to use that tool. So Apache Airflow, Apache Airflow, Airbyte Spark, Hadoop, HDFS for distributed storage, map, reduce, that Pino, NIFI, I can name so many folks who work in the data engineering domain they would easily be able to relate but in case if you are not do a Google search no at least one big data processing tool and my personal recommendation is Apache Spark. So as part of this exercise what I want you to do to understand Spark is set up Spark locally number one. Number two is take some sample data set there are many data sets which are available. Right. You take some sample data sets and write Spark jobs to process those data. It is better to take sales data set. Typically you will find sales data set only but I am being explicit about it. Refer any YouTube channel there is no thing specific there is nothing like best resource right now you are starting up. Pick anyone that you find is okay to understand to start writing. Writing code is more important than finding the best resource out there. Refer to any series on YouTube and just get started to start code it out. Generate insights out of it you'll understand how to work with Spark data frames. You'll understand what Spark actually does. What does it mean when I say it's doing distributed computation? Just do it on local machine you don't need multiple machines even for that. Just do it on local machine to build an understanding. Then once you do this once you get bit of grip on Spark. All right. A Spark job that reads from Apache Kafka for each event it goes to. So here I'm talking about enrichment. So let's say you are getting a block publish event in Kafka. So here what I'm trying you all to do is I'm suggesting you all to connect Spark with Kafka. This is where your stream processing comes in. Spark has streaming. So Spark streaming is a streaming module in Spark that you should definitely know. So what it does is you would connect it with Kafka. It would process things in streams as and when they are happening and you would want to enrich it. For example, let's say you get block published event in Apache Kafka. With some payload as this is user ready. This is blog ID. Now what you should do in a Spark job is you talk to users database and take the user detailed information and put all this information on the disk. So you take this event. You take the user information from it and you publish this data locally on the disk. That's it for each event you are just enriching and putting it on. Ideally you should put it in some database but that's okay. We want to understand Spark streaming. We don't want to understand how to write to a database. That's a simple part. Right. But for you to understand Spark streaming, this is a very good example to get started. So what you need to do just to reiterate. Assume that there are a bunch of events in Kafka around block publish. You have to publish that event in Kafka. Write a Spark job that consumes it. Once you consume it, you enrich it by making call to users DB to get the data. Put that final JSON with users detail in it. So this was your payload. The details that you put it you flush it out to the disk into different JSON files. This is what I want you to do to build a detailed understanding of a batch Spark and Spark streaming that would go a very long way. You would find it very amusing to learn and you have a fun while implementing it. And yes, this is all what I wanted to cover about an intro to big data tools. There are tons of tools available out there. Pick few of them but start with Spark. Most essential of all. Start with Spark. Start with Spark streaming. Everything else is optional. Once you start building an interest on this, you will have a time of your life using it in real systems out there. And yeah, this is all what I wanted to cover in this one. I hope you found it interesting. Hope you found it amusing. That's it for this one. I'll see you in the next one. Thanks a ton.",
+    "chunks": [
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 0.0,
+            "end": 3.84,
+            "text": " So, let's talk about big data processing."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 3.84,
+            "end": 6.6000000000000005,
+            "text": " This video will act as an introduction to big data."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 6.6000000000000005,
+            "end": 11.16,
+            "text": " We will form that necessary intuition, that necessary building blocks that would help you"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 11.16,
+            "end": 14.4,
+            "text": " understand the entire big data ecosystem."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 14.4,
+            "end": 22.64,
+            "text": " So big data processing is all about a set of tools that help you process data in a distributed"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 22.64,
+            "end": 23.64,
+            "text": " fashion."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 23.64,
+            "end": 30.12,
+            "text": " The idea is because one machine is not able, is not capable of processing a huge amount"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 30.12,
+            "end": 31.12,
+            "text": " of data."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 31.12,
+            "end": 33.96,
+            "text": " We do divide and conquer."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 33.96,
+            "end": 37.2,
+            "text": " This essentially is big data processing."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 37.2,
+            "end": 43.480000000000004,
+            "text": " One machine not able to do something, you distributed, get it done in a like by leveraging"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 43.480000000000004,
+            "end": 45.6,
+            "text": " a lot of hardware, right?"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 45.6,
+            "end": 46.6,
+            "text": " Okay."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 46.6,
+            "end": 53.16,
+            "text": " So companies use this to process massive amount of data and extract insights out of it."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 53.16,
+            "end": 59.04,
+            "text": " Doing models, ML like machine learning models that you have to move data across databases"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 59.04,
+            "end": 63.36,
+            "text": " into sales system into advertisement business into what not, right?"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 63.36,
+            "end": 66.24,
+            "text": " So all of this is done through big data tools."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 66.24,
+            "end": 71.08,
+            "text": " Big data processing is literally all about processing huge amount of data not just to do"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 71.08,
+            "end": 76.6,
+            "text": " sums and counts and mince and max, but also to copy paste data in other place, transform"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 76.6,
+            "end": 77.6,
+            "text": " the data, enrich the data."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 77.6,
+            "end": 81.19999999999999,
+            "text": " We'll take examples of all of these to understand, right?"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 81.19999999999999,
+            "end": 82.19999999999999,
+            "text": " Okay."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 82.2,
+            "end": 87.8,
+            "text": " The key thing over here is you are all doing it on a commodity hardware."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 87.8,
+            "end": 89.72,
+            "text": " What does commodity hardware mean?"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 89.72,
+            "end": 92.52000000000001,
+            "text": " Comodity hardware means that these are not specialized hardware."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 92.52000000000001,
+            "end": 96.52000000000001,
+            "text": " These are normal general purpose computation hardware that you get on any cloud."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 96.52000000000001,
+            "end": 100.32000000000001,
+            "text": " They are not very specific because specialized hardware are very costly."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 100.32000000000001,
+            "end": 103.36,
+            "text": " These are commodity hardware which you can find anywhere."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 103.36,
+            "end": 107.44,
+            "text": " So let's take an example to understand where big data fits it."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 107.44,
+            "end": 112.12,
+            "text": " Let's say I want to count word frequency and let's say I have a one terabyte."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 112.4,
+            "end": 114.84,
+            "text": " Of textual data set, right?"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 114.84,
+            "end": 119.24000000000001,
+            "text": " Now for each word I want to find out in that one TB of text data set, how many time the"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 119.24000000000001,
+            "end": 120.24000000000001,
+            "text": " word occurred?"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 120.24000000000001,
+            "end": 122.60000000000001,
+            "text": " We'll start with a very simple approach."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 122.60000000000001,
+            "end": 127.0,
+            "text": " The very simple approach is you have that entire one TB data set on a machine."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 127.0,
+            "end": 129.20000000000002,
+            "text": " You read it character by character."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 129.20000000000002,
+            "end": 134.20000000000002,
+            "text": " As soon as you encounter a space, you update your in memory hash map or a hash table."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 134.20000000000002,
+            "end": 139.16,
+            "text": " You created word and put it in the hash table that word frequency of word plus plus, right?"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 139.16,
+            "end": 140.6,
+            "text": " This is what you are doing."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 140.6,
+            "end": 145.12,
+            "text": " This requires you to traverse that entire one TB of text file exactly once."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 145.12,
+            "end": 147.32,
+            "text": " Prepare this hash map, right?"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 147.32,
+            "end": 153.04,
+            "text": " Now here the thing is that this is a simple approach that is running in order and time."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 153.04,
+            "end": 155.07999999999998,
+            "text": " You would say, but why do you want to make it faster?"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 155.07999999999998,
+            "end": 158.4,
+            "text": " You are doing it in any way the more really efficient way."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 158.4,
+            "end": 162.92,
+            "text": " But now think of it that it can take like can you make it faster?"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 162.92,
+            "end": 164.76,
+            "text": " Can you parallelize it?"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 164.76,
+            "end": 168.64,
+            "text": " Because this is something that looks very parallelizable."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 168.64,
+            "end": 175.16,
+            "text": " And hey, instead of me reading from first byte to last byte, can I not just use threads?"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 175.16,
+            "end": 181.2,
+            "text": " That hey, if I have let's say 10 threads, it's thread reads one tenth of the text and acts"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 181.2,
+            "end": 182.6,
+            "text": " on it."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 182.6,
+            "end": 184.51999999999998,
+            "text": " It would be much faster, right?"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 184.51999999999998,
+            "end": 188.64,
+            "text": " So obviously you are seeing order N. You would say what's better than order N. You have"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 188.64,
+            "end": 190.67999999999998,
+            "text": " multiple codes on your machine."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 190.67999999999998,
+            "end": 192.07999999999998,
+            "text": " Do those things in parallel?"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 192.07999999999998,
+            "end": 194.27999999999997,
+            "text": " What's stopping you from doing those things in parallel?"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 194.27999999999997,
+            "end": 195.27999999999997,
+            "text": " Literally nothing."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 195.28,
+            "end": 202.0,
+            "text": " So you can easily parallelize this code and create each thread to handle a chunk of data."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 202.0,
+            "end": 206.32,
+            "text": " Let's say you create 10 threads, each thread would handle 100 GB of data."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 206.32,
+            "end": 207.32,
+            "text": " Problem solved."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 207.32,
+            "end": 210.56,
+            "text": " You get a 10X speed benefit out of it, right?"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 210.56,
+            "end": 212.28,
+            "text": " But now think of it."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 212.28,
+            "end": 216.08,
+            "text": " Instead of 1 TV, what if data is 10 TV?"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 216.08,
+            "end": 218.48,
+            "text": " Something that cannot fit on one machine."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 218.48,
+            "end": 219.48,
+            "text": " Data is huge."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 219.48,
+            "end": 220.48,
+            "text": " Processing is huge."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 220.48,
+            "end": 222.48,
+            "text": " Computation is something is wrong, right?"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 222.48,
+            "end": 226.95999999999998,
+            "text": " Computation is huge that is beyond the capability of a particular machine."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 226.95999999999998,
+            "end": 233.23999999999998,
+            "text": " Now even if it is not, let's say the computation itself is slow and your computation can be"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 233.23999999999998,
+            "end": 234.23999999999998,
+            "text": " parallelized."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 234.23999999999998,
+            "end": 236.16,
+            "text": " Should you not do it?"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 236.16,
+            "end": 237.56,
+            "text": " Of course you should."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 237.56,
+            "end": 238.56,
+            "text": " Right?"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 238.56,
+            "end": 240.23999999999998,
+            "text": " Here we just pin up 10 threads."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 240.23999999999998,
+            "end": 241.23999999999998,
+            "text": " What if I spin up 100 threads?"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 241.23999999999998,
+            "end": 244.67999999999998,
+            "text": " But if you only have to see if you then what will 100 threads do?"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 244.67999999999998,
+            "end": 245.67999999999998,
+            "text": " Nothing."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 245.67999999999998,
+            "end": 249.79999999999998,
+            "text": " But if you have 10 machines, each machine you spin 2 to threads."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 249.8,
+            "end": 253.16000000000003,
+            "text": " You will do overall processing much faster."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 253.16000000000003,
+            "end": 254.44,
+            "text": " This is what you are trying to do."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 254.44,
+            "end": 260.28000000000003,
+            "text": " You are trying to distribute the computation across multiple machines and get the output"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 260.28000000000003,
+            "end": 262.56,
+            "text": " sooner than ever."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 262.56,
+            "end": 267.12,
+            "text": " This is where you are leveraging the distributed computational capabilities."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 267.12,
+            "end": 269.68,
+            "text": " Now imagine you do not have a big data processing tool."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 269.68,
+            "end": 272.2,
+            "text": " Let's understand what distributed computing would be."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 272.2,
+            "end": 273.52,
+            "text": " How would you do that?"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 273.52,
+            "end": 280.12,
+            "text": " So the idea is that you would want to leverage multiple computers."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 280.12,
+            "end": 282.15999999999997,
+            "text": " Each computer has multiple CPUs."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 282.15999999999997,
+            "end": 283.15999999999997,
+            "text": " You are just leveraging."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 283.15999999999997,
+            "end": 286.79999999999995,
+            "text": " You are not just using one computer having two or four CPUs."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 286.79999999999995,
+            "end": 289.15999999999997,
+            "text": " You are having 10 or 20 such machines."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 289.15999999999997,
+            "end": 292.0,
+            "text": " So you have large number of CPUs to get those things done."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 292.0,
+            "end": 295.59999999999997,
+            "text": " So what you will do is you will split the file into partitions."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 295.59999999999997,
+            "end": 298.4,
+            "text": " Let's say 10 partitions each of 100 GB."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 298.4,
+            "end": 301.4,
+            "text": " Your distributed partition across multiple servers."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 301.4,
+            "end": 302.52,
+            "text": " So let's say you have 10 servers."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 302.52,
+            "end": 305.35999999999996,
+            "text": " You give a partition to each server."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 305.35999999999996,
+            "end": 309.4,
+            "text": " Let each server compute a word frequency independently on that."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 309.4,
+            "end": 313.88,
+            "text": " Then it sends this word frequency to one machine which combines the results and sends back"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 313.88,
+            "end": 315.64,
+            "text": " to you the result."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 315.64,
+            "end": 319.91999999999996,
+            "text": " This is exactly your distributed computing or big data processing is all about."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 319.91999999999996,
+            "end": 322.64,
+            "text": " So the flow would look something like this."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 322.64,
+            "end": 326.68,
+            "text": " Let's say you have four machines to do things."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 326.68,
+            "end": 330.47999999999996,
+            "text": " But out of those four machines you make one machine the coordinator."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 330.48,
+            "end": 332.8,
+            "text": " You will not submit job to all of them."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 332.8,
+            "end": 335.36,
+            "text": " You will submit job to one of those machines."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 335.36,
+            "end": 341.04,
+            "text": " That machine would then split the file into partition, put it into each of the word cut,"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 341.04,
+            "end": 345.6,
+            "text": " ask it to process that chunk, compute a word frequency map, send it to the coordinator"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 345.6,
+            "end": 349.72,
+            "text": " and coordinator will tell the user the job done."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 349.72,
+            "end": 354.72,
+            "text": " So now this coordinator is the one that is coordinating the execution of the job across"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 354.72,
+            "end": 356.72,
+            "text": " multiple machines."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 356.72,
+            "end": 360.44,
+            "text": " Gathering the result and sending the result back to the user."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 360.44,
+            "end": 361.96,
+            "text": " Now think about it."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 361.96,
+            "end": 363.24,
+            "text": " What about failures?"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 363.24,
+            "end": 367.32,
+            "text": " What if one machine while processing that 100 GB partition crashed?"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 367.32,
+            "end": 369.08,
+            "text": " Who will take care of recovery?"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 369.08,
+            "end": 371.08,
+            "text": " What who is ensuring the completion?"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 371.08,
+            "end": 374.76,
+            "text": " Let's say a machine partially computer, result and send it back."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 374.76,
+            "end": 376.16,
+            "text": " Who takes care of completion?"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 376.16,
+            "end": 378.6,
+            "text": " What if this machine never did but it never sent a response?"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 378.6,
+            "end": 380.96,
+            "text": " Who takes care of completion then?"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 380.96,
+            "end": 384.88,
+            "text": " So someone has to take the browser which is where this coordinator would do."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 384.88,
+            "end": 387.12,
+            "text": " But now think of it."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 387.12,
+            "end": 390.4,
+            "text": " Do we have to write this coordinator every time we want to do this?"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 390.44,
+            "end": 395.64,
+            "text": " Can this not be taken care of once by a good open source tool?"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 395.64,
+            "end": 398.76,
+            "text": " This is exactly what Big Data tool does."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 398.76,
+            "end": 407.35999999999996,
+            "text": " That we just take care of writing the business logic and the tool whichever we are using"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 407.35999999999996,
+            "end": 417.59999999999997,
+            "text": " takes care of failures, recovery, scaling, completion, error reporting, logging, transformation,"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 417.59999999999997,
+            "end": 418.91999999999996,
+            "text": " what not."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 418.92,
+            "end": 422.2,
+            "text": " This is the essence of Big Data processing."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 422.2,
+            "end": 426.48,
+            "text": " One node not able to do that distributing it but who takes care of distribution, who takes"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 426.48,
+            "end": 429.52000000000004,
+            "text": " care of completion, who ensures everything?"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 429.52000000000004,
+            "end": 430.52000000000004,
+            "text": " The tool ensures."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 430.52000000000004,
+            "end": 434.52000000000004,
+            "text": " When I say the tool ensures it, one process in the tool ensures it is typically the coordinator"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 434.52000000000004,
+            "end": 435.52000000000004,
+            "text": " process."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 435.52000000000004,
+            "end": 438.52000000000004,
+            "text": " Every tool has a different terminology FII."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 438.52000000000004,
+            "end": 441.96000000000004,
+            "text": " The idea is this is where your Big Data tool comes in."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 441.96000000000004,
+            "end": 445.68,
+            "text": " Big Data tool makes your life so so so so so simple."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 445.68,
+            "end": 450.84000000000003,
+            "text": " Plus when the job is complete, Big Data tool takes care of cleaning up things, cleaning"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 450.84000000000003,
+            "end": 455.6,
+            "text": " up temporary files and what not making it prepared for the next job that is coming to execute"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 455.6,
+            "end": 456.6,
+            "text": " on that."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 456.6,
+            "end": 458.40000000000003,
+            "text": " You don't have to worry about it at all."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 458.40000000000003,
+            "end": 460.68,
+            "text": " This is where Big Data tool shines."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 460.68,
+            "end": 463.56,
+            "text": " They take care of all the heavy lifting."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 463.56,
+            "end": 469.92,
+            "text": " All the mundane things, the people have implemented it just once, open source it, everyone is just"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 469.92,
+            "end": 470.92,
+            "text": " using it."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 470.92,
+            "end": 474.04,
+            "text": " Two very good example of Big Data tools are spark and fling."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 474.04,
+            "end": 476.04,
+            "text": " What are plathora out there?"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 476.04,
+            "end": 477.40000000000003,
+            "text": " Huge number of tools out there."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 477.40000000000003,
+            "end": 479.28000000000003,
+            "text": " Each one is also specific niche."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 479.28000000000003,
+            "end": 482.44,
+            "text": " These two you should definitely know about."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 482.44,
+            "end": 483.44,
+            "text": " Okay."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 483.44,
+            "end": 484.64000000000004,
+            "text": " So what spark does?"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 484.64000000000004,
+            "end": 489.08000000000004,
+            "text": " Spark takes care of large scale data processing."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 489.08000000000004,
+            "end": 492.6,
+            "text": " Exactly what I just explained on commodity hardware."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 492.6,
+            "end": 496.40000000000003,
+            "text": " One of the spark nodes is the master, everyone else is the worker."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 496.40000000000003,
+            "end": 498.44,
+            "text": " They do what you ask them to do."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 498.44,
+            "end": 500.8,
+            "text": " Spark will take care of distribution."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 500.8,
+            "end": 502.48,
+            "text": " Spark will take care of completion."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 502.48,
+            "end": 506.92,
+            "text": " Even if one of the nodes goes down, it would ensure that it is sending it to any other available"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 506.92,
+            "end": 508.16,
+            "text": " node to get it answered."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 508.16,
+            "end": 512.02,
+            "text": " For example, in case of word frequency that you are computing, let's have this worker"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 512.02,
+            "end": 513.02,
+            "text": " went down."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 513.02,
+            "end": 514.02,
+            "text": " Right."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 514.02,
+            "end": 517.84,
+            "text": " Now this coordinator will know that hey, this worker was responsible for this chunk."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 517.84,
+            "end": 520.84,
+            "text": " I will take this chunk and give it to other worker which is available."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 520.84,
+            "end": 525.24,
+            "text": " So coordinators job is to ensure the completion of it to ensure the thorough completion of"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 525.24,
+            "end": 526.24,
+            "text": " the job."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 526.24,
+            "end": 527.48,
+            "text": " Spark does that for you."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 527.48,
+            "end": 528.76,
+            "text": " You don't have to worry about it."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 528.76,
+            "end": 529.76,
+            "text": " That's what spark does."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 529.76,
+            "end": 530.76,
+            "text": " Right."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 530.76,
+            "end": 533.48,
+            "text": " That's the job of the big data processing too."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 533.48,
+            "end": 540.4399999999999,
+            "text": " So for example, let's say you want to combine your users database, your orders database,"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 540.4399999999999,
+            "end": 544.96,
+            "text": " your payments database, your logistic database and put them into a data warehouse like Amazon"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 544.96,
+            "end": 545.96,
+            "text": " Redshift."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 545.96,
+            "end": 546.96,
+            "text": " Who will do that?"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 546.96,
+            "end": 550.12,
+            "text": " It's huge amount of data that you need to read and put it there."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 550.12,
+            "end": 555.72,
+            "text": " And maybe one database is myc-colvern is postgres, one is MongoDB, one is something else."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 555.72,
+            "end": 560.0400000000001,
+            "text": " Spark has connectors for every one of them."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 560.0400000000001,
+            "end": 563.52,
+            "text": " You write it like some good open source folks have write it once."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 563.52,
+            "end": 564.52,
+            "text": " You just have to use it."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 564.52,
+            "end": 567.32,
+            "text": " You don't have to rebuild that entire stuff again."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 567.32,
+            "end": 569.48,
+            "text": " Spark will do it for you."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 569.48,
+            "end": 570.48,
+            "text": " Right."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 570.48,
+            "end": 573.2,
+            "text": " So you just write a business logic, read this, read this, read this."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 573.2,
+            "end": 575.28,
+            "text": " This is of your merge, this is of your right it."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 575.28,
+            "end": 580.88,
+            "text": " So it has connectors to all possible databases and all possible warehouses and sinks and"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 580.88,
+            "end": 581.88,
+            "text": " whatnot."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 581.88,
+            "end": 582.88,
+            "text": " Right."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 582.88,
+            "end": 583.88,
+            "text": " Spark will do it for you."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 583.88,
+            "end": 587.08,
+            "text": " This is where your big data processing shines."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 587.08,
+            "end": 591.64,
+            "text": " Now imagine one machine reading data from all these database, emerging it, transforming"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 591.64,
+            "end": 594.0,
+            "text": " it and putting it very slow."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 594.0,
+            "end": 597.36,
+            "text": " Doing it in a distributed way is so fast."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 597.36,
+            "end": 600.92,
+            "text": " Which is where you level distributed computing through Spark."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 600.92,
+            "end": 605.84,
+            "text": " Spark has native integrations with our native connectors for almost all popular databases"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 605.84,
+            "end": 606.84,
+            "text": " out there."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 606.84,
+            "end": 607.84,
+            "text": " Problem solved."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 607.84,
+            "end": 610.48,
+            "text": " You don't have to know the dialect of the database."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 610.48,
+            "end": 613.8000000000001,
+            "text": " You just use simple data frames to use that."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 613.8000000000001,
+            "end": 616.28,
+            "text": " And that's the beauty of existing big data tools."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 616.28,
+            "end": 618.8000000000001,
+            "text": " You don't have to worry about a lot of mundane things."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 618.8000000000001,
+            "end": 620.48,
+            "text": " It will take care of completion."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 620.48,
+            "end": 625.16,
+            "text": " It will ensure that no line or no row or no document is missed."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 625.16,
+            "end": 626.4,
+            "text": " That's what it's role is."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 626.4,
+            "end": 628.84,
+            "text": " It would ensure completion no matter what."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 628.84,
+            "end": 629.84,
+            "text": " Right."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 629.84,
+            "end": 630.84,
+            "text": " Okay."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 630.84,
+            "end": 631.84,
+            "text": " Another example."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 631.84,
+            "end": 635.8000000000001,
+            "text": " Let's say I have want to have like I let's say I'm getting a lot of events being ingested"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 635.8000000000001,
+            "end": 637.32,
+            "text": " into Kafka."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 637.32,
+            "end": 639.2,
+            "text": " Some some user facing events."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 639.2,
+            "end": 642.96,
+            "text": " Now what I want to do is I want to enrich those events."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 642.96,
+            "end": 644.0400000000001,
+            "text": " Let's say a blog is published."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 644.0400000000001,
+            "end": 647.5600000000001,
+            "text": " I want to enrich those events with who published the blog?"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 647.5600000000001,
+            "end": 649.5600000000001,
+            "text": " Who did the user make the payment or not?"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 649.5600000000001,
+            "end": 650.96,
+            "text": " Is this a paid user or not?"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 650.96,
+            "end": 656.72,
+            "text": " And then I want to send those events to elastic search so that my CEO can visualize it."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 656.72,
+            "end": 662.08,
+            "text": " Now Spark is the one that will take care of making this call merging it enriching it and"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 662.08,
+            "end": 663.08,
+            "text": " what not."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 663.08,
+            "end": 664.08,
+            "text": " You will write that logic."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 664.08,
+            "end": 665.6400000000001,
+            "text": " You will write that Spark business logic."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 665.64,
+            "end": 669.4,
+            "text": " But do you get in a distributed way doing it quickly is what Spark would do because this"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 669.4,
+            "end": 670.92,
+            "text": " is high throughput thing."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 670.92,
+            "end": 674.72,
+            "text": " One machine will not be able to make two database calls and reach the information make"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 674.72,
+            "end": 677.1999999999999,
+            "text": " a third database call to update it."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 677.1999999999999,
+            "end": 681.08,
+            "text": " This needs to be done in a distributed way which means multiple machines would be there."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 681.08,
+            "end": 686.1999999999999,
+            "text": " Who would be reading from the Kafka making call to this database enriching the information"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 686.1999999999999,
+            "end": 690.64,
+            "text": " putting it into elastic search for visualization by your CEO."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 690.64,
+            "end": 695.6,
+            "text": " This is where big data computing comes in big data computing is not just about doing some"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 695.6,
+            "end": 698.5600000000001,
+            "text": " things in averages and percentiles and what not."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 698.5600000000001,
+            "end": 704.16,
+            "text": " It's about computing anything that you would want to do in a distributed fashion can be"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 704.16,
+            "end": 708.5600000000001,
+            "text": " taken care by a good distributed processing tool like Spark."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 708.5600000000001,
+            "end": 711.4,
+            "text": " Spark is the most famous one out there."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 711.4,
+            "end": 713.72,
+            "text": " So that's why I'm heavily using Spark."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 713.72,
+            "end": 719.76,
+            "text": " But the thing is that there are tons and tons of tools available out there and each tool"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 719.76,
+            "end": 721.88,
+            "text": " is also a very niche problem."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 721.88,
+            "end": 723.64,
+            "text": " Just check out Doug DB."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 723.64,
+            "end": 728.12,
+            "text": " Just check out flink, flume, knife, I, Pino."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 728.12,
+            "end": 734.76,
+            "text": " There are huge number of Apache opens or soft as Apache has a plethora of big data processing"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 734.76,
+            "end": 736.88,
+            "text": " tools highly recommend you to check them out."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 736.88,
+            "end": 738.72,
+            "text": " You may need to know few of them."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 738.72,
+            "end": 740.88,
+            "text": " Spark is definitely one of them."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 740.88,
+            "end": 744.64,
+            "text": " Everything else is optional but Spark you should definitely know really well."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 744.64,
+            "end": 749.36,
+            "text": " But this is the remains the concept of big data processing no matter which tool you are"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 749.36,
+            "end": 750.56,
+            "text": " using."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 750.56,
+            "end": 756.3599999999999,
+            "text": " The tool always takes care of distribution and basic problems solving for you like handling"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 756.3599999999999,
+            "end": 760.9599999999999,
+            "text": " mundane tasks ensuring completion ensuring failure ensuring recovery."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 760.9599999999999,
+            "end": 763.1199999999999,
+            "text": " So that you focus only on the business project."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 763.1199999999999,
+            "end": 765.28,
+            "text": " You don't have to reinvent the wheel again."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 765.28,
+            "end": 769.76,
+            "text": " This is exactly what any and every big data engineering tool but data engineering tool will"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 769.76,
+            "end": 771.0799999999999,
+            "text": " do for you."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 771.0799999999999,
+            "end": 773.5999999999999,
+            "text": " What you need to know is how to use that tool."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 773.6,
+            "end": 781.32,
+            "text": " So Apache Airflow, Apache Airflow, Airbyte Spark, Hadoop, HDFS for distributed storage,"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 781.32,
+            "end": 788.16,
+            "text": " map, reduce, that Pino, NIFI, I can name so many folks who work in the data engineering"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 788.16,
+            "end": 792.9200000000001,
+            "text": " domain they would easily be able to relate but in case if you are not do a Google search"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 792.9200000000001,
+            "end": 798.28,
+            "text": " no at least one big data processing tool and my personal recommendation is Apache Spark."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 798.28,
+            "end": 803.9599999999999,
+            "text": " So as part of this exercise what I want you to do to understand Spark is set up Spark"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 803.9599999999999,
+            "end": 805.8,
+            "text": " locally number one."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 805.8,
+            "end": 810.04,
+            "text": " Number two is take some sample data set there are many data sets which are available."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 810.04,
+            "end": 811.04,
+            "text": " Right."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 811.04,
+            "end": 814.52,
+            "text": " You take some sample data sets and write Spark jobs to process those data."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 814.52,
+            "end": 817.36,
+            "text": " It is better to take sales data set."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 817.36,
+            "end": 821.6,
+            "text": " Typically you will find sales data set only but I am being explicit about it."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 821.6,
+            "end": 825.8399999999999,
+            "text": " Refer any YouTube channel there is no thing specific there is nothing like best resource"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 825.84,
+            "end": 827.8000000000001,
+            "text": " right now you are starting up."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 827.8000000000001,
+            "end": 831.9200000000001,
+            "text": " Pick anyone that you find is okay to understand to start writing."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 831.9200000000001,
+            "end": 835.76,
+            "text": " Writing code is more important than finding the best resource out there."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 835.76,
+            "end": 841.4,
+            "text": " Refer to any series on YouTube and just get started to start code it out."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 841.4,
+            "end": 844.64,
+            "text": " Generate insights out of it you'll understand how to work with Spark data frames."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 844.64,
+            "end": 846.64,
+            "text": " You'll understand what Spark actually does."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 846.64,
+            "end": 849.76,
+            "text": " What does it mean when I say it's doing distributed computation?"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 849.76,
+            "end": 853.08,
+            "text": " Just do it on local machine you don't need multiple machines even for that."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 853.08,
+            "end": 855.44,
+            "text": " Just do it on local machine to build an understanding."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 855.84,
+            "end": 861.2,
+            "text": " Then once you do this once you get bit of grip on Spark."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 861.2,
+            "end": 861.6800000000001,
+            "text": " All right."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 861.6800000000001,
+            "end": 867.12,
+            "text": " A Spark job that reads from Apache Kafka for each event it goes to."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 867.12,
+            "end": 869.2800000000001,
+            "text": " So here I'm talking about enrichment."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 869.2800000000001,
+            "end": 873.2,
+            "text": " So let's say you are getting a block publish event in Kafka."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 873.2,
+            "end": 879.84,
+            "text": " So here what I'm trying you all to do is I'm suggesting you all to connect Spark with Kafka."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 879.84,
+            "end": 882.48,
+            "text": " This is where your stream processing comes in."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 882.48,
+            "end": 884.72,
+            "text": " Spark has streaming."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 884.72,
+            "end": 888.48,
+            "text": " So Spark streaming is a streaming module in Spark that you should definitely know."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 888.48,
+            "end": 892.0,
+            "text": " So what it does is you would connect it with Kafka."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 892.0,
+            "end": 898.0,
+            "text": " It would process things in streams as and when they are happening and you would want to enrich it."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 898.0,
+            "end": 901.6800000000001,
+            "text": " For example, let's say you get block published event in Apache Kafka."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 901.6800000000001,
+            "end": 903.28,
+            "text": " With some payload as this is user ready."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 903.28,
+            "end": 904.24,
+            "text": " This is blog ID."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 904.24,
+            "end": 909.6,
+            "text": " Now what you should do in a Spark job is you talk to users database and take the user detailed information"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 909.6,
+            "end": 911.9200000000001,
+            "text": " and put all this information on the disk."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 911.92,
+            "end": 913.76,
+            "text": " So you take this event."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 913.76,
+            "end": 919.04,
+            "text": " You take the user information from it and you publish this data locally on the disk."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 919.04,
+            "end": 922.3199999999999,
+            "text": " That's it for each event you are just enriching and putting it on."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 922.3199999999999,
+            "end": 925.52,
+            "text": " Ideally you should put it in some database but that's okay."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 925.52,
+            "end": 927.12,
+            "text": " We want to understand Spark streaming."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 927.12,
+            "end": 929.04,
+            "text": " We don't want to understand how to write to a database."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 929.04,
+            "end": 930.0,
+            "text": " That's a simple part."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 930.0,
+            "end": 930.4799999999999,
+            "text": " Right."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 930.4799999999999,
+            "end": 932.0799999999999,
+            "text": " But for you to understand Spark streaming,"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 932.0799999999999,
+            "end": 934.16,
+            "text": " this is a very good example to get started."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 934.16,
+            "end": 936.4,
+            "text": " So what you need to do just to reiterate."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 936.4,
+            "end": 939.8399999999999,
+            "text": " Assume that there are a bunch of events in Kafka around block publish."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 939.9200000000001,
+            "end": 941.76,
+            "text": " You have to publish that event in Kafka."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 941.76,
+            "end": 944.24,
+            "text": " Write a Spark job that consumes it."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 944.24,
+            "end": 949.6,
+            "text": " Once you consume it, you enrich it by making call to users DB to get the data."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 949.6,
+            "end": 952.88,
+            "text": " Put that final JSON with users detail in it."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 952.88,
+            "end": 954.5600000000001,
+            "text": " So this was your payload."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 955.12,
+            "end": 959.44,
+            "text": " The details that you put it you flush it out to the disk into different JSON files."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 959.44,
+            "end": 962.32,
+            "text": " This is what I want you to do to build a detailed understanding of a"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 962.32,
+            "end": 966.1600000000001,
+            "text": " batch Spark and Spark streaming that would go a very long way."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 966.24,
+            "end": 970.64,
+            "text": " You would find it very amusing to learn and you have a fun while implementing it."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 970.64,
+            "end": 974.64,
+            "text": " And yes, this is all what I wanted to cover about an intro to big data tools."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 974.64,
+            "end": 976.64,
+            "text": " There are tons of tools available out there."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 976.64,
+            "end": 979.28,
+            "text": " Pick few of them but start with Spark."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 979.28,
+            "end": 980.9599999999999,
+            "text": " Most essential of all."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 980.9599999999999,
+            "end": 982.0799999999999,
+            "text": " Start with Spark."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 982.0799999999999,
+            "end": 983.6,
+            "text": " Start with Spark streaming."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 983.6,
+            "end": 985.04,
+            "text": " Everything else is optional."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 985.04,
+            "end": 987.8399999999999,
+            "text": " Once you start building an interest on this,"
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 987.8399999999999,
+            "end": 991.92,
+            "text": " you will have a time of your life using it in real systems out there."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 991.92,
+            "end": 994.24,
+            "text": " And yeah, this is all what I wanted to cover in this one."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 994.24,
+            "end": 995.44,
+            "text": " I hope you found it interesting."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 995.44,
+            "end": 996.64,
+            "text": " Hope you found it amusing."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 996.64,
+            "end": 997.52,
+            "text": " That's it for this one."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 997.52,
+            "end": 998.48,
+            "text": " I'll see you in the next one."
+        },
+        {
+            "number": "25",
+            "title": "Introduction to Big Data Tools",
+            "start": 998.48,
+            "end": 999.52,
+            "text": " Thanks a ton."
+        }
+    ]
+}

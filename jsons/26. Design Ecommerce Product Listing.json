@@ -1,0 +1,2275 @@
+{
+    "number": "26",
+    "title": "Design Ecommerce Product Listing",
+    "text": " So, let's design an e-commerce product listing page. A product listing page is simple, where a small shop owner say a small shop owner has 100 items to place that 100 items are listed on a website. That's it. It's not a huge website. We start small. It's a really small website with Atmax 100 items that a shop owner needs to list. And now there would be hundreds and thousands of people visiting it. Right? Now, what we want to do is we want to design the system. So whenever we approach any system in general, every system design would have a motive. The motive of this system design is that we understand how a system is built and we understand how to take a structured approach into solving that problem. Instead of taking massive leaves, we would take small baby steps into understand how systems are built. Right? And this one, we would keep things simple to understand different pieces of infrastructure and how it fits into the scheme of things. Right? Okay. The features that we want from this is that the owner should be able to add a new product, update or delete an existing product, list all the products on the website and customer should be able to access the catalog. It's not about making the payment. Payment is not part of the system. Right? We are starting small, keeping things simple. Okay. So now let's start with storage. Because storage seems pretty simple to start with. Even that we are only storing only 100 items in the table and it is only one shop that we are serving from this, which means that data is not huge. The data can easily fit into single node. Hmm. That's a general statement. Let's do some estimation. We know that there are 100 items that are stored. For each item, let's say what we have is we store title, description, basic color and what not. Right? Let's assume that payload is 1 kilobyte. But still decent enough 1 kilobyte. 1 kilobyte multiplied by 100 is 100 kilobyte of data. Easily it can fit into a small database server. That's where we say that hey, 100 rows of data can easily fit into a single node. Right? Now, because we are picking now which data is to pick when data is this multi-pigally not like you can pick literally any database and it would not make a lot of difference. But given that we still see some structure, some user information maybe there or in any case, we are just making a listing of catalog. Right? So that's not much that we're doing, but we still have decent enough structure title, description, colors, maybe few reviews here and there. Right? Those sort of stuff. SQL DB would work just fine because data is not huge. It does not make sense to go for anything fancier over here. Right? Storage is now fixed to a relational database in which we have some schema which we are listing all the catalog that we have. Right? Okay. Now storage part is done. Now we want a way to access this data. So given that this would be accessible over the internet, we go for our favorite protocol which is HTTP because browsers understand say whatever client you make a call to like everyone understands HTTP, every client browser, a device understands HTTP. Right? So we have the very simple HTTP based server that exposes a bunch of APIs to access the data because that's what we would want to do. Now what we do is no matter how many requests we get because this is where we are listing the catalog. So we may still see a huge number of requests that one server might not be able to handle. So what we do is we have multiple servers. As soon as we have multiple API servers, we have to put them behind a load balancer because load balancer would become the single point of entry that every single client talks to and load balancer would balance a load between these servers. Now the load balancer would have a domain name so that everyone just talks to this one stuff. Let's say it's called API dot my store dot com. It could be anything but let me give this name API dot my store dot com and behind with there are multiple API servers serving those end points. Right? The architecture of until now is you have bunch of users talking to your load balancer behind which there are multiple APIs I was talking to your database. A classic three tier architecture user compute and storage. Right? Okay. Now here in almost every single system design drawing because load balancer is ubiquitous. Load balancer is almost everywhere in every single system that we design. It's typically the best idea to not draw this component for everything because it just makes things messy. So from now on whenever we draw, we'll whenever we want to define this component or draw this component, we would typically represent it via this. It shows that there might be a load balancer and a bunch of API servers doing that part. So multiple instances of it, PID, load balancer or something like that. Right? Let's call it service a catalog backend service. This catalog backend service is the one that would be dealing with all the backend APIs that you expose over this database. The catalog database is the one where you are storing the entire data. So this becomes our catalog backend service and a catalog database. So this becomes a simplistic view of our architecture up until now because drawing every time load balancer just makes things messy far too many arrows will keep it simple because it's easier to understand because it's almost it's implicit that when you have multiple servers, you would want to talk to the view and have a load balancer there. Right? Okay. But now for an end user like a customer for us who are accessing that shop, we would need a front end as well. And we would not just be making JSON call to get the data. For an end user, we need front end because that's what our requirement is. We want customers to be able to quickly access the catalog. So which means customer needs to have a front end to do it. So customer will talk to front end, front end will talk to backend backend will talk to database a classic way of building application. So your end user instead of talking to our backend server, now talks to catalog front end catalog front end makes API call to catalog backend catalog backend makes database call to read and update rather to read the data because it's just serving the catalog. Right? Okay. The next part is you need shop owner to update the data and you products update the title description of the product and whatnot. Now, how would your shop owner do that? Shop owner needs a separate interface, something like an admin interface to configure it. Right? So what we do is we define a service, a front end service called admin UI. The admin UI services job would be to invoke the same APIs exposed by the backend which makes calls to the database and updates and creeds and deletes and what all operation needs to do. So it does on this database. Now here, why did we take a call to create a separate admin service and a separate front end service because at the end, this is also front end. This is also front end. One of the reasons and to be honest, in an early set startup, you typically have both of them at one place, but as you grow, you need more components to do it. The reason one of the main reasons why you think that you should think there should be a different admin UI is because admin UI might have a different way to represent those things. Your user facing code and admin code should not intertangle because if they get tangled, bugs from one might affect others and what would want to keep things separate, especially when it comes to super power like admin. Although you would have all the checks to make an update the entries over here that only admin should be able to update in the DB, but you would still want to keep the front end totally different. Otherwise, it's easy to hack through the system because you would have the core base of your admin thing. The front end code base of admin thing which would have APIs to call to back it, the admin APIs listed there, easier for people to hack and manipulate and whatnot. So that is where it is better to make end the admin interface separate and front end interface separate. You may have a common backend system. That's not a problem. And in the common backend system, when we have, there ever every API call you need to check if the user has admin privileges or not. If your name is Fires, then update allows it only to read that you would do. Right? Okay. Now, let's understand. Now that we have a pre-decent architecture, you have a front end service, a user facing front end service, you have a backend service, you have an admin UI, you have a catalog database. Now let's understand the load on each server or each component of this. So you may have hundreds and thousands of users trying to access the catalog. All of them makes calls to front end service because that's how your front end is rendered. The calls coming to your front end service has because this front end service has its own load balancer and a bunch of API servers. Everything is stateless. API servers can scale independently. So more load coming to this load balancer, the more API servers you add over here. So the load on this will be huge in worst case, but it is very much handleable because you just need to add more API servers to scale it independently. Problem solved. Correct. Now let's talk about the admin UI. Who will be the user of this admin UI? Our owner. We are only hosting one shop over there. So given that you're only hosting one shop over there, even one server is more than enough for you to host the admin UI. Here I have drawn load balancers with multiple servers wrapped in this one simplistic view of service, but in reality you may choose to have like you may want to have that setup, but even when server is good enough for you to handle it. So long as it stays up all good, but if you still want to go beyond and ensure fault tolerance and high availability. You would have a small load balancer behind which you would have one server in case that goes down another server automatically Spencer by auto scaling policy and would do that. So almost every single cloud gives you a way for auto scale. It ensures like for example in AWS you have something called a target group, which ensures that hey if you specify that my target group, let behind this load balancer that should always be at least five servers. It would ensure as soon as the server goes down it would automatically spin up one server up. This is what your cloud provider typically abstracts the complexities out for you. You would have something similar over here that no matter what that should always be one server behind this load balancer the minimum number of servers that you need. Right? Okay. So the load on this is too less, but still for high availability we are putting a load balancer and one server behind it. So this is setup. This is setup. Now let's understand the load on the backend. Backend would have pretty decent load. And given that backend has a pretty decent load on it. Now what would happen? We would need to scale backend. Now here the backend server also has a load balancer and bunch of API servers. Similar to other services the auto scaling policy over here depends on the number of requests that are coming into this. That's what you would define in your auto scaling policies. Right? So backend is scaled up admin UI scaled up for attend scaled up. The only thing that remains is this catalog database. In case of this catalog database what happens when you see huge amount of load. Now here given that we are not talking about payment system at all. It's only about catalog listing not payments at all which means our end user traffic is read heavy. Right? And I've deliberately added this sort of constraint so as to emphasize on read heavy traffic. Now given over here no end user is writing anything to the database. End user is only reading from the database. There might be a huge read traffic happening on this DB. So now what do you do? Which means that you don't want like it could be possible that this one database is not able to handle the incoming read load happening on it. So what do you do? You create a read replica over here and allow and make changes in the backend that it forwards the read request to this and summary request to this also. Right? So right request would anyway go to master but read request can be distributed over these databases. Now it's okay. Oh, but I've heard that master only takes care of right request. That's not a rule. Right? So right now the amount of rights on this database is only generated from admin. The rights would be minuscule. What are you writing? You are only updating title description adding new product. Hundred item shop. Not much. So rights are very infrequent. So again why I'm taking this. I'm talking about this because I want to bust this myth where you say that hey master only takes care of rights. No. Not a rule that master only takes care of rights even master can take care of reads so long as it fits your system. In this case it very well does. So here the master will also take care of reads and replica would only take care of reads master will take care of reads and rights because the frequency of rights is not much. That is why we are keeping things really simple over here and have rights or have try reads go over here reads go over here and rights also go over here. Let me just quickly make that change and also add read over here. So the master takes care of both reads and rights replica also takes care of reads and rights. So now how would you move read traffic or how would you make your read go to replica as well again as I said in previous videos that in the backend server every a person whether that you start you create two database corrections one to master DB one to replica DB whenever you are reading from the database you pick either this correction string or this correction string at random you can pick so read requests are going randomly either on this server or on this server. Right. This way you would be able to handle your read load. Let's say your read load goes even further than what two servers can handle you add one more read replica over here if it goes beyond that you add one more read replica over here no one stopping you from doing that right. So we saw how we can scale reads independently right but given that the rights are very infrequent coming only from the admin it's okay once I will handle it and then it will be replicated across all the databases right. Okay. This is a very simplistic view of it one key thing that I all again want to reiterate that it is not a hard and fast rule that masters cannot handle read requests it's up to you your system you're logic that you write in the backend code if you want to move read like if you want master to serve some read request or not you use that connection object and fire the request as simple as that right. There is no hard and fast one that master should only take care of rights and not reads and it's that's not how real world works right. Okay. Now you would have spotted something you would have spotted it if I'm getting large amount of reads can I not add cash over here you very well can there is nothing wrong in adding cash but what I choose to do over here is I went with multiple read replica set up because because caching is a common way to do things out but here what I'm doing is I'm going with read replica why because now whenever master writes or rather not master whenever shock owner writes we are admin UI the rights happen on the master database it would be immediately replicated to all the databases out there if I would have added a cash then I would have to consider cash invalidation because now cash must be having some data which is it is serving to the end user the data got chaired I would have to update a cash and delete that key instead of going that route I chose to go with multiple read replicas because at the end what matters is that we are able to scale the reads and with multiple read replicas in picture we are easily being able to scale the reads right. Now through this you would have observed how I picked up a particular problem and tried to make conscious design decisions at every single stage right I had justification for every single design decision I made in this case like I gave you two options to scale it I added that did it with read replicas you could also do it with cash right but the way I did it is I could add more read replicas if needed given the right request are very far and few read replica setup is pretty much a good don't need cash complicity because as soon as you add cash you would have to think of cash invalidation here in this approach there is no need of cash invalidation because writes or master will be propagated to all the replicas automatically I went on that route you could also add cash if you wanted to but just because cash exist does not mean you add it I went through this route you could add cash as well there is nothing wrong in it just need to take care of invalidation right okay so as part of this thing this is what I wanted to cover as part of this very simple day zero of system design or how we are approaching a particular problem in a structured way now what I want you all to do as part of this exercise build the system first of all do a DB design do a DB design for the system just design a simple catalog define a proper structure title description color some information about catalog stuff it with 100 randomly generated data write a simple backend API server and expose those APIs now setup a DB replication right now in your APIs now that you have setup a you have now setup a read replication you have you have two databases now in your backend API have two DB connections one to master one to replica and alternate between the two choose one and random alternate between the two pick an approach to move read request between these two right that summary request go to master summary request go to replica right have fun with it and then make just one change in master database and see how it propagates to replica right then you would see automatically you don't have to worry about cash invilliation at all and that's the beauty of this design right and also as a stretch try to add cash into this architecture and in your implementation rather when you do that then you suddenly realize the problem of cash invalidation as soon as you realize the problem of cash invilliation you think now whenever update happens I have to invalidate the cash now we don't need to because you have read replica setup this is what I wanted all of you to experience right so yeah this is all what I wanted to cover as part of this really simple e-commerce product listing page I hope it would make sense in a complete picture it paints a very nice picture on how we make those design decisions how we go about it where we use this simple mathematics to give answers to these questions right okay super that's all what I wanted to cover in this one I hope you've found it interesting hope you found it amazing that's it for this one I'll see you in the next one thanks a lot",
+    "chunks": [
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 0.0,
+            "end": 4.08,
+            "text": " So, let's design an e-commerce product listing page."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 4.08,
+            "end": 8.74,
+            "text": " A product listing page is simple, where a small shop owner say a small shop owner has"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 8.74,
+            "end": 13.44,
+            "text": " 100 items to place that 100 items are listed on a website."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 13.44,
+            "end": 14.44,
+            "text": " That's it."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 14.44,
+            "end": 15.44,
+            "text": " It's not a huge website."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 15.44,
+            "end": 16.44,
+            "text": " We start small."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 16.44,
+            "end": 21.44,
+            "text": " It's a really small website with Atmax 100 items that a shop owner needs to list."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 21.44,
+            "end": 25.48,
+            "text": " And now there would be hundreds and thousands of people visiting it."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 25.48,
+            "end": 26.48,
+            "text": " Right?"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 26.48,
+            "end": 29.0,
+            "text": " Now, what we want to do is we want to design the system."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 29.0,
+            "end": 34.16,
+            "text": " So whenever we approach any system in general, every system design would have a motive."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 34.16,
+            "end": 39.64,
+            "text": " The motive of this system design is that we understand how a system is built and we"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 39.64,
+            "end": 43.96,
+            "text": " understand how to take a structured approach into solving that problem."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 43.96,
+            "end": 48.96,
+            "text": " Instead of taking massive leaves, we would take small baby steps into understand how systems"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 48.96,
+            "end": 49.96,
+            "text": " are built."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 49.96,
+            "end": 50.96,
+            "text": " Right?"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 50.96,
+            "end": 55.68,
+            "text": " And this one, we would keep things simple to understand different pieces of infrastructure"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 55.68,
+            "end": 58.16,
+            "text": " and how it fits into the scheme of things."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 58.16,
+            "end": 59.16,
+            "text": " Right?"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 59.16,
+            "end": 60.16,
+            "text": " Okay."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 60.16,
+            "end": 64.47999999999999,
+            "text": " The features that we want from this is that the owner should be able to add a new product,"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 64.47999999999999,
+            "end": 69.52,
+            "text": " update or delete an existing product, list all the products on the website and customer"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 69.52,
+            "end": 71.67999999999999,
+            "text": " should be able to access the catalog."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 71.67999999999999,
+            "end": 73.47999999999999,
+            "text": " It's not about making the payment."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 73.47999999999999,
+            "end": 75.67999999999999,
+            "text": " Payment is not part of the system."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 75.67999999999999,
+            "end": 76.67999999999999,
+            "text": " Right?"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 76.67999999999999,
+            "end": 78.47999999999999,
+            "text": " We are starting small, keeping things simple."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 78.47999999999999,
+            "end": 79.47999999999999,
+            "text": " Okay."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 79.47999999999999,
+            "end": 81.16,
+            "text": " So now let's start with storage."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 81.16,
+            "end": 84.6,
+            "text": " Because storage seems pretty simple to start with."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 84.6,
+            "end": 91.47999999999999,
+            "text": " Even that we are only storing only 100 items in the table and it is only one shop that"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 91.47999999999999,
+            "end": 94.75999999999999,
+            "text": " we are serving from this, which means that data is not huge."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 94.75999999999999,
+            "end": 97.24,
+            "text": " The data can easily fit into single node."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 97.24,
+            "end": 98.24,
+            "text": " Hmm."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 98.24,
+            "end": 99.24,
+            "text": " That's a general statement."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 99.24,
+            "end": 100.88,
+            "text": " Let's do some estimation."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 100.88,
+            "end": 104.08,
+            "text": " We know that there are 100 items that are stored."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 104.08,
+            "end": 109.0,
+            "text": " For each item, let's say what we have is we store title, description, basic color and"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 109.0,
+            "end": 110.0,
+            "text": " what not."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 110.0,
+            "end": 111.0,
+            "text": " Right?"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 111.0,
+            "end": 113.0,
+            "text": " Let's assume that payload is 1 kilobyte."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 113.0,
+            "end": 115.52,
+            "text": " But still decent enough 1 kilobyte."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 115.52,
+            "end": 120.12,
+            "text": " 1 kilobyte multiplied by 100 is 100 kilobyte of data."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 120.12,
+            "end": 123.32,
+            "text": " Easily it can fit into a small database server."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 123.32,
+            "end": 128.04,
+            "text": " That's where we say that hey, 100 rows of data can easily fit into a single node."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 128.04,
+            "end": 129.04,
+            "text": " Right?"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 129.04,
+            "end": 134.96,
+            "text": " Now, because we are picking now which data is to pick when data is this multi-pigally"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 134.96,
+            "end": 141.08,
+            "text": " not like you can pick literally any database and it would not make a lot of difference."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 141.08,
+            "end": 145.88000000000002,
+            "text": " But given that we still see some structure, some user information maybe there or in any"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 145.88000000000002,
+            "end": 149.0,
+            "text": " case, we are just making a listing of catalog."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 149.0,
+            "end": 150.0,
+            "text": " Right?"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 150.0,
+            "end": 154.36,
+            "text": " So that's not much that we're doing, but we still have decent enough structure title,"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 154.36,
+            "end": 157.84,
+            "text": " description, colors, maybe few reviews here and there."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 157.84,
+            "end": 158.84,
+            "text": " Right?"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 158.84,
+            "end": 159.84,
+            "text": " Those sort of stuff."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 159.84,
+            "end": 162.88000000000002,
+            "text": " SQL DB would work just fine because data is not huge."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 162.88000000000002,
+            "end": 166.44,
+            "text": " It does not make sense to go for anything fancier over here."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 166.44,
+            "end": 167.44,
+            "text": " Right?"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 167.44,
+            "end": 173.4,
+            "text": " Storage is now fixed to a relational database in which we have some schema which we are listing"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 173.4,
+            "end": 175.16,
+            "text": " all the catalog that we have."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 175.16,
+            "end": 176.16,
+            "text": " Right?"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 176.16,
+            "end": 177.16,
+            "text": " Okay."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 177.16,
+            "end": 178.16,
+            "text": " Now storage part is done."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 178.16,
+            "end": 180.28,
+            "text": " Now we want a way to access this data."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 180.28,
+            "end": 185.56,
+            "text": " So given that this would be accessible over the internet, we go for our favorite protocol"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 185.56,
+            "end": 191.72,
+            "text": " which is HTTP because browsers understand say whatever client you make a call to like everyone"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 191.72,
+            "end": 196.0,
+            "text": " understands HTTP, every client browser, a device understands HTTP."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 196.0,
+            "end": 197.0,
+            "text": " Right?"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 197.0,
+            "end": 203.48,
+            "text": " So we have the very simple HTTP based server that exposes a bunch of APIs to access the data"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 203.48,
+            "end": 205.2,
+            "text": " because that's what we would want to do."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 205.2,
+            "end": 210.36,
+            "text": " Now what we do is no matter how many requests we get because this is where we are listing"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 210.36,
+            "end": 211.44,
+            "text": " the catalog."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 211.44,
+            "end": 216.24,
+            "text": " So we may still see a huge number of requests that one server might not be able to handle."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 216.24,
+            "end": 219.04,
+            "text": " So what we do is we have multiple servers."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 219.04,
+            "end": 223.4,
+            "text": " As soon as we have multiple API servers, we have to put them behind a load balancer because"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 223.4,
+            "end": 229.56,
+            "text": " load balancer would become the single point of entry that every single client talks to"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 229.56,
+            "end": 232.92000000000002,
+            "text": " and load balancer would balance a load between these servers."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 232.92000000000002,
+            "end": 238.32,
+            "text": " Now the load balancer would have a domain name so that everyone just talks to this one"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 238.32,
+            "end": 239.32,
+            "text": " stuff."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 239.32,
+            "end": 241.64000000000001,
+            "text": " Let's say it's called API dot my store dot com."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 241.64000000000001,
+            "end": 246.4,
+            "text": " It could be anything but let me give this name API dot my store dot com and behind with"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 246.4,
+            "end": 250.20000000000002,
+            "text": " there are multiple API servers serving those end points."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 250.20000000000002,
+            "end": 251.20000000000002,
+            "text": " Right?"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 251.28,
+            "end": 256.52,
+            "text": " The architecture of until now is you have bunch of users talking to your load balancer behind"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 256.52,
+            "end": 259.56,
+            "text": " which there are multiple APIs I was talking to your database."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 259.56,
+            "end": 265.28,
+            "text": " A classic three tier architecture user compute and storage."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 265.28,
+            "end": 266.12,
+            "text": " Right?"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 266.12,
+            "end": 266.8,
+            "text": " Okay."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 266.8,
+            "end": 272.88,
+            "text": " Now here in almost every single system design drawing because load balancer is ubiquitous."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 272.88,
+            "end": 277.15999999999997,
+            "text": " Load balancer is almost everywhere in every single system that we design."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 277.16,
+            "end": 281.84000000000003,
+            "text": " It's typically the best idea to not draw this component for everything because it just"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 281.84000000000003,
+            "end": 283.40000000000003,
+            "text": " makes things messy."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 283.40000000000003,
+            "end": 287.96000000000004,
+            "text": " So from now on whenever we draw, we'll whenever we want to define this component or draw"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 287.96000000000004,
+            "end": 291.68,
+            "text": " this component, we would typically represent it via this."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 291.68,
+            "end": 297.04,
+            "text": " It shows that there might be a load balancer and a bunch of API servers doing that part."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 297.04,
+            "end": 300.64000000000004,
+            "text": " So multiple instances of it, PID, load balancer or something like that."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 300.64000000000004,
+            "end": 301.64000000000004,
+            "text": " Right?"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 301.64000000000004,
+            "end": 304.84000000000003,
+            "text": " Let's call it service a catalog backend service."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 304.84,
+            "end": 309.84,
+            "text": " This catalog backend service is the one that would be dealing with all the backend APIs"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 309.84,
+            "end": 313.08,
+            "text": " that you expose over this database."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 313.08,
+            "end": 317.32,
+            "text": " The catalog database is the one where you are storing the entire data."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 317.32,
+            "end": 321.4,
+            "text": " So this becomes our catalog backend service and a catalog database."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 321.4,
+            "end": 326.79999999999995,
+            "text": " So this becomes a simplistic view of our architecture up until now because drawing every time load"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 326.79999999999995,
+            "end": 331.28,
+            "text": " balancer just makes things messy far too many arrows will keep it simple because it's easier"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 331.28,
+            "end": 334.79999999999995,
+            "text": " to understand because it's almost it's implicit that when you have multiple servers,"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 334.8,
+            "end": 337.48,
+            "text": " you would want to talk to the view and have a load balancer there."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 337.48,
+            "end": 338.48,
+            "text": " Right?"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 338.48,
+            "end": 339.48,
+            "text": " Okay."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 339.48,
+            "end": 345.2,
+            "text": " But now for an end user like a customer for us who are accessing that shop, we would need"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 345.2,
+            "end": 346.8,
+            "text": " a front end as well."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 346.8,
+            "end": 350.08000000000004,
+            "text": " And we would not just be making JSON call to get the data."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 350.08000000000004,
+            "end": 354.08000000000004,
+            "text": " For an end user, we need front end because that's what our requirement is."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 354.08000000000004,
+            "end": 356.92,
+            "text": " We want customers to be able to quickly access the catalog."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 356.92,
+            "end": 360.28000000000003,
+            "text": " So which means customer needs to have a front end to do it."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 360.28000000000003,
+            "end": 364.08000000000004,
+            "text": " So customer will talk to front end, front end will talk to backend backend will talk to"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 364.08,
+            "end": 367.28,
+            "text": " database a classic way of building application."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 367.28,
+            "end": 372.03999999999996,
+            "text": " So your end user instead of talking to our backend server, now talks to catalog front end"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 372.03999999999996,
+            "end": 377.0,
+            "text": " catalog front end makes API call to catalog backend catalog backend makes database call to"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 377.0,
+            "end": 381.56,
+            "text": " read and update rather to read the data because it's just serving the catalog."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 381.56,
+            "end": 382.56,
+            "text": " Right?"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 382.56,
+            "end": 383.56,
+            "text": " Okay."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 383.56,
+            "end": 390.64,
+            "text": " The next part is you need shop owner to update the data and you products update the title"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 390.64,
+            "end": 392.79999999999995,
+            "text": " description of the product and whatnot."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 392.8,
+            "end": 396.76,
+            "text": " Now, how would your shop owner do that?"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 396.76,
+            "end": 402.96000000000004,
+            "text": " Shop owner needs a separate interface, something like an admin interface to configure it."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 402.96000000000004,
+            "end": 403.96000000000004,
+            "text": " Right?"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 403.96000000000004,
+            "end": 409.40000000000003,
+            "text": " So what we do is we define a service, a front end service called admin UI."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 409.40000000000003,
+            "end": 415.04,
+            "text": " The admin UI services job would be to invoke the same APIs exposed by the backend which makes"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 415.04,
+            "end": 420.16,
+            "text": " calls to the database and updates and creeds and deletes and what all operation needs to"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 420.16,
+            "end": 421.16,
+            "text": " do."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 421.16,
+            "end": 423.20000000000005,
+            "text": " So it does on this database."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 423.20000000000005,
+            "end": 428.28000000000003,
+            "text": " Now here, why did we take a call to create a separate admin service and a separate front"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 428.28000000000003,
+            "end": 430.72,
+            "text": " end service because at the end, this is also front end."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 430.72,
+            "end": 432.32000000000005,
+            "text": " This is also front end."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 432.32000000000005,
+            "end": 435.56,
+            "text": " One of the reasons and to be honest, in an early set startup, you typically have both of"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 435.56,
+            "end": 439.56,
+            "text": " them at one place, but as you grow, you need more components to do it."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 439.56,
+            "end": 443.36,
+            "text": " The reason one of the main reasons why you think that you should think there should be"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 443.36,
+            "end": 450.20000000000005,
+            "text": " a different admin UI is because admin UI might have a different way to represent those things."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 450.2,
+            "end": 456.44,
+            "text": " Your user facing code and admin code should not intertangle because if they get tangled,"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 456.44,
+            "end": 461.52,
+            "text": " bugs from one might affect others and what would want to keep things separate, especially"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 461.52,
+            "end": 464.24,
+            "text": " when it comes to super power like admin."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 464.24,
+            "end": 469.12,
+            "text": " Although you would have all the checks to make an update the entries over here that only"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 469.12,
+            "end": 473.52,
+            "text": " admin should be able to update in the DB, but you would still want to keep the front end"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 473.52,
+            "end": 474.52,
+            "text": " totally different."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 474.52,
+            "end": 479.15999999999997,
+            "text": " Otherwise, it's easy to hack through the system because you would have the core base of"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 479.16,
+            "end": 480.44,
+            "text": " your admin thing."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 480.44,
+            "end": 485.44,
+            "text": " The front end code base of admin thing which would have APIs to call to back it, the admin"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 485.44,
+            "end": 490.28000000000003,
+            "text": " APIs listed there, easier for people to hack and manipulate and whatnot."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 490.28000000000003,
+            "end": 495.28000000000003,
+            "text": " So that is where it is better to make end the admin interface separate and front end"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 495.28000000000003,
+            "end": 497.16,
+            "text": " interface separate."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 497.16,
+            "end": 498.76000000000005,
+            "text": " You may have a common backend system."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 498.76000000000005,
+            "end": 499.76000000000005,
+            "text": " That's not a problem."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 499.76000000000005,
+            "end": 504.88,
+            "text": " And in the common backend system, when we have, there ever every API call you need to check"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 504.88,
+            "end": 507.16,
+            "text": " if the user has admin privileges or not."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 507.16,
+            "end": 511.76000000000005,
+            "text": " If your name is Fires, then update allows it only to read that you would do."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 511.76000000000005,
+            "end": 512.76,
+            "text": " Right?"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 512.76,
+            "end": 513.76,
+            "text": " Okay."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 513.76,
+            "end": 514.76,
+            "text": " Now, let's understand."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 514.76,
+            "end": 517.6,
+            "text": " Now that we have a pre-decent architecture, you have a front end service, a user facing"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 517.6,
+            "end": 522.76,
+            "text": " front end service, you have a backend service, you have an admin UI, you have a catalog"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 522.76,
+            "end": 523.76,
+            "text": " database."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 523.76,
+            "end": 528.0,
+            "text": " Now let's understand the load on each server or each component of this."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 528.0,
+            "end": 532.08,
+            "text": " So you may have hundreds and thousands of users trying to access the catalog."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 532.08,
+            "end": 536.0400000000001,
+            "text": " All of them makes calls to front end service because that's how your front end is rendered."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 536.04,
+            "end": 539.76,
+            "text": " The calls coming to your front end service has because this front end service has its own"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 539.76,
+            "end": 542.52,
+            "text": " load balancer and a bunch of API servers."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 542.52,
+            "end": 543.52,
+            "text": " Everything is stateless."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 543.52,
+            "end": 545.64,
+            "text": " API servers can scale independently."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 545.64,
+            "end": 549.8399999999999,
+            "text": " So more load coming to this load balancer, the more API servers you add over here."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 549.8399999999999,
+            "end": 555.48,
+            "text": " So the load on this will be huge in worst case, but it is very much handleable because"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 555.48,
+            "end": 558.92,
+            "text": " you just need to add more API servers to scale it independently."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 558.92,
+            "end": 559.92,
+            "text": " Problem solved."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 559.92,
+            "end": 560.92,
+            "text": " Correct."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 560.92,
+            "end": 562.28,
+            "text": " Now let's talk about the admin UI."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 562.28,
+            "end": 565.1999999999999,
+            "text": " Who will be the user of this admin UI?"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 565.2,
+            "end": 566.2,
+            "text": " Our owner."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 566.2,
+            "end": 568.5200000000001,
+            "text": " We are only hosting one shop over there."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 568.5200000000001,
+            "end": 572.08,
+            "text": " So given that you're only hosting one shop over there, even one server is more than enough"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 572.08,
+            "end": 574.44,
+            "text": " for you to host the admin UI."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 574.44,
+            "end": 579.6,
+            "text": " Here I have drawn load balancers with multiple servers wrapped in this one simplistic view of"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 579.6,
+            "end": 584.8000000000001,
+            "text": " service, but in reality you may choose to have like you may want to have that setup, but"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 584.8000000000001,
+            "end": 586.96,
+            "text": " even when server is good enough for you to handle it."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 586.96,
+            "end": 593.44,
+            "text": " So long as it stays up all good, but if you still want to go beyond and ensure fault tolerance"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 593.44,
+            "end": 595.0,
+            "text": " and high availability."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 595.0,
+            "end": 599.24,
+            "text": " You would have a small load balancer behind which you would have one server in case that"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 599.24,
+            "end": 605.16,
+            "text": " goes down another server automatically Spencer by auto scaling policy and would do that."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 605.16,
+            "end": 609.64,
+            "text": " So almost every single cloud gives you a way for auto scale."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 609.64,
+            "end": 613.92,
+            "text": " It ensures like for example in AWS you have something called a target group, which ensures"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 613.92,
+            "end": 617.32,
+            "text": " that hey if you specify that my target group, let behind this load balancer that should"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 617.32,
+            "end": 619.28,
+            "text": " always be at least five servers."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 619.28,
+            "end": 623.32,
+            "text": " It would ensure as soon as the server goes down it would automatically spin up one server"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 623.32,
+            "end": 624.32,
+            "text": " up."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 624.32,
+            "end": 629.44,
+            "text": " This is what your cloud provider typically abstracts the complexities out for you."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 629.44,
+            "end": 633.2800000000001,
+            "text": " You would have something similar over here that no matter what that should always be one"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 633.2800000000001,
+            "end": 637.1600000000001,
+            "text": " server behind this load balancer the minimum number of servers that you need."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 637.1600000000001,
+            "end": 638.1600000000001,
+            "text": " Right?"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 638.1600000000001,
+            "end": 639.1600000000001,
+            "text": " Okay."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 639.1600000000001,
+            "end": 642.0400000000001,
+            "text": " So the load on this is too less, but still for high availability we are putting a load balancer"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 642.0400000000001,
+            "end": 643.6800000000001,
+            "text": " and one server behind it."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 643.6800000000001,
+            "end": 644.7600000000001,
+            "text": " So this is setup."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 644.7600000000001,
+            "end": 645.7600000000001,
+            "text": " This is setup."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 645.7600000000001,
+            "end": 648.32,
+            "text": " Now let's understand the load on the backend."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 648.32,
+            "end": 650.12,
+            "text": " Backend would have pretty decent load."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 650.12,
+            "end": 655.44,
+            "text": " And given that backend has a pretty decent load on it."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 655.44,
+            "end": 657.28,
+            "text": " Now what would happen?"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 657.28,
+            "end": 658.68,
+            "text": " We would need to scale backend."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 658.68,
+            "end": 665.28,
+            "text": " Now here the backend server also has a load balancer and bunch of API servers."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 665.28,
+            "end": 669.32,
+            "text": " Similar to other services the auto scaling policy over here depends on the number of requests"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 669.32,
+            "end": 671.0,
+            "text": " that are coming into this."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 671.0,
+            "end": 674.04,
+            "text": " That's what you would define in your auto scaling policies."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 674.04,
+            "end": 675.04,
+            "text": " Right?"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 675.04,
+            "end": 678.72,
+            "text": " So backend is scaled up admin UI scaled up for attend scaled up."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 678.72,
+            "end": 683.0,
+            "text": " The only thing that remains is this catalog database."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 683.0,
+            "end": 687.36,
+            "text": " In case of this catalog database what happens when you see huge amount of load."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 687.36,
+            "end": 691.76,
+            "text": " Now here given that we are not talking about payment system at all."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 691.76,
+            "end": 697.6,
+            "text": " It's only about catalog listing not payments at all which means our end user traffic is"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 697.6,
+            "end": 698.6,
+            "text": " read heavy."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 698.6,
+            "end": 699.6,
+            "text": " Right?"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 699.6,
+            "end": 705.64,
+            "text": " And I've deliberately added this sort of constraint so as to emphasize on read heavy traffic."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 705.64,
+            "end": 710.52,
+            "text": " Now given over here no end user is writing anything to the database."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 710.52,
+            "end": 713.0,
+            "text": " End user is only reading from the database."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 713.0,
+            "end": 716.8,
+            "text": " There might be a huge read traffic happening on this DB."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 716.8,
+            "end": 718.36,
+            "text": " So now what do you do?"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 718.36,
+            "end": 723.4399999999999,
+            "text": " Which means that you don't want like it could be possible that this one database is not"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 723.4399999999999,
+            "end": 727.72,
+            "text": " able to handle the incoming read load happening on it."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 727.72,
+            "end": 729.08,
+            "text": " So what do you do?"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 729.08,
+            "end": 737.1600000000001,
+            "text": " You create a read replica over here and allow and make changes in the backend that it forwards"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 737.1600000000001,
+            "end": 740.2800000000001,
+            "text": " the read request to this and summary request to this also."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 740.2800000000001,
+            "end": 741.2800000000001,
+            "text": " Right?"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 741.2800000000001,
+            "end": 746.08,
+            "text": " So right request would anyway go to master but read request can be distributed over these"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 746.08,
+            "end": 747.08,
+            "text": " databases."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 747.08,
+            "end": 748.08,
+            "text": " Now it's okay."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 748.08,
+            "end": 752.2800000000001,
+            "text": " Oh, but I've heard that master only takes care of right request."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 752.2800000000001,
+            "end": 753.5200000000001,
+            "text": " That's not a rule."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 753.5200000000001,
+            "end": 754.5200000000001,
+            "text": " Right?"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 754.52,
+            "end": 761.76,
+            "text": " So right now the amount of rights on this database is only generated from admin."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 761.76,
+            "end": 763.36,
+            "text": " The rights would be minuscule."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 763.36,
+            "end": 764.36,
+            "text": " What are you writing?"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 764.36,
+            "end": 767.72,
+            "text": " You are only updating title description adding new product."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 767.72,
+            "end": 769.36,
+            "text": " Hundred item shop."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 769.36,
+            "end": 770.36,
+            "text": " Not much."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 770.36,
+            "end": 772.36,
+            "text": " So rights are very infrequent."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 772.36,
+            "end": 774.3199999999999,
+            "text": " So again why I'm taking this."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 774.3199999999999,
+            "end": 778.96,
+            "text": " I'm talking about this because I want to bust this myth where you say that hey master"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 778.96,
+            "end": 780.6,
+            "text": " only takes care of rights."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 780.6,
+            "end": 781.6,
+            "text": " No."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 781.6,
+            "end": 786.96,
+            "text": " Not a rule that master only takes care of rights even master can take care of reads so"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 786.96,
+            "end": 789.12,
+            "text": " long as it fits your system."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 789.12,
+            "end": 792.0400000000001,
+            "text": " In this case it very well does."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 792.0400000000001,
+            "end": 798.52,
+            "text": " So here the master will also take care of reads and replica would only take care of reads"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 798.52,
+            "end": 804.8000000000001,
+            "text": " master will take care of reads and rights because the frequency of rights is not much."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 804.8000000000001,
+            "end": 810.28,
+            "text": " That is why we are keeping things really simple over here and have rights or have try reads"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 810.28,
+            "end": 814.04,
+            "text": " go over here reads go over here and rights also go over here."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 814.04,
+            "end": 818.64,
+            "text": " Let me just quickly make that change and also add read over here."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 818.64,
+            "end": 823.24,
+            "text": " So the master takes care of both reads and rights replica also takes care of reads and"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 823.24,
+            "end": 824.24,
+            "text": " rights."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 824.24,
+            "end": 829.56,
+            "text": " So now how would you move read traffic or how would you make your read go to replica as"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 829.56,
+            "end": 835.92,
+            "text": " well again as I said in previous videos that in the backend server every a person whether"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 835.92,
+            "end": 842.24,
+            "text": " that you start you create two database corrections one to master DB one to replica DB whenever"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 842.24,
+            "end": 848.1999999999999,
+            "text": " you are reading from the database you pick either this correction string or this correction"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 848.1999999999999,
+            "end": 853.56,
+            "text": " string at random you can pick so read requests are going randomly either on this server or"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 853.56,
+            "end": 855.36,
+            "text": " on this server."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 855.36,
+            "end": 856.36,
+            "text": " Right."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 856.36,
+            "end": 859.56,
+            "text": " This way you would be able to handle your read load."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 859.56,
+            "end": 865.12,
+            "text": " Let's say your read load goes even further than what two servers can handle you add one more"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 865.12,
+            "end": 870.32,
+            "text": " read replica over here if it goes beyond that you add one more read replica over here no"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 870.32,
+            "end": 872.36,
+            "text": " one stopping you from doing that right."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 872.36,
+            "end": 878.72,
+            "text": " So we saw how we can scale reads independently right but given that the rights are very"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 878.72,
+            "end": 883.2,
+            "text": " infrequent coming only from the admin it's okay once I will handle it and then it will"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 883.2,
+            "end": 887.36,
+            "text": " be replicated across all the databases right."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 887.36,
+            "end": 888.44,
+            "text": " Okay."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 888.44,
+            "end": 894.2,
+            "text": " This is a very simplistic view of it one key thing that I all again want to reiterate that"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 894.2,
+            "end": 900.32,
+            "text": " it is not a hard and fast rule that masters cannot handle read requests it's up to you your"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 900.32,
+            "end": 905.8000000000001,
+            "text": " system you're logic that you write in the backend code if you want to move read like if you"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 905.8000000000001,
+            "end": 909.84,
+            "text": " want master to serve some read request or not you use that connection object and fire the"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 909.84,
+            "end": 912.08,
+            "text": " request as simple as that right."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 912.08,
+            "end": 916.36,
+            "text": " There is no hard and fast one that master should only take care of rights and not reads"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 916.36,
+            "end": 919.6800000000001,
+            "text": " and it's that's not how real world works right."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 919.6800000000001,
+            "end": 920.6800000000001,
+            "text": " Okay."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 920.68,
+            "end": 926.4,
+            "text": " Now you would have spotted something you would have spotted it if I'm getting large amount"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 926.4,
+            "end": 934.28,
+            "text": " of reads can I not add cash over here you very well can there is nothing wrong in adding"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 934.28,
+            "end": 941.0799999999999,
+            "text": " cash but what I choose to do over here is I went with multiple read replica set up because"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 941.0799999999999,
+            "end": 946.76,
+            "text": " because caching is a common way to do things out but here what I'm doing is I'm going with"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 946.76,
+            "end": 953.68,
+            "text": " read replica why because now whenever master writes or rather not master whenever shock"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 953.68,
+            "end": 959.3199999999999,
+            "text": " owner writes we are admin UI the rights happen on the master database it would be immediately"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 959.3199999999999,
+            "end": 966.2,
+            "text": " replicated to all the databases out there if I would have added a cash then I would have"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 966.2,
+            "end": 970.92,
+            "text": " to consider cash invalidation because now cash must be having some data which is it is"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 970.92,
+            "end": 976.36,
+            "text": " serving to the end user the data got chaired I would have to update a cash and delete that"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 976.36,
+            "end": 983.4799999999999,
+            "text": " key instead of going that route I chose to go with multiple read replicas because at the"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 983.4799999999999,
+            "end": 990.0,
+            "text": " end what matters is that we are able to scale the reads and with multiple read replicas"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 990.0,
+            "end": 994.4399999999999,
+            "text": " in picture we are easily being able to scale the reads right."
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 994.4399999999999,
+            "end": 1000.1999999999999,
+            "text": " Now through this you would have observed how I picked up a particular problem and tried"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 1000.2,
+            "end": 1006.36,
+            "text": " to make conscious design decisions at every single stage right I had justification for every"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 1006.36,
+            "end": 1012.2,
+            "text": " single design decision I made in this case like I gave you two options to scale it I added"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 1012.2,
+            "end": 1017.6400000000001,
+            "text": " that did it with read replicas you could also do it with cash right but the way I did it"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 1017.6400000000001,
+            "end": 1023.08,
+            "text": " is I could add more read replicas if needed given the right request are very far and few"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 1023.08,
+            "end": 1026.92,
+            "text": " read replica setup is pretty much a good don't need cash complicity because as soon as you"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 1026.92,
+            "end": 1032.1200000000001,
+            "text": " add cash you would have to think of cash invalidation here in this approach there is no need of"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 1032.1200000000001,
+            "end": 1037.3200000000002,
+            "text": " cash invalidation because writes or master will be propagated to all the replicas automatically"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 1038.28,
+            "end": 1044.3600000000001,
+            "text": " I went on that route you could also add cash if you wanted to but just because cash exist does"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 1044.3600000000001,
+            "end": 1048.92,
+            "text": " not mean you add it I went through this route you could add cash as well there is nothing"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 1048.92,
+            "end": 1055.4,
+            "text": " wrong in it just need to take care of invalidation right okay so as part of this thing this is what"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 1055.4,
+            "end": 1061.24,
+            "text": " I wanted to cover as part of this very simple day zero of system design or how we are approaching a"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 1061.24,
+            "end": 1066.44,
+            "text": " particular problem in a structured way now what I want you all to do as part of this exercise build"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 1066.44,
+            "end": 1073.16,
+            "text": " the system first of all do a DB design do a DB design for the system just design a simple catalog"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 1073.16,
+            "end": 1077.96,
+            "text": " define a proper structure title description color some information about catalog"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 1079.16,
+            "end": 1085.0,
+            "text": " stuff it with 100 randomly generated data write a simple backend API server and expose those APIs"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 1085.5600000000002,
+            "end": 1094.6000000000001,
+            "text": " now setup a DB replication right now in your APIs now that you have setup a you have now setup"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 1094.6000000000001,
+            "end": 1100.0400000000002,
+            "text": " a read replication you have you have two databases now in your backend API have two DB connections"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 1100.0400000000002,
+            "end": 1105.5600000000002,
+            "text": " one to master one to replica and alternate between the two choose one and random alternate between"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 1105.5600000000002,
+            "end": 1110.68,
+            "text": " the two pick an approach to move read request between these two right that summary request go to"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 1110.68,
+            "end": 1117.4,
+            "text": " master summary request go to replica right have fun with it and then make just one change in master"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 1117.4,
+            "end": 1122.6000000000001,
+            "text": " database and see how it propagates to replica right then you would see automatically you don't have"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 1122.6000000000001,
+            "end": 1128.28,
+            "text": " to worry about cash invilliation at all and that's the beauty of this design right and also as a"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 1128.28,
+            "end": 1134.2,
+            "text": " stretch try to add cash into this architecture and in your implementation rather when you do that"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 1134.2,
+            "end": 1138.92,
+            "text": " then you suddenly realize the problem of cash invalidation as soon as you realize the problem of"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 1138.92,
+            "end": 1145.24,
+            "text": " cash invilliation you think now whenever update happens I have to invalidate the cash now we don't"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 1145.24,
+            "end": 1151.8000000000002,
+            "text": " need to because you have read replica setup this is what I wanted all of you to experience right so yeah"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 1151.8000000000002,
+            "end": 1156.6000000000001,
+            "text": " this is all what I wanted to cover as part of this really simple e-commerce product listing page"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 1156.6000000000001,
+            "end": 1163.0800000000002,
+            "text": " I hope it would make sense in a complete picture it paints a very nice picture on how we make those"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 1163.08,
+            "end": 1169.08,
+            "text": " design decisions how we go about it where we use this simple mathematics to give answers to these"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 1169.08,
+            "end": 1173.48,
+            "text": " questions right okay super that's all what I wanted to cover in this one I hope you've"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 1173.48,
+            "end": 1177.24,
+            "text": " found it interesting hope you found it amazing that's it for this one I'll see you in the next one"
+        },
+        {
+            "number": "26",
+            "title": "Design Ecommerce Product Listing",
+            "start": 1177.24,
+            "end": 1187.0,
+            "text": " thanks a lot"
+        }
+    ]
+}

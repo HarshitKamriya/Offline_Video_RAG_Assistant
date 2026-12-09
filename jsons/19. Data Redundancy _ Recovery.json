@@ -1,0 +1,1281 @@
+{
+    "number": "19",
+    "title": "Data Redundancy _ Recovery",
+    "text": " So, when it comes to resiliency, one of the most important things to worry about is data redundancy and recovery. So, in most cases, API servers are stateless, which means that a lot of API servers are put behind a load balancer, request can go to any one of them, right? And even if one of the API servers goes down, it's fine. Other API servers can handle the request. Only the request that are in transit are affected, right? So, this is very simple when it comes to stateless API servers. But what about databases? Databases are state full because they hold the data. If the database goes down, in most cases, it is a complete outage. The worst thing that would happen is if your database crashes, such that you are discratched and you have loss of data. A good system, whenever you design, always takes care of this catastrophic situation that you have, that hey, I don't have data anymore. What do you do with that? So, you just cannot say, oh my god, my data is crashed. I don't have any data back up with me. So, there are ways to solve it. Always remember, whenever it's about data, like whenever you'd want to make your data side of things resilient, first thing that should come to your mind is redundancy. Can I make my data redundant? When you make your data redundant, basically creating multiple copies of your data. Once you make your data redundant or create multiple copies of your data, it helps you recover your database to last known good point. Right? And that's really important. And this one will talk about data redundancy and multiple ways to achieve that. First thing, redundancy can be implemented. So, here when I say redundancy, it is redundancy of data. Now, redundancy can be implemented at multiple levels. For example, role level or document level. So, if you're having my SQL DB, you can replicate rows across databases. Right? Or you can say, I'll replicate tables like you dump the table and create different tables. Right? You dump the database, create other database. Right? So, redundancy, it's up to you at what level you'd want to create. Right? We'll start with simple and then make things complicated. So, let's start with the first one. Back up and restore. Right? This is the first way to prepare yourself for an outage or for a massive catastrophic situation. Right? So, what you do? You do daily incremental backup of data. For example, you do a complete backup once and whatever changes have been made in one day, you dump it. You dump it. And for every day, you repeat this. Right? This is your daily backup of data, which means in case there is a catastrophic situation, today, you would have your data up until yesterday. It's better to have some data rather than nothing. Right? So, you can restore it to your yesterday's point and you still have something around your business or your product up and running. Second, is you do weekly complete backups of your database. So, every week, let's say every Sunday, you run a complete backup of your database no matter what. Right? So, even if some of your incremental things are incorrect, inconsistent, what not, a complete backup would ensure that you have some good point to go to. Right? You can restore that point and have your business up and running. Third, is more important, where you store one copy across region for disaster recovery. Now, national calamities happen. What is the worst thing that would happen? Let's say an entire data center submerged under water and everything is gone. There is a major disaster that has happened where your data center was posted. You cannot say, hey, my business cannot function. Right? Which is where you store one copy of your data across data center. It's your responsibility to do, let's say, weekly copy of that data. Because you have data across data center, even if one data center is complete down, you have your data at other place and now you can serve it. Because that's what I say. Data is stateful. APIs are worse at typically. Stateless. So, you can spin up APIs as easily, but data is the oil. Right? You don't want to lose that. Right? When everything goes wrong, you can always resort to the last backup and just get things up and running. It's one of the easiest way to get things done. Right? Now, this was one time kind of backup. Right? But there is another concept called continuous redundancy. So, here what you do is you don't just do backups, like complete backups of database or daily backups of database. Here you are actively maintaining two copies of your data. You'll say, but how do I maintain it? A way to do it, setup the replica of your database. Right? So, you have your master node. You have your replica node. If master node goes down, data disk crashes, you have your replica there that can serve it. I'm not talking about normal outages. I'm talking about database crash. I'm talking about disk crashing. Right? You cannot just say, I don't have any data backup per se. Right? So, in case of continuous redundancy, what you are doing is you are ensuring that your data is continuously getting duplicated in another database. Right? It's still not preventing from disaster. Disaster recovery we talked about last point. This is about continuous redundancy that if your database crashes, the disk of this database crashes, you have other database to resort to. Right? You can just quickly spin up, like make this replica the master and start serving the data. Right? So, you have to ensure continuous redundancy. But now how does this data or how the data goes to replica? Two ways to do it. Either you do it asynchronously where your replication is set up between your database and it is asynchronously copied. Or you can have rights going to two databases. One to main, one to replica. Either way, the idea is to have real-time duplicate copies of your data. So, you don't miss out on anything. Right? And this depends. One data is more critical than other. So, more critical data is typically done continuous redundancy. Less critical data is typically packed up periodically. Right? And this is how you think of redundancy. Just one point to cover on that. The replica that we think of over here is a stand-by machine. It may not be serving any user and traffic. All it is doing is it is just one standalone copy of your data, which is continuously in sync with the master. That's it. It is not serving any read request, any write request, nothing. All it's job is to ensure that there is another copy of data somewhere. Right? So, in case this goes down, this can take a place. When I say go down, it's complete crash. So, you don't lose lose out on anything. And your business continues to function. Right? Okay. Now, as part of exercise, what I want all of you to do is set up replication between two my SQL servers. That's it. You need to know how to configure, how to spin up one database, pin up another database, make another database, follow the first database. You make the right, you see the right happening on another database automatically. Do that. Set up the asynchronous replication. Second, see how you can back up a MySQL DP. Third, from that backup, see how you can restore the database. When you do this practically, when you do these things hands on, you would know much deeper on what are the challenges that would come in. You would know exactly what you need to do when you're setting up disaster recovery for your organization. When you're building actual practical production grade system, these are really the things that you should be looking out for. Because this is what it's ensuring that your business continues no matter what. Right? So, please get this thing done. Implement is have fun while implementing it. You'll have literally not even saying it, not even exaggerating it. The first time when I did it, I was so happy to understand how replication works, kind of command that I would have to fire, how to backup DP, how to restore to the last checkpoint and whatnot. I really had quite some fun doing it. I highly recommend you to do that. Right? That's all what I wanted to cover in this one. I hope you found it interesting. Hope you found it amazing. I'll see you in the next one. Thanks for time.",
+    "chunks": [
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 0.0,
+            "end": 6.04,
+            "text": " So, when it comes to resiliency, one of the most important things to worry about is data"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 6.04,
+            "end": 7.88,
+            "text": " redundancy and recovery."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 7.88,
+            "end": 15.4,
+            "text": " So, in most cases, API servers are stateless, which means that a lot of API servers are put"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 15.4,
+            "end": 19.88,
+            "text": " behind a load balancer, request can go to any one of them, right?"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 19.88,
+            "end": 23.68,
+            "text": " And even if one of the API servers goes down, it's fine."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 23.68,
+            "end": 25.44,
+            "text": " Other API servers can handle the request."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 25.44,
+            "end": 28.88,
+            "text": " Only the request that are in transit are affected, right?"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 29.279999999999998,
+            "end": 33.519999999999996,
+            "text": " So, this is very simple when it comes to stateless API servers."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 33.519999999999996,
+            "end": 35.28,
+            "text": " But what about databases?"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 35.28,
+            "end": 40.16,
+            "text": " Databases are state full because they hold the data."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 40.16,
+            "end": 44.92,
+            "text": " If the database goes down, in most cases, it is a complete outage."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 44.92,
+            "end": 50.480000000000004,
+            "text": " The worst thing that would happen is if your database crashes, such that you are discratched"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 50.480000000000004,
+            "end": 52.2,
+            "text": " and you have loss of data."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 52.2,
+            "end": 58.120000000000005,
+            "text": " A good system, whenever you design, always takes care of this catastrophic situation that"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 58.12,
+            "end": 60.72,
+            "text": " you have, that hey, I don't have data anymore."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 60.72,
+            "end": 61.72,
+            "text": " What do you do with that?"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 61.72,
+            "end": 64.67999999999999,
+            "text": " So, you just cannot say, oh my god, my data is crashed."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 64.67999999999999,
+            "end": 67.03999999999999,
+            "text": " I don't have any data back up with me."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 67.03999999999999,
+            "end": 68.92,
+            "text": " So, there are ways to solve it."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 68.92,
+            "end": 74.0,
+            "text": " Always remember, whenever it's about data, like whenever you'd want to make your data"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 74.0,
+            "end": 78.92,
+            "text": " side of things resilient, first thing that should come to your mind is redundancy."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 78.92,
+            "end": 81.52,
+            "text": " Can I make my data redundant?"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 81.52,
+            "end": 86.28,
+            "text": " When you make your data redundant, basically creating multiple copies of your data."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 86.28,
+            "end": 90.72,
+            "text": " Once you make your data redundant or create multiple copies of your data, it helps you"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 90.72,
+            "end": 95.4,
+            "text": " recover your database to last known good point."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 95.4,
+            "end": 96.4,
+            "text": " Right?"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 96.4,
+            "end": 97.88,
+            "text": " And that's really important."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 97.88,
+            "end": 103.8,
+            "text": " And this one will talk about data redundancy and multiple ways to achieve that."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 103.8,
+            "end": 106.36,
+            "text": " First thing, redundancy can be implemented."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 106.36,
+            "end": 109.36,
+            "text": " So, here when I say redundancy, it is redundancy of data."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 109.36,
+            "end": 113.12,
+            "text": " Now, redundancy can be implemented at multiple levels."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 113.12,
+            "end": 115.68,
+            "text": " For example, role level or document level."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 115.68,
+            "end": 120.08000000000001,
+            "text": " So, if you're having my SQL DB, you can replicate rows across databases."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 120.08000000000001,
+            "end": 121.08000000000001,
+            "text": " Right?"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 121.08000000000001,
+            "end": 125.88000000000001,
+            "text": " Or you can say, I'll replicate tables like you dump the table and create different tables."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 125.88000000000001,
+            "end": 126.88000000000001,
+            "text": " Right?"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 126.88000000000001,
+            "end": 128.88,
+            "text": " You dump the database, create other database."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 128.88,
+            "end": 129.88,
+            "text": " Right?"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 129.88,
+            "end": 133.88,
+            "text": " So, redundancy, it's up to you at what level you'd want to create."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 133.88,
+            "end": 134.88,
+            "text": " Right?"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 134.88,
+            "end": 137.28,
+            "text": " We'll start with simple and then make things complicated."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 137.28,
+            "end": 139.88,
+            "text": " So, let's start with the first one."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 139.88,
+            "end": 140.88,
+            "text": " Back up and restore."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 140.88,
+            "end": 141.88,
+            "text": " Right?"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 141.88,
+            "end": 147.88,
+            "text": " This is the first way to prepare yourself for an outage or for a massive catastrophic situation."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 147.88,
+            "end": 148.88,
+            "text": " Right?"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 148.88,
+            "end": 149.88,
+            "text": " So, what you do?"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 149.88,
+            "end": 152.2,
+            "text": " You do daily incremental backup of data."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 152.2,
+            "end": 156.76,
+            "text": " For example, you do a complete backup once and whatever changes have been made in one"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 156.76,
+            "end": 158.35999999999999,
+            "text": " day, you dump it."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 158.35999999999999,
+            "end": 159.35999999999999,
+            "text": " You dump it."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 159.35999999999999,
+            "end": 161.16,
+            "text": " And for every day, you repeat this."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 161.16,
+            "end": 162.16,
+            "text": " Right?"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 162.16,
+            "end": 166.8,
+            "text": " This is your daily backup of data, which means in case there is a catastrophic situation,"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 166.8,
+            "end": 170.44,
+            "text": " today, you would have your data up until yesterday."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 170.44,
+            "end": 173.56,
+            "text": " It's better to have some data rather than nothing."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 173.56,
+            "end": 174.56,
+            "text": " Right?"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 174.56,
+            "end": 179.12,
+            "text": " So, you can restore it to your yesterday's point and you still have something around your"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 179.12,
+            "end": 181.56,
+            "text": " business or your product up and running."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 181.56,
+            "end": 185.35999999999999,
+            "text": " Second, is you do weekly complete backups of your database."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 185.35999999999999,
+            "end": 189.64,
+            "text": " So, every week, let's say every Sunday, you run a complete backup of your database no"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 189.64,
+            "end": 190.64,
+            "text": " matter what."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 190.64,
+            "end": 191.64,
+            "text": " Right?"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 191.64,
+            "end": 196.8,
+            "text": " So, even if some of your incremental things are incorrect, inconsistent, what not, a complete"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 196.8,
+            "end": 201.8,
+            "text": " backup would ensure that you have some good point to go to."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 201.8,
+            "end": 202.8,
+            "text": " Right?"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 202.8,
+            "end": 206.68,
+            "text": " You can restore that point and have your business up and running."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 206.68,
+            "end": 212.88000000000002,
+            "text": " Third, is more important, where you store one copy across region for disaster recovery."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 212.88000000000002,
+            "end": 215.56,
+            "text": " Now, national calamities happen."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 215.56,
+            "end": 216.56,
+            "text": " What is the worst thing that would happen?"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 216.56,
+            "end": 220.60000000000002,
+            "text": " Let's say an entire data center submerged under water and everything is gone."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 220.60000000000002,
+            "end": 225.44,
+            "text": " There is a major disaster that has happened where your data center was posted."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 225.44,
+            "end": 227.68,
+            "text": " You cannot say, hey, my business cannot function."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 227.68,
+            "end": 228.68,
+            "text": " Right?"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 228.68,
+            "end": 232.44,
+            "text": " Which is where you store one copy of your data across data center."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 232.44,
+            "end": 236.04,
+            "text": " It's your responsibility to do, let's say, weekly copy of that data."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 236.04,
+            "end": 241.4,
+            "text": " Because you have data across data center, even if one data center is complete down, you"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 241.4,
+            "end": 243.88,
+            "text": " have your data at other place and now you can serve it."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 243.88,
+            "end": 244.88,
+            "text": " Because that's what I say."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 244.88,
+            "end": 245.88,
+            "text": " Data is stateful."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 245.88,
+            "end": 247.64,
+            "text": " APIs are worse at typically."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 247.64,
+            "end": 248.64,
+            "text": " Stateless."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 248.64,
+            "end": 251.92,
+            "text": " So, you can spin up APIs as easily, but data is the oil."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 251.92,
+            "end": 252.92,
+            "text": " Right?"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 252.92,
+            "end": 254.12,
+            "text": " You don't want to lose that."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 254.12,
+            "end": 255.12,
+            "text": " Right?"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 255.12,
+            "end": 260.08,
+            "text": " When everything goes wrong, you can always resort to the last backup and just get things up"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 260.08,
+            "end": 261.08,
+            "text": " and running."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 261.08,
+            "end": 263.72,
+            "text": " It's one of the easiest way to get things done."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 263.72,
+            "end": 264.72,
+            "text": " Right?"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 264.72,
+            "end": 267.44,
+            "text": " Now, this was one time kind of backup."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 267.44,
+            "end": 268.44,
+            "text": " Right?"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 268.44,
+            "end": 271.0,
+            "text": " But there is another concept called continuous redundancy."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 271.0,
+            "end": 277.32,
+            "text": " So, here what you do is you don't just do backups, like complete backups of database or"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 277.32,
+            "end": 278.92,
+            "text": " daily backups of database."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 278.92,
+            "end": 282.64,
+            "text": " Here you are actively maintaining two copies of your data."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 282.64,
+            "end": 284.4,
+            "text": " You'll say, but how do I maintain it?"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 284.56,
+            "end": 287.52,
+            "text": " A way to do it, setup the replica of your database."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 287.52,
+            "end": 288.52,
+            "text": " Right?"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 288.52,
+            "end": 289.67999999999995,
+            "text": " So, you have your master node."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 289.67999999999995,
+            "end": 291.08,
+            "text": " You have your replica node."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 291.08,
+            "end": 296.2,
+            "text": " If master node goes down, data disk crashes, you have your replica there that can serve it."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 296.2,
+            "end": 297.79999999999995,
+            "text": " I'm not talking about normal outages."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 297.79999999999995,
+            "end": 299.88,
+            "text": " I'm talking about database crash."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 299.88,
+            "end": 301.88,
+            "text": " I'm talking about disk crashing."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 301.88,
+            "end": 302.88,
+            "text": " Right?"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 302.88,
+            "end": 305.71999999999997,
+            "text": " You cannot just say, I don't have any data backup per se."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 305.71999999999997,
+            "end": 306.71999999999997,
+            "text": " Right?"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 306.71999999999997,
+            "end": 312.08,
+            "text": " So, in case of continuous redundancy, what you are doing is you are ensuring that your"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 312.08,
+            "end": 317.68,
+            "text": " data is continuously getting duplicated in another database."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 317.68,
+            "end": 318.68,
+            "text": " Right?"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 318.68,
+            "end": 320.4,
+            "text": " It's still not preventing from disaster."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 320.4,
+            "end": 323.08,
+            "text": " Disaster recovery we talked about last point."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 323.08,
+            "end": 330.47999999999996,
+            "text": " This is about continuous redundancy that if your database crashes, the disk of this database"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 330.47999999999996,
+            "end": 334.56,
+            "text": " crashes, you have other database to resort to."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 334.56,
+            "end": 335.56,
+            "text": " Right?"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 335.56,
+            "end": 339.4,
+            "text": " You can just quickly spin up, like make this replica the master and start serving the"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 339.4,
+            "end": 340.4,
+            "text": " data."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 340.4,
+            "end": 341.4,
+            "text": " Right?"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 341.4,
+            "end": 343.64,
+            "text": " So, you have to ensure continuous redundancy."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 343.64,
+            "end": 347.71999999999997,
+            "text": " But now how does this data or how the data goes to replica?"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 347.71999999999997,
+            "end": 348.88,
+            "text": " Two ways to do it."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 348.88,
+            "end": 353.91999999999996,
+            "text": " Either you do it asynchronously where your replication is set up between your database and it is asynchronously"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 353.91999999999996,
+            "end": 354.91999999999996,
+            "text": " copied."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 354.91999999999996,
+            "end": 358.4,
+            "text": " Or you can have rights going to two databases."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 358.4,
+            "end": 360.4,
+            "text": " One to main, one to replica."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 360.4,
+            "end": 366.52,
+            "text": " Either way, the idea is to have real-time duplicate copies of your data."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 366.52,
+            "end": 368.88,
+            "text": " So, you don't miss out on anything."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 368.88,
+            "end": 369.88,
+            "text": " Right?"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 369.88,
+            "end": 371.28,
+            "text": " And this depends."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 371.28,
+            "end": 373.52,
+            "text": " One data is more critical than other."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 373.52,
+            "end": 378.03999999999996,
+            "text": " So, more critical data is typically done continuous redundancy."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 378.03999999999996,
+            "end": 381.88,
+            "text": " Less critical data is typically packed up periodically."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 381.88,
+            "end": 382.88,
+            "text": " Right?"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 382.88,
+            "end": 386.47999999999996,
+            "text": " And this is how you think of redundancy."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 386.47999999999996,
+            "end": 388.64,
+            "text": " Just one point to cover on that."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 388.64,
+            "end": 392.0,
+            "text": " The replica that we think of over here is a stand-by machine."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 392.0,
+            "end": 394.76,
+            "text": " It may not be serving any user and traffic."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 394.76,
+            "end": 400.28,
+            "text": " All it is doing is it is just one standalone copy of your data, which is continuously in"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 400.28,
+            "end": 402.47999999999996,
+            "text": " sync with the master."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 402.47999999999996,
+            "end": 403.47999999999996,
+            "text": " That's it."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 403.47999999999996,
+            "end": 406.67999999999995,
+            "text": " It is not serving any read request, any write request, nothing."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 406.67999999999995,
+            "end": 411.15999999999997,
+            "text": " All it's job is to ensure that there is another copy of data somewhere."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 411.15999999999997,
+            "end": 412.15999999999997,
+            "text": " Right?"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 412.15999999999997,
+            "end": 414.76,
+            "text": " So, in case this goes down, this can take a place."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 414.76,
+            "end": 417.35999999999996,
+            "text": " When I say go down, it's complete crash."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 417.35999999999996,
+            "end": 419.35999999999996,
+            "text": " So, you don't lose lose out on anything."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 419.35999999999996,
+            "end": 421.35999999999996,
+            "text": " And your business continues to function."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 421.35999999999996,
+            "end": 422.35999999999996,
+            "text": " Right?"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 422.35999999999996,
+            "end": 423.35999999999996,
+            "text": " Okay."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 423.35999999999996,
+            "end": 427.71999999999997,
+            "text": " Now, as part of exercise, what I want all of you to do is set up replication between two"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 427.71999999999997,
+            "end": 428.71999999999997,
+            "text": " my SQL servers."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 428.71999999999997,
+            "end": 429.71999999999997,
+            "text": " That's it."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 429.72,
+            "end": 435.0,
+            "text": " You need to know how to configure, how to spin up one database, pin up another database,"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 435.0,
+            "end": 438.24,
+            "text": " make another database, follow the first database."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 438.24,
+            "end": 441.72,
+            "text": " You make the right, you see the right happening on another database automatically."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 441.72,
+            "end": 442.72,
+            "text": " Do that."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 442.72,
+            "end": 444.32000000000005,
+            "text": " Set up the asynchronous replication."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 444.32000000000005,
+            "end": 447.32000000000005,
+            "text": " Second, see how you can back up a MySQL DP."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 447.32000000000005,
+            "end": 450.96000000000004,
+            "text": " Third, from that backup, see how you can restore the database."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 450.96000000000004,
+            "end": 455.88000000000005,
+            "text": " When you do this practically, when you do these things hands on, you would know much deeper"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 455.88000000000005,
+            "end": 458.36,
+            "text": " on what are the challenges that would come in."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 458.36,
+            "end": 463.8,
+            "text": " You would know exactly what you need to do when you're setting up disaster recovery for"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 463.8,
+            "end": 464.8,
+            "text": " your organization."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 464.8,
+            "end": 470.04,
+            "text": " When you're building actual practical production grade system, these are really the things that"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 470.04,
+            "end": 472.08000000000004,
+            "text": " you should be looking out for."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 472.08000000000004,
+            "end": 476.72,
+            "text": " Because this is what it's ensuring that your business continues no matter what."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 476.72,
+            "end": 477.72,
+            "text": " Right?"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 477.72,
+            "end": 480.08000000000004,
+            "text": " So, please get this thing done."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 480.08000000000004,
+            "end": 481.88,
+            "text": " Implement is have fun while implementing it."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 481.88,
+            "end": 486.32,
+            "text": " You'll have literally not even saying it, not even exaggerating it."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 486.32,
+            "end": 491.12,
+            "text": " The first time when I did it, I was so happy to understand how replication works, kind"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 491.12,
+            "end": 495.12,
+            "text": " of command that I would have to fire, how to backup DP, how to restore to the last checkpoint"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 495.12,
+            "end": 496.12,
+            "text": " and whatnot."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 496.12,
+            "end": 498.12,
+            "text": " I really had quite some fun doing it."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 498.12,
+            "end": 499.92,
+            "text": " I highly recommend you to do that."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 499.92,
+            "end": 500.92,
+            "text": " Right?"
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 500.92,
+            "end": 502.24,
+            "text": " That's all what I wanted to cover in this one."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 502.24,
+            "end": 503.24,
+            "text": " I hope you found it interesting."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 503.24,
+            "end": 504.24,
+            "text": " Hope you found it amazing."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 504.24,
+            "end": 505.24,
+            "text": " I'll see you in the next one."
+        },
+        {
+            "number": "19",
+            "title": "Data Redundancy _ Recovery",
+            "start": 505.24,
+            "end": 506.24,
+            "text": " Thanks for time."
+        }
+    ]
+}

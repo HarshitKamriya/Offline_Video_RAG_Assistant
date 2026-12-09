@@ -1,0 +1,1708 @@
+{
+    "number": "24",
+    "title": "Consistent Hashing",
+    "text": " Let's talk about consistent hashing. One of the most amazing and popular algorithms out there. Remember, there are huge number of misconceptions out there with respect to consistent hashing. Will debunk all of them. But always remember, consistent hashing is not a magical solution. Consistent hashing is not a service. Consistent hashing is an algorithm that helps you answer just one question. Who owns this data? That's it. The only thing that it solves for is data ownership. And nothing else. Nothing else. Right? So in this one, this will be a very detailed video. So we'll understand the need of consistent hashing. Hash based routing consistent hashing will go into scaling up scaling down. And in exercise, I'll give you a place through which you can implement your own consistent hashing. It's really easy to implement. Please do it. Please implement consistent hashing rather than just looking at it from a theoretical perspective. Stay with me. You'll understand consistent hashing to the fullest. First one, let's understand what ownership is. Ownership you needed in order to understand who owns this part. Not just data. For example, who will handle this request? Who owns this data? Who will handle this? Who amalgies this partition? Something like that. When you want to understand the ownership, there are multiple ways to do it. One of the most common ways is hash based ownership. For example, say we have a load balancer. When a user connects to a load balancer, load balancer picks a server and it forwards the request to that server that server does its thing sends the response to the load balancer. Load balancer forwards the request to the user. This is our typical load balancer works. Right? But now how does load balancer figure out which server to the server? Which server to forwinter request to? One of the popular ways to do that is hash based routing. So what you do is depending on the request, you take hash of something. Let's say hash of IP address, hash of request ID, hash of user ID, anything. Let's say hash of user ID. You take hash of that user ID. You do a mod 3 because you have three back-end servers. It gives you one of them. Let's say zero. So if forwarder request to zero. Now the hash function could be anything, sharp of 56, sharp 128, anything that you would like. But the idea is you take a request for a particular user. You extract that user information from the request, passes it to the hash function, you get a value which is 128 bits for you to show 128. You mod it by three, you get either zero, one or two. Depending on what you get, you forwarder request to that corresponding server. Now if you look carefully, this logic is very simple. Do you need a service for that? No. It's just a hash function. So when a request comes in, in the load balance of when the request comes in, it extracts the user information out of it, passes it to the hash function, gets the value, does the mod, forwards the request. It's not a service. It's a function, a simple function, not a service. So your hashing logic is a logic. It's just a function that you're invoking. Where does it reside? It resides in the load balance. In the request handler of the load balance, that hey, which which back-end server should I pick to? It does not make another call to a service. We just don't add random microservices just for the sake of it. This is how real systems are. So when the request comes in, load balance as knows this is a request coming for this particular user, passes it through the hash function, mod 3, gets the server, forwards the request, gets the response, sends back to the user. Now let's see what happens when a particular server is taken down. Let's say you are over-provisioned. You saw, you handled peak with three servers, good enough. Now you see very mediocre traffic. So you want to trim down a particular server. You want to remove a particular backend server. So now what would happen? So now the request, when you remove a particular server, what would happen? Your hash function would change. Your load balance would now. Hey, earlier I had three servers. I was doing mod 3. Now I have two servers. I have to do mod 2. So everything else remains the same. It just changes mod 3 to mod 2. So when the next request comes in for any user, the request comes to load balance. The load balancer says, hey, this is the request, this is the user ID. I will pass it to the hash function. It says, show 128. Then I do mod 2. I get either 0 or 1. So if I get 0, I send it to backend server 0. If I get 1, I send it to backend server 2. It sends there. So if you look carefully, if you just remove this one server, there was no hiccup at all. The next set of request that came in went to the corresponding server. No problem. But why is that not a problem anymore? Because load balancers are stateless. That backend servers are stateless. Because no matter where the request goes, it would be handled. Because it is not maintaining any state for them. Depending on the request, it sends to one of the servers. Every server is equally capable. This is the most important thing. Both or all the three backend servers were equally capable of handling any incoming request. This is statelessness. If everyone is equally capable, which means it does not matter, which server your request is forwarded to to handle that request. So, which is why even if you remove backend server 1, it's okay your request would be balanced between the two. No problem. This is why we see hash based routing as one of the most common ways of routing for stateless backends. Typically, load balancers are at the same time that we see. Most cases, your load balancers are configured with hash based routing. Round Robin is also there, but hash based is more common than that. Got it? Okay. But now what happens when let's say instead of API servers, which are stateless, let's say you have something stateful. Let's say distributed storage. Fancy words, I'll help you understand. So, let's say you have a proxy, load balancer kind of stuff, but proxy is a better word for this. So now, let's say you are having a distributed storage. So, instead of API servers, you have storage nodes. You have a distributed key value store. Given a key, store in there. Given a value or other given a key store the value given a key get me the value. Right? But now here, the storage is distributed. It means that there is no one database that is going to the proxy is using hash based routing to route the request to corresponding server. Now, how does proxy speaking it? Proxies using hash function to do it. So, given a key, let's say your user says, hey, please store this key for me. This key, this key value, it takes the key past to the hash function gets get some two. Trist for 120 like for 120 bit number, mod three, it gets 012. Let's say it got one, so it store that value over here. Right? So, it knows that this node owns the key. This what I'm talking about ownership who owns it. Right? Okay. So, request came in from the user to the proxy, pick the server to store that key and done. So, next time when a request comes in for the same key, it would go to the same server because hash function remains the same. The output of the hash function for the same key remains the same, which means that no matter how many times I get request for the same key, it will always go to the same server. So, all the requests for key K3 and K5 will always go to node one. For key K1 and K4, it will always go to node two. For key K2 and K6, it will always go to node zero. Statefulness maintained because now with this hash function here, we are ensuring that all the requests of a particular key always goes to a particular node. Stateful. Right? Which is what we wanted because this node is holding the data for K3 and K5. What if this just at random sends request to node zero for K3, it does not have the data. Now, what would happen? Miss. Right? That's the problem, which is why we are determining ownership through this. That you take the key pass to the hash function. This would always remain the same for the same key. Mod three, you would always get the same node where you would want to store the data. Now, let's say we store this six keys and the way it is distributed as K1 goes to node two, K2 goes to node zero, K3 over here, K4 to node two, K5 over here, K6 over here. Let's say this is the distribution. We use this example to build a deeper understanding of consistent hash. Now, similar to how we removed the back end server with case of load balancer and did not affect at all, what if we remove over here? Now, if we look closely, because a key is owned by a particular node, let's say if I just remove this node, I cannot just pass the request of K3 over here, because K3 does not exist in node zero at all. Right? This is where the problem is, if I remove this or if I add a new node in the system and this hash function changes, it's not going to automatically work, because output of hash function remains constant. But when you change hash function mod four, suddenly the routing or sorry, suddenly the ownership has changed dramatically. Let me take an example to help you understand about repartitioning. So now what happened? Let's say when you change the number of nodes and you removed a particular node, let's say you removed node two. So now what happened is your hash function that was part of that proxy is now F of N, it's our function of K mod two. So now what needs to be done? When you remove a particular node, now you have to literally go through all the keys that you have, pass it through the hash function and see now which node owns it. And then you move the keys around the nodes. For example, we had mapping that looks something like this. First key, K one went to node zero, right? But now I will go through key K one because now my hash function has changed. I will pass key K one mod two and let's say I get zero, which means K one that was part of node two now goes to node zero. So I have to literally copy key K one before my node to goes down. I have to copy key K one and move it to node zero. Right? Similarly for key K two, it went to zero, but now my hash function is just to mod two now it spits out one. So I have to take key K two which belong to node zero and move it to node one. Similarly for K three, but look carefully for K three, it was at one, but with new mod two function, it's still at one. So K three does not need to be moved. Similarly, K five and K six does not need to be moved one zero one zero. But let's say key K four, which went to node zero now needs to move to node which went to node two now needs to move to node zero. So if you look carefully, we are doing almost 50% of data transfer. Three keys moved out of six. This is a problem. This is a huge amount of data. Now imagine there are millions and billions of keys out there. This is a huge amount of data transfer that you are doing. This is a limitation of hash based routing because you are giving your power to a hash function. And now as soon as a hash function changes, suddenly your mapping changes. So before you take down your node or you scaled down your data node, you have to ensure that entire thing is re-hashed and understood the new ownership that who owns what before you start serving the new thing. So can we minimize data moment? This is where consistent hashing comes in. We spent last 12 minutes understanding why we need consistent hashing. I hope now that is clear. Now we'll go into an expert that what is consistent hashing? So as I always say, let's just like how hash based routing help to determine ownership that who owns what? Which node owns which key or the which key is owned by which node? Consistent hashing also answers the problem of ownership who owns what? And what consistent hashing is not consistent hashing will not do data transfer for you. Consistent hashing is not a service that magically works. Consistent hashing is just like this algorithm. Not even algorithm, that's an exaggeration. It's just a simple function call that just tells you who owns it. That's it. You have to take care of data moment. You have to do whatever with it. It would just give a key. You pass in this the configuration. It would tell you which node it will have to. That's it. That's all it does. That's the job of consistent hashing. Nothing more, nothing less. Now let's see a very popular way to look at consistent hashing is as a ring. But implementation will talk about in two minutes. So now let's see what this is all about. Consistent hashing. So a hash function. So first thing, just like we had hash function, the fn that we see over here, that same thing. Let's say we use sharp to 50, sharp 128 hash function. So sharp 128 implies it takes any key passes through the hash function and it generates a 128 bit representation. 128 bit implies the maximum value. So the range is two ranges 0 to 2 raise to power 128 minus 1. So that huge offer range is what we are talking about. But obviously we will not take that huge as an example. We take a smaller range as an example. Let's say 0 to 15, 0 to 2 raise to power 4. These are two things small example to understand it. So we have the hash function. The exact same hash function that we saw before. Let's say hash function comes over here. But without mod. That's the difference. Now what happens is every storage node occupies us lot in the ring. Now what does it mean when say occupy that we'll talk about. So for example, I am a storage node. Let's say node 0. When I passed my IP address of node 0 or something like that, some identity fire through the hash function, I got a value 3. When I got value 3, which means my node 0 is placed over here. Let's say pass node 2 through the hash function. I got value 8. So by node 2 stays over here. And my node 1 got slotted at 12 over here. Remember, our range is just 0 to 15. But in reality it is 0 to 2 raise to power 128. Here it is only 15 is what we are playing with so that we understand it. So now this is a ring. Now this ring in actuality it looks like a ring does not mean you have to implement a linked list. No. In reality it is modeled as a simple array. Literally array with three elements. 1, 2, 3. Placed in order. First element this, second element is, third element is. Why? Because slot 3, slot 8, slot 12. Literally one after another in an array of size 3. That's it. You don't have to implement ring sort of stuff. It's very simple implementation. I'll share links through which you need to go through to understand implementation. Right? Okay. So what next? The ring will help us, will tell us who owns what? But how? Now what happens? Oh, before that, before that. The array that we are talking about, this is an array of three elements. Note 0, note this. Literally array. Where it is stored part of proxy. It's again a function call. Just like how hash function we made a function call. Chart of physics mod 3. Same thing over here. It's just a function called not a service. Consistent hashing is not a service. It's a simple function call. Right? Okay. So now what happens is you have this three note physically looking something like this. But in a ring placed something like this. And you have different some order to this. Now what we do? We want to know. Let's say I have key cable. Who owns key cable? How would we know that? So what we do is we pass key cable through the exact same hash function. Shower 28. We get output as let's say zero. We get output as zero. So key cable is slotted over here. But who owns key cable? The node which is immediate right of it. Immediate clockwise of it, which is node 0. So this node owns key cable. Now let's say I have two different. Ownership of key K2 who owns key K2. Let's say when I pass key K2 through the hash function, let's say I get value 10. The node to the right of it is where my key is stored, which is node 1. It's not 12. Right? So this very beautifully answers the question who owns a particular key. For you to determine the ownership, you take the key past the hash function. Find a node to the right of it that owns the key symbol. Right? Now this is what consistent hashing is doing. It is just telling you who owns this particular thing. Consistent hashing. That's it. That's it. Nothing more nothing less. Now let's see what happens when we scale up because we need to solve a problem. The problem is data moment. So now let's understand how this data moment problem is solved. So now let's say my three node cluster is not good enough and I want to add one more node to it. So let's say I had node 0. I had node 1. I had node 2. Now let's say I added node 3 to it. The first thing that I'll do is I will go and pass the IP address of the node through the hash function. Let's set split out 1. So where is my node placed at slot 1 over here? So now if you look carefully, the key K1 that got slotted at 0, which was owned by node 0, will now be owned by node 3. Correct. So the keys that got affected when I added node 3 in the slot 1 were all the keys that lie over here. Because all the keys that lie over here, they used to go to node 0 but are now going to will now go to node 3 here. Got it. But if you look carefully, all these other keys, they used to go to node 2 will now continue to go to node 2. All these keys that used to go to node 1 will now go to node 1. No changes there. So if you look carefully, the only keys that got affected is this small fraction while every other key remains as this minimal data movement. This is what we are talking about. That you don't have to rehash all the keys. You are just rehashing some of them and you exactly know which ones are affected. These ones are affected. Any keys that hasht in this slot are affected. But practically, how would you do it? Because like how would you still have to go through all the keys? No. Because the keys, these keys, they were anyway going to node 0 are now going to node 1, which means these keys will be present in node 0. So you literally have to just take a snapshot of node 0. Literally a snapshot of node 0, you create a node 3 using that snapshot and you delete the keys that are not hasht on that part. So that are not hasht on this node anymore. Just add a true and delete the unused keys over there. Simple. It's that simple operationally and that's the beauty of this algorithm. That it is not only simple to understand but also simple to implement. It is very operationally efficient. So for you, again I am repeating. For you to do this operationally, it's literally that you first take the snapshot of this node. Now first of all you know that your node is slotted over here. So you go to the right of it the first node that you find on the right because keys that were going to here will now come over here. You take the snapshot of it, create this new data node using the snapshot of it. Then you add this snapshot or you add this node to the ring, start serving the request and delete the extra keys from this node that you just moved over there. Simple. Simple. It is so operationally efficient to do it. No. You are not even touching the keys in other nodes. Not at all. Just the node to the image that right of it is getting affected at two. A snapshot of it which is very fast. Spitting up, adding it very fast and what not. It's very simplistic. This is the beauty of consistent ashing. Now similar to how we did with scale up, we can do this something very similar with scale down. So let's say I am now deleting node 0. I don't want node 0 which keys are affected. The keys that used to go to node 0 these keys they used to go to node 0 will now start to go to node 2. So the node that is to the image at right of the node that I'm deleting that needs to handle it little more topic. Obviously you are scaling down because you are over provisioned. So what you will do will literally take all the keys from this and copy it over here. Simple dump and load over here and you remove this node from that problem. All operationally it's so simple. Other node is these keys that are hashed over here are and these keys that are hashed over here are not even getting affected. The only keys that get affected are these one but you don't really have to know the keys because you are anyway copy pressing everything that you have on this node over here. It's not that some keys will go on this node, some keys will go to this node not like that. You literally copy paste everything from here to your operationally it is so so so so simple. This is why consistent hashing is so popular and again I would reiterate all it does it answers the problem of data ownership. It does not does it will not do data transfer for you. It will not do anything operational for you but this is what this function would do. Now let's talk about implementation. First of all whatever I discuss go through the video one more time and understand consistent hashing in depth. First second read the blog I posted it in 2020. I wrote the implementation of consistent hashing using array simple array and binary search. That is it it's really simple implementation not at all complex. So implemented in your favorite programming language which is where you will understand when I say it's just a function call and not a service. So first understand consistent hashing if it requires go through the video one more time you two you need to have a solid understanding of it number one. Second read the blog it's there on my website arpebihanie.me slash blog slash consistent hashing it has a python implementation of consistent hashing do that implement not python pick your favorite language and implement it it just takes one array or other two arrays to implement it. And it's really simple as you just keep the array sorted that's it and two is also an overkill I could do it in one two is an overkill but it's very simple just requires one binary search for efficiency and one I that's it really simple implementation but do it this way you understand how consistent hashing is implemented not just theoretical jargon of drawing the rings and what not drawing rings is visually appealing makes things easy to understand but the real part is you would have to implement it someday. So go through this blog I wrote it in 2020 please implement it you'll have quite a bit of fun while implementing it trust me but I'm not even exaggerating when you when I say you'd love the implementation of it right and again I would highly highly highly highly recommend you to build a detailed understanding of it and think about every single system every single thing you learn from the practical perspective think of implementation at every single state system design is not theoretical system design is completely practical you just need to find ways to implement it consistent hashing is not theoretical jargon it's really practical implement it here is the block for you go ahead and implement it take your time there is no hurry at all take your time implementer things and you form a detailed understanding of the subject and yeah this is all what I wanted to cover as part of considering hashing right we spoke about operational aspects of it we spoke about it is we spoke about need of it understand it to the fullest and yeah this all what I wanted to cover I hope you found it interesting hope you found it I'm using that's it for this one I'll see in the next one thanks a ton.",
+    "chunks": [
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 0.0,
+            "end": 8.0,
+            "text": " Let's talk about consistent hashing. One of the most amazing and popular algorithms out there."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 8.0,
+            "end": 14.0,
+            "text": " Remember, there are huge number of misconceptions out there with respect to consistent hashing."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 14.0,
+            "end": 23.0,
+            "text": " Will debunk all of them. But always remember, consistent hashing is not a magical solution."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 23.0,
+            "end": 33.0,
+            "text": " Consistent hashing is not a service. Consistent hashing is an algorithm that helps you answer just one question."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 33.0,
+            "end": 42.0,
+            "text": " Who owns this data? That's it. The only thing that it solves for is data ownership."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 42.0,
+            "end": 50.0,
+            "text": " And nothing else. Nothing else. Right? So in this one, this will be a very detailed video."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 50.0,
+            "end": 58.0,
+            "text": " So we'll understand the need of consistent hashing. Hash based routing consistent hashing will go into scaling up scaling down."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 58.0,
+            "end": 63.0,
+            "text": " And in exercise, I'll give you a place through which you can implement your own consistent hashing."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 63.0,
+            "end": 72.0,
+            "text": " It's really easy to implement. Please do it. Please implement consistent hashing rather than just looking at it from a theoretical perspective."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 72.0,
+            "end": 78.0,
+            "text": " Stay with me. You'll understand consistent hashing to the fullest."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 78.0,
+            "end": 86.0,
+            "text": " First one, let's understand what ownership is. Ownership you needed in order to understand who owns this part."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 86.0,
+            "end": 93.0,
+            "text": " Not just data. For example, who will handle this request? Who owns this data? Who will handle this?"
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 93.0,
+            "end": 99.0,
+            "text": " Who amalgies this partition? Something like that. When you want to understand the ownership,"
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 99.0,
+            "end": 105.0,
+            "text": " there are multiple ways to do it. One of the most common ways is hash based ownership."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 105.0,
+            "end": 111.0,
+            "text": " For example, say we have a load balancer. When a user connects to a load balancer,"
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 111.0,
+            "end": 117.0,
+            "text": " load balancer picks a server and it forwards the request to that server that server does its thing"
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 117.0,
+            "end": 121.0,
+            "text": " sends the response to the load balancer. Load balancer forwards the request to the user."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 121.0,
+            "end": 128.0,
+            "text": " This is our typical load balancer works. Right? But now how does load balancer figure out which server to the server?"
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 128.0,
+            "end": 135.0,
+            "text": " Which server to forwinter request to? One of the popular ways to do that is hash based routing."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 135.0,
+            "end": 140.0,
+            "text": " So what you do is depending on the request, you take hash of something. Let's say hash of IP address,"
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 140.0,
+            "end": 144.0,
+            "text": " hash of request ID, hash of user ID, anything. Let's say hash of user ID."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 144.0,
+            "end": 149.0,
+            "text": " You take hash of that user ID. You do a mod 3 because you have three back-end servers."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 149.0,
+            "end": 154.0,
+            "text": " It gives you one of them. Let's say zero. So if forwarder request to zero."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 154.0,
+            "end": 160.0,
+            "text": " Now the hash function could be anything, sharp of 56, sharp 128, anything that you would like."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 160.0,
+            "end": 166.0,
+            "text": " But the idea is you take a request for a particular user. You extract that user information from the request,"
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 166.0,
+            "end": 172.0,
+            "text": " passes it to the hash function, you get a value which is 128 bits for you to show 128."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 172.0,
+            "end": 179.0,
+            "text": " You mod it by three, you get either zero, one or two. Depending on what you get, you forwarder request to that corresponding server."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 180.0,
+            "end": 186.0,
+            "text": " Now if you look carefully, this logic is very simple. Do you need a service for that? No."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 186.0,
+            "end": 192.0,
+            "text": " It's just a hash function. So when a request comes in, in the load balance of when the request comes in,"
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 192.0,
+            "end": 197.0,
+            "text": " it extracts the user information out of it, passes it to the hash function, gets the value, does the mod,"
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 197.0,
+            "end": 205.0,
+            "text": " forwards the request. It's not a service. It's a function, a simple function, not a service."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 205.0,
+            "end": 210.0,
+            "text": " So your hashing logic is a logic. It's just a function that you're invoking."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 210.0,
+            "end": 218.0,
+            "text": " Where does it reside? It resides in the load balance. In the request handler of the load balance,"
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 218.0,
+            "end": 223.0,
+            "text": " that hey, which which back-end server should I pick to? It does not make another call to a service."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 223.0,
+            "end": 228.0,
+            "text": " We just don't add random microservices just for the sake of it. This is how real systems are."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 228.0,
+            "end": 233.0,
+            "text": " So when the request comes in, load balance as knows this is a request coming for this particular user,"
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 233.0,
+            "end": 239.0,
+            "text": " passes it through the hash function, mod 3, gets the server, forwards the request, gets the response, sends back to the user."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 240.0,
+            "end": 246.0,
+            "text": " Now let's see what happens when a particular server is taken down."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 246.0,
+            "end": 252.0,
+            "text": " Let's say you are over-provisioned. You saw, you handled peak with three servers, good enough."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 252.0,
+            "end": 256.0,
+            "text": " Now you see very mediocre traffic. So you want to trim down a particular server."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 256.0,
+            "end": 259.0,
+            "text": " You want to remove a particular backend server. So now what would happen?"
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 259.0,
+            "end": 266.0,
+            "text": " So now the request, when you remove a particular server, what would happen?"
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 266.0,
+            "end": 270.0,
+            "text": " Your hash function would change. Your load balance would now. Hey, earlier I had three servers."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 270.0,
+            "end": 273.0,
+            "text": " I was doing mod 3. Now I have two servers. I have to do mod 2."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 273.0,
+            "end": 278.0,
+            "text": " So everything else remains the same. It just changes mod 3 to mod 2."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 278.0,
+            "end": 282.0,
+            "text": " So when the next request comes in for any user, the request comes to load balance."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 282.0,
+            "end": 285.0,
+            "text": " The load balancer says, hey, this is the request, this is the user ID."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 285.0,
+            "end": 289.0,
+            "text": " I will pass it to the hash function. It says, show 128. Then I do mod 2."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 289.0,
+            "end": 293.0,
+            "text": " I get either 0 or 1. So if I get 0, I send it to backend server 0."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 293.0,
+            "end": 297.0,
+            "text": " If I get 1, I send it to backend server 2. It sends there."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 297.0,
+            "end": 302.0,
+            "text": " So if you look carefully, if you just remove this one server, there was no hiccup at all."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 302.0,
+            "end": 306.0,
+            "text": " The next set of request that came in went to the corresponding server."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 306.0,
+            "end": 312.0,
+            "text": " No problem. But why is that not a problem anymore?"
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 312.0,
+            "end": 317.0,
+            "text": " Because load balancers are stateless. That backend servers are stateless."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 317.0,
+            "end": 322.0,
+            "text": " Because no matter where the request goes, it would be handled."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 322.0,
+            "end": 325.0,
+            "text": " Because it is not maintaining any state for them."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 325.0,
+            "end": 328.0,
+            "text": " Depending on the request, it sends to one of the servers."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 328.0,
+            "end": 333.0,
+            "text": " Every server is equally capable. This is the most important thing."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 333.0,
+            "end": 340.0,
+            "text": " Both or all the three backend servers were equally capable of handling any incoming request."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 340.0,
+            "end": 346.0,
+            "text": " This is statelessness. If everyone is equally capable, which means it does not matter,"
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 346.0,
+            "end": 350.0,
+            "text": " which server your request is forwarded to to handle that request."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 350.0,
+            "end": 354.0,
+            "text": " So, which is why even if you remove backend server 1,"
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 354.0,
+            "end": 358.0,
+            "text": " it's okay your request would be balanced between the two. No problem."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 359.0,
+            "end": 367.0,
+            "text": " This is why we see hash based routing as one of the most common ways of routing for stateless backends."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 367.0,
+            "end": 370.0,
+            "text": " Typically, load balancers are at the same time that we see."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 370.0,
+            "end": 374.0,
+            "text": " Most cases, your load balancers are configured with hash based routing."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 374.0,
+            "end": 378.0,
+            "text": " Round Robin is also there, but hash based is more common than that."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 378.0,
+            "end": 386.0,
+            "text": " Got it? Okay. But now what happens when let's say instead of API servers,"
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 386.0,
+            "end": 389.0,
+            "text": " which are stateless, let's say you have something stateful."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 389.0,
+            "end": 395.0,
+            "text": " Let's say distributed storage. Fancy words, I'll help you understand."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 395.0,
+            "end": 400.0,
+            "text": " So, let's say you have a proxy, load balancer kind of stuff,"
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 400.0,
+            "end": 405.0,
+            "text": " but proxy is a better word for this. So now, let's say you are having a distributed storage."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 405.0,
+            "end": 408.0,
+            "text": " So, instead of API servers, you have storage nodes."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 408.0,
+            "end": 413.0,
+            "text": " You have a distributed key value store. Given a key, store in there."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 413.0,
+            "end": 418.0,
+            "text": " Given a value or other given a key store the value given a key get me the value."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 418.0,
+            "end": 421.0,
+            "text": " Right? But now here, the storage is distributed."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 421.0,
+            "end": 431.0,
+            "text": " It means that there is no one database that is going to the proxy is using hash based routing to route the request to corresponding server."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 431.0,
+            "end": 436.0,
+            "text": " Now, how does proxy speaking it? Proxies using hash function to do it."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 436.0,
+            "end": 440.0,
+            "text": " So, given a key, let's say your user says, hey, please store this key for me."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 440.0,
+            "end": 446.0,
+            "text": " This key, this key value, it takes the key past to the hash function gets get some two."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 446.0,
+            "end": 451.0,
+            "text": " Trist for 120 like for 120 bit number, mod three, it gets 012."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 451.0,
+            "end": 454.0,
+            "text": " Let's say it got one, so it store that value over here."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 454.0,
+            "end": 458.0,
+            "text": " Right? So, it knows that this node owns the key."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 458.0,
+            "end": 462.0,
+            "text": " This what I'm talking about ownership who owns it. Right?"
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 462.0,
+            "end": 467.0,
+            "text": " Okay. So, request came in from the user to the proxy, pick the server to store that key and done."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 467.0,
+            "end": 475.0,
+            "text": " So, next time when a request comes in for the same key, it would go to the same server because hash function remains the same."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 475.0,
+            "end": 485.0,
+            "text": " The output of the hash function for the same key remains the same, which means that no matter how many times I get request for the same key, it will always go to the same server."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 485.0,
+            "end": 490.0,
+            "text": " So, all the requests for key K3 and K5 will always go to node one."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 490.0,
+            "end": 498.0,
+            "text": " For key K1 and K4, it will always go to node two. For key K2 and K6, it will always go to node zero."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 498.0,
+            "end": 511.0,
+            "text": " Statefulness maintained because now with this hash function here, we are ensuring that all the requests of a particular key always goes to a particular node."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 511.0,
+            "end": 518.0,
+            "text": " Stateful. Right? Which is what we wanted because this node is holding the data for K3 and K5."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 518.0,
+            "end": 525.0,
+            "text": " What if this just at random sends request to node zero for K3, it does not have the data."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 525.0,
+            "end": 531.0,
+            "text": " Now, what would happen? Miss. Right? That's the problem, which is why we are determining ownership through this."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 531.0,
+            "end": 540.0,
+            "text": " That you take the key pass to the hash function. This would always remain the same for the same key. Mod three, you would always get the same node where you would want to store the data."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 540.0,
+            "end": 551.0,
+            "text": " Now, let's say we store this six keys and the way it is distributed as K1 goes to node two, K2 goes to node zero, K3 over here, K4 to node two, K5 over here, K6 over here."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 551.0,
+            "end": 557.0,
+            "text": " Let's say this is the distribution. We use this example to build a deeper understanding of consistent hash."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 557.0,
+            "end": 568.0,
+            "text": " Now, similar to how we removed the back end server with case of load balancer and did not affect at all, what if we remove over here?"
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 568.0,
+            "end": 583.0,
+            "text": " Now, if we look closely, because a key is owned by a particular node, let's say if I just remove this node, I cannot just pass the request of K3 over here, because K3 does not exist in node zero at all."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 583.0,
+            "end": 596.0,
+            "text": " Right? This is where the problem is, if I remove this or if I add a new node in the system and this hash function changes, it's not going to automatically work, because output of hash function remains constant."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 596.0,
+            "end": 604.0,
+            "text": " But when you change hash function mod four, suddenly the routing or sorry, suddenly the ownership has changed dramatically."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 604.0,
+            "end": 608.0,
+            "text": " Let me take an example to help you understand about repartitioning."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 608.0,
+            "end": 615.0,
+            "text": " So now what happened? Let's say when you change the number of nodes and you removed a particular node, let's say you removed node two."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 615.0,
+            "end": 624.0,
+            "text": " So now what happened is your hash function that was part of that proxy is now F of N, it's our function of K mod two."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 624.0,
+            "end": 636.0,
+            "text": " So now what needs to be done? When you remove a particular node, now you have to literally go through all the keys that you have, pass it through the hash function and see now which node owns it."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 636.0,
+            "end": 645.0,
+            "text": " And then you move the keys around the nodes. For example, we had mapping that looks something like this."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 645.0,
+            "end": 653.0,
+            "text": " First key, K one went to node zero, right? But now I will go through key K one because now my hash function has changed."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 653.0,
+            "end": 662.0,
+            "text": " I will pass key K one mod two and let's say I get zero, which means K one that was part of node two now goes to node zero."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 662.0,
+            "end": 671.0,
+            "text": " So I have to literally copy key K one before my node to goes down. I have to copy key K one and move it to node zero."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 672.0,
+            "end": 680.0,
+            "text": " Right? Similarly for key K two, it went to zero, but now my hash function is just to mod two now it spits out one."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 680.0,
+            "end": 685.0,
+            "text": " So I have to take key K two which belong to node zero and move it to node one."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 685.0,
+            "end": 695.0,
+            "text": " Similarly for K three, but look carefully for K three, it was at one, but with new mod two function, it's still at one."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 695.0,
+            "end": 702.0,
+            "text": " So K three does not need to be moved. Similarly, K five and K six does not need to be moved one zero one zero."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 702.0,
+            "end": 710.0,
+            "text": " But let's say key K four, which went to node zero now needs to move to node which went to node two now needs to move to node zero."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 710.0,
+            "end": 715.0,
+            "text": " So if you look carefully, we are doing almost 50% of data transfer."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 715.0,
+            "end": 722.0,
+            "text": " Three keys moved out of six. This is a problem. This is a huge amount of data."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 722.0,
+            "end": 727.0,
+            "text": " Now imagine there are millions and billions of keys out there. This is a huge amount of data transfer that you are doing."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 727.0,
+            "end": 733.0,
+            "text": " This is a limitation of hash based routing because you are giving your power to a hash function."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 733.0,
+            "end": 738.0,
+            "text": " And now as soon as a hash function changes, suddenly your mapping changes."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 738.0,
+            "end": 751.0,
+            "text": " So before you take down your node or you scaled down your data node, you have to ensure that entire thing is re-hashed and understood the new ownership that who owns what before you start serving the new thing."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 751.0,
+            "end": 758.0,
+            "text": " So can we minimize data moment? This is where consistent hashing comes in."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 758.0,
+            "end": 764.0,
+            "text": " We spent last 12 minutes understanding why we need consistent hashing. I hope now that is clear."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 764.0,
+            "end": 768.0,
+            "text": " Now we'll go into an expert that what is consistent hashing?"
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 768.0,
+            "end": 777.0,
+            "text": " So as I always say, let's just like how hash based routing help to determine ownership that who owns what?"
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 777.0,
+            "end": 782.0,
+            "text": " Which node owns which key or the which key is owned by which node?"
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 782.0,
+            "end": 788.0,
+            "text": " Consistent hashing also answers the problem of ownership who owns what?"
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 788.0,
+            "end": 795.0,
+            "text": " And what consistent hashing is not consistent hashing will not do data transfer for you."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 795.0,
+            "end": 798.0,
+            "text": " Consistent hashing is not a service that magically works."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 798.0,
+            "end": 802.0,
+            "text": " Consistent hashing is just like this algorithm."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 802.0,
+            "end": 809.0,
+            "text": " Not even algorithm, that's an exaggeration. It's just a simple function call that just tells you who owns it."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 809.0,
+            "end": 814.0,
+            "text": " That's it. You have to take care of data moment. You have to do whatever with it."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 814.0,
+            "end": 821.0,
+            "text": " It would just give a key. You pass in this the configuration. It would tell you which node it will have to. That's it."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 821.0,
+            "end": 827.0,
+            "text": " That's all it does. That's the job of consistent hashing. Nothing more, nothing less."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 827.0,
+            "end": 832.0,
+            "text": " Now let's see a very popular way to look at consistent hashing is as a ring."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 832.0,
+            "end": 835.0,
+            "text": " But implementation will talk about in two minutes."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 835.0,
+            "end": 840.0,
+            "text": " So now let's see what this is all about. Consistent hashing."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 840.0,
+            "end": 846.0,
+            "text": " So a hash function. So first thing, just like we had hash function, the fn that we see over here,"
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 846.0,
+            "end": 852.0,
+            "text": " that same thing. Let's say we use sharp to 50, sharp 128 hash function."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 852.0,
+            "end": 860.0,
+            "text": " So sharp 128 implies it takes any key passes through the hash function and it generates a 128 bit representation."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 860.0,
+            "end": 870.0,
+            "text": " 128 bit implies the maximum value. So the range is two ranges 0 to 2 raise to power 128 minus 1."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 870.0,
+            "end": 874.0,
+            "text": " So that huge offer range is what we are talking about."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 874.0,
+            "end": 879.0,
+            "text": " But obviously we will not take that huge as an example. We take a smaller range as an example."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 879.0,
+            "end": 883.0,
+            "text": " Let's say 0 to 15, 0 to 2 raise to power 4."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 883.0,
+            "end": 886.0,
+            "text": " These are two things small example to understand it."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 886.0,
+            "end": 889.0,
+            "text": " So we have the hash function. The exact same hash function that we saw before."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 889.0,
+            "end": 894.0,
+            "text": " Let's say hash function comes over here. But without mod. That's the difference."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 894.0,
+            "end": 901.0,
+            "text": " Now what happens is every storage node occupies us lot in the ring."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 901.0,
+            "end": 906.0,
+            "text": " Now what does it mean when say occupy that we'll talk about."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 906.0,
+            "end": 910.0,
+            "text": " So for example, I am a storage node. Let's say node 0."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 910.0,
+            "end": 919.0,
+            "text": " When I passed my IP address of node 0 or something like that, some identity fire through the hash function, I got a value 3."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 919.0,
+            "end": 924.0,
+            "text": " When I got value 3, which means my node 0 is placed over here."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 924.0,
+            "end": 929.0,
+            "text": " Let's say pass node 2 through the hash function. I got value 8."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 929.0,
+            "end": 936.0,
+            "text": " So by node 2 stays over here. And my node 1 got slotted at 12 over here."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 936.0,
+            "end": 942.0,
+            "text": " Remember, our range is just 0 to 15. But in reality it is 0 to 2 raise to power 128."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 942.0,
+            "end": 945.0,
+            "text": " Here it is only 15 is what we are playing with so that we understand it."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 945.0,
+            "end": 956.0,
+            "text": " So now this is a ring. Now this ring in actuality it looks like a ring does not mean you have to implement a linked list."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 956.0,
+            "end": 965.0,
+            "text": " No. In reality it is modeled as a simple array. Literally array with three elements."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 965.0,
+            "end": 972.0,
+            "text": " 1, 2, 3. Placed in order. First element this, second element is, third element is."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 972.0,
+            "end": 979.0,
+            "text": " Why? Because slot 3, slot 8, slot 12. Literally one after another in an array of size 3."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 979.0,
+            "end": 984.0,
+            "text": " That's it. You don't have to implement ring sort of stuff."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 984.0,
+            "end": 989.0,
+            "text": " It's very simple implementation. I'll share links through which you need to go through to understand implementation."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 989.0,
+            "end": 993.0,
+            "text": " Right? Okay. So what next?"
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 993.0,
+            "end": 999.0,
+            "text": " The ring will help us, will tell us who owns what? But how?"
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 999.0,
+            "end": 1004.0,
+            "text": " Now what happens? Oh, before that, before that."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1004.0,
+            "end": 1011.0,
+            "text": " The array that we are talking about, this is an array of three elements. Note 0, note this. Literally array."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1011.0,
+            "end": 1015.0,
+            "text": " Where it is stored part of proxy. It's again a function call."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1015.0,
+            "end": 1020.0,
+            "text": " Just like how hash function we made a function call. Chart of physics mod 3."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1020.0,
+            "end": 1024.0,
+            "text": " Same thing over here. It's just a function called not a service."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1024.0,
+            "end": 1029.0,
+            "text": " Consistent hashing is not a service. It's a simple function call."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1029.0,
+            "end": 1035.0,
+            "text": " Right? Okay. So now what happens is you have this three note physically looking something like this."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1035.0,
+            "end": 1039.0,
+            "text": " But in a ring placed something like this."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1039.0,
+            "end": 1044.0,
+            "text": " And you have different some order to this. Now what we do? We want to know."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1044.0,
+            "end": 1049.0,
+            "text": " Let's say I have key cable. Who owns key cable? How would we know that?"
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1049.0,
+            "end": 1054.0,
+            "text": " So what we do is we pass key cable through the exact same hash function."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1054.0,
+            "end": 1058.0,
+            "text": " Shower 28. We get output as let's say zero."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1058.0,
+            "end": 1061.0,
+            "text": " We get output as zero. So key cable is slotted over here."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1061.0,
+            "end": 1066.0,
+            "text": " But who owns key cable? The node which is immediate right of it."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1066.0,
+            "end": 1073.0,
+            "text": " Immediate clockwise of it, which is node 0. So this node owns key cable."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1073.0,
+            "end": 1077.0,
+            "text": " Now let's say I have two different. Ownership of key K2 who owns key K2."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1077.0,
+            "end": 1082.0,
+            "text": " Let's say when I pass key K2 through the hash function, let's say I get value 10."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1082.0,
+            "end": 1088.0,
+            "text": " The node to the right of it is where my key is stored, which is node 1."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1088.0,
+            "end": 1096.0,
+            "text": " It's not 12. Right? So this very beautifully answers the question who owns a particular key."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1096.0,
+            "end": 1100.0,
+            "text": " For you to determine the ownership, you take the key past the hash function."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1100.0,
+            "end": 1105.0,
+            "text": " Find a node to the right of it that owns the key symbol. Right?"
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1105.0,
+            "end": 1109.0,
+            "text": " Now this is what consistent hashing is doing."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1109.0,
+            "end": 1113.0,
+            "text": " It is just telling you who owns this particular thing."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1113.0,
+            "end": 1117.0,
+            "text": " Consistent hashing. That's it. That's it. Nothing more nothing less."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1117.0,
+            "end": 1121.0,
+            "text": " Now let's see what happens when we scale up because we need to solve a problem."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1121.0,
+            "end": 1125.0,
+            "text": " The problem is data moment. So now let's understand how this data moment problem is solved."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1125.0,
+            "end": 1132.0,
+            "text": " So now let's say my three node cluster is not good enough and I want to add one more node to it."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1132.0,
+            "end": 1136.0,
+            "text": " So let's say I had node 0. I had node 1. I had node 2."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1136.0,
+            "end": 1145.0,
+            "text": " Now let's say I added node 3 to it. The first thing that I'll do is I will go and pass the IP address of the node through the hash function."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1145.0,
+            "end": 1151.0,
+            "text": " Let's set split out 1. So where is my node placed at slot 1 over here?"
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1151.0,
+            "end": 1167.0,
+            "text": " So now if you look carefully, the key K1 that got slotted at 0, which was owned by node 0, will now be owned by node 3."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1167.0,
+            "end": 1179.0,
+            "text": " Correct. So the keys that got affected when I added node 3 in the slot 1 were all the keys that lie over here."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1179.0,
+            "end": 1189.0,
+            "text": " Because all the keys that lie over here, they used to go to node 0 but are now going to will now go to node 3 here."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1189.0,
+            "end": 1196.0,
+            "text": " Got it. But if you look carefully, all these other keys, they used to go to node 2 will now continue to go to node 2."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1196.0,
+            "end": 1200.0,
+            "text": " All these keys that used to go to node 1 will now go to node 1. No changes there."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1200.0,
+            "end": 1211.0,
+            "text": " So if you look carefully, the only keys that got affected is this small fraction while every other key remains as this minimal data movement."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1211.0,
+            "end": 1216.0,
+            "text": " This is what we are talking about. That you don't have to rehash all the keys."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1216.0,
+            "end": 1220.0,
+            "text": " You are just rehashing some of them and you exactly know which ones are affected."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1220.0,
+            "end": 1224.0,
+            "text": " These ones are affected. Any keys that hasht in this slot are affected."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1224.0,
+            "end": 1228.0,
+            "text": " But practically, how would you do it?"
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1228.0,
+            "end": 1233.0,
+            "text": " Because like how would you still have to go through all the keys? No."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1233.0,
+            "end": 1242.0,
+            "text": " Because the keys, these keys, they were anyway going to node 0 are now going to node 1, which means these keys will be present in node 0."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1242.0,
+            "end": 1249.0,
+            "text": " So you literally have to just take a snapshot of node 0."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1249.0,
+            "end": 1258.0,
+            "text": " Literally a snapshot of node 0, you create a node 3 using that snapshot and you delete the keys that are not hasht on that part."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1258.0,
+            "end": 1261.0,
+            "text": " So that are not hasht on this node anymore."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1261.0,
+            "end": 1266.0,
+            "text": " Just add a true and delete the unused keys over there."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1266.0,
+            "end": 1271.0,
+            "text": " Simple. It's that simple operationally and that's the beauty of this algorithm."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1271.0,
+            "end": 1277.0,
+            "text": " That it is not only simple to understand but also simple to implement. It is very operationally efficient."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1277.0,
+            "end": 1286.0,
+            "text": " So for you, again I am repeating. For you to do this operationally, it's literally that you first take the snapshot of this node."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1286.0,
+            "end": 1289.0,
+            "text": " Now first of all you know that your node is slotted over here."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1289.0,
+            "end": 1296.0,
+            "text": " So you go to the right of it the first node that you find on the right because keys that were going to here will now come over here."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1296.0,
+            "end": 1301.0,
+            "text": " You take the snapshot of it, create this new data node using the snapshot of it."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1301.0,
+            "end": 1310.0,
+            "text": " Then you add this snapshot or you add this node to the ring, start serving the request and delete the extra keys from this node that you just moved over there."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1310.0,
+            "end": 1315.0,
+            "text": " Simple. Simple. It is so operationally efficient to do it. No."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1315.0,
+            "end": 1319.0,
+            "text": " You are not even touching the keys in other nodes. Not at all."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1319.0,
+            "end": 1324.0,
+            "text": " Just the node to the image that right of it is getting affected at two."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1324.0,
+            "end": 1328.0,
+            "text": " A snapshot of it which is very fast. Spitting up, adding it very fast and what not."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1328.0,
+            "end": 1332.0,
+            "text": " It's very simplistic. This is the beauty of consistent ashing."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1332.0,
+            "end": 1338.0,
+            "text": " Now similar to how we did with scale up, we can do this something very similar with scale down."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1338.0,
+            "end": 1343.0,
+            "text": " So let's say I am now deleting node 0. I don't want node 0 which keys are affected."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1343.0,
+            "end": 1351.0,
+            "text": " The keys that used to go to node 0 these keys they used to go to node 0 will now start to go to node 2."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1351.0,
+            "end": 1356.0,
+            "text": " So the node that is to the image at right of the node that I'm deleting that needs to handle it little more topic."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1356.0,
+            "end": 1360.0,
+            "text": " Obviously you are scaling down because you are over provisioned."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1360.0,
+            "end": 1366.0,
+            "text": " So what you will do will literally take all the keys from this and copy it over here."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1366.0,
+            "end": 1372.0,
+            "text": " Simple dump and load over here and you remove this node from that problem."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1372.0,
+            "end": 1383.0,
+            "text": " All operationally it's so simple. Other node is these keys that are hashed over here are and these keys that are hashed over here are not even getting affected."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1383.0,
+            "end": 1392.0,
+            "text": " The only keys that get affected are these one but you don't really have to know the keys because you are anyway copy pressing everything that you have on this node over here."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1392.0,
+            "end": 1397.0,
+            "text": " It's not that some keys will go on this node, some keys will go to this node not like that."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1397.0,
+            "end": 1403.0,
+            "text": " You literally copy paste everything from here to your operationally it is so so so so simple."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1403.0,
+            "end": 1412.0,
+            "text": " This is why consistent hashing is so popular and again I would reiterate all it does it answers the problem of data ownership."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1412.0,
+            "end": 1421.0,
+            "text": " It does not does it will not do data transfer for you. It will not do anything operational for you but this is what this function would do."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1421.0,
+            "end": 1428.0,
+            "text": " Now let's talk about implementation. First of all whatever I discuss go through the video one more time and understand consistent hashing in depth."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1428.0,
+            "end": 1442.0,
+            "text": " First second read the blog I posted it in 2020. I wrote the implementation of consistent hashing using array simple array and binary search."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1442.0,
+            "end": 1456.0,
+            "text": " That is it it's really simple implementation not at all complex. So implemented in your favorite programming language which is where you will understand when I say it's just a function call and not a service."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1456.0,
+            "end": 1465.0,
+            "text": " So first understand consistent hashing if it requires go through the video one more time you two you need to have a solid understanding of it number one."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1465.0,
+            "end": 1485.0,
+            "text": " Second read the blog it's there on my website arpebihanie.me slash blog slash consistent hashing it has a python implementation of consistent hashing do that implement not python pick your favorite language and implement it it just takes one array or other two arrays to implement it."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1485.0,
+            "end": 1502.5,
+            "text": " And it's really simple as you just keep the array sorted that's it and two is also an overkill I could do it in one two is an overkill but it's very simple just requires one binary search for efficiency and one I that's it really simple implementation but do it this way you understand how"
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1502.5,
+            "end": 1515.5,
+            "text": " consistent hashing is implemented not just theoretical jargon of drawing the rings and what not drawing rings is visually appealing makes things easy to understand but the real part is you would have to implement it someday."
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1515.5,
+            "end": 1531.5,
+            "text": " So go through this blog I wrote it in 2020 please implement it you'll have quite a bit of fun while implementing it trust me but I'm not even exaggerating when you when I say you'd love the implementation of it right and again I would highly highly"
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1531.5,
+            "end": 1560.5,
+            "text": " highly highly recommend you to build a detailed understanding of it and think about every single system every single thing you learn from the practical perspective think of implementation at every single state system design is not theoretical system design is completely practical you just need to find ways to implement it consistent hashing is not theoretical jargon it's really practical implement it here is the block for you go ahead and implement it take your time there is no"
+        },
+        {
+            "number": "24",
+            "title": "Consistent Hashing",
+            "start": 1560.5,
+            "end": 1584.5,
+            "text": " hurry at all take your time implementer things and you form a detailed understanding of the subject and yeah this is all what I wanted to cover as part of considering hashing right we spoke about operational aspects of it we spoke about it is we spoke about need of it understand it to the fullest and yeah this all what I wanted to cover I hope you found it interesting hope you found it I'm using that's it for this one I'll see in the next one thanks a ton."
+        }
+    ]
+}

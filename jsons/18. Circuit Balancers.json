@@ -1,0 +1,1666 @@
+{
+    "number": "18",
+    "title": "Circuit Balancers",
+    "text": " So let's talk about circuit breakers. Circuit breakers prevent cascading failures. Seems like big words, but let me help you understand. So basically cascading failure implies, failure in one leads to failure in other, failure in that leads to failure in third, then fourth, then fifth. It's cascaded downwards. This is what your basically cascading failures is all about. So let me take a very practical example to tell you what cascading failure is, how it leads to complete outage and how you solve it with circuit breakers. Circuit breakers like load balancers are very important infrastructure component when you are designing for resiliency. That no matter what happens, you would want to minimize the times you are having complete outage. Partial outages happen every now and then, but you don't want a complete collapse of your infrastructure. Circuit breakers play a very important role in doing that or rather to be created in ensuring that. So let's say we are building a social network that serves and we are just focusing on feed of a particular user. We have a feed that is being served to a particular user. Now the feed service depends on the recommendation service. That hey, you might have some recommendation service that is generating items that you could put into the feed of a user. You might want to also put something which is trending at the moment into the feed of the user. Right. Now when you have this, you have your training service. Now depends on the post service to render the post. Let's say training service generates a, these are the ideas of the post which are trending. So your training service now depends on the post service to get those details, but the post service needs profile information to render it. So your post service depends on the profile information. Training service has the post that are there, but it also is dependent on profile service to get the profile information. Now all of this is combined into feed and which is being served to the user. Right. Now if you look closely, your profile service also depends on profile DB from which it is getting the data and your post service depends on post DB to get the post data. Right. Okay. Now this is a hypothetical situation, but very similar to what other services might be dependent on. The focus here should be to understand what cascading failures are rather than anything else. Right. Okay. Now let's say due to some reason, your profile DB is under heavy load. Now what would happen if a profile DB is under heavy load, the request that is being made by a profile service takes longer than usual to get the profile information. Right. Now if the profile DB is over when profile service response time shoots up, now any service that is dependent on profile service would become slower. Right. So let's say post depends on profile service that would become slower, training depends on post that would become slower, recommendation depends on profile that would become slower. But now, slowness is fine. Now you'll say, okay, my DB is out. Okay. Like my DB is under load. I would have something happening really slowly. Why is that a problem? The problem starts to kick in when it becomes too slow because when it becomes slow, which means your connections, your HTTP connections are open for a long enough time, which means that because your connections are open for long enough time, the request that is being sent, like you are hogging the TCP connections there. Because they're not terminated, every machine has a limit on the number of TCP connections that it can handle. Now when that happens, you are reducing the amount of or rather you are reducing the throughput of that service. Now if it becomes slow enough, whenever you establish an HTTP connection with other service, there is always a timeout associated with it. Let's say the timeout is 10 seconds. When a service is slowing down, what happens is a lot of requests gets hogged up. The requests that are not served in 10 seconds, those connections are broken. Right. Because slowly and steadily, what happens is this service starts to get degraded performance. A lot of requests starts to break over here. A lot of requests starts to break over here. So that slowness of your database starts to break everything slowly and steadily. Right. Now worst case, if it becomes too chokey, it becomes like because the incoming requests are not getting lesser, they are continuously coming. So this would amplify the slowness, make an entire infrastructure suffer and slowly and steadily it would lead to a big outage. Right. Now this typically happens when one service transitively depends on other service and which is where you don't want slowness in your system. It not just for performance sake, but also for outage sake. When things become too slow, too over when things typically go south and things break down. Right. So this leads to outage. So slowness in one database transitively cascades the failure to upstream seeing, you are taking down or collapsing your entire infrastructure. Right. Now you want to prevent this. If you look carefully, if we could have prevented this, if for example, if your recommendation service knows that hey, profile service is having an outage, let me not make a call to profile service. If that is possible, that if your recommendation service can serve without having profile information, hypothetical use case, if you can serve that, if you can serve without making a call to profile service or without serving the profile in the recommendation feed, go for it. Right. So which is what the concept of circuit breaker is all about. That if like whenever you are making a call to a service, you would only make a call only if that service is healthy. If that service is unhealthy, you don't make a call. You return some default stuff. Let's in case of this, if profile service is unavailable, your recommendation service just renders a default profile. Maybe it takes from your client side and just renders it. Right. So you don't worry about like the solution of the default value depends on the use case that you are building. Right. But the idea is you can either serve the information without that information. Right. This case recommendation service is not able to make call to profile service because profile service is down. So recommendation service either does not send the profile information or sends the default to value for that. Right. Now it depends on what your use case is on what which behavior you want to go for. Right. So that is what a circuit breaker is all about. That you make a call to another service only if that other service is healthy. Otherwise you don't make that call. Because if the service is down and you are making a call to that service, this would lead to timeout. There would be a lot of pile of happening over here, which would degrade the performance over here, which would give very poor experience to a user. And eventually it would take your, it will make an entire infrastructure collapse. Right. So this is how your circuit breaker prevents cascading failure. Right. Now let's go into practical things. How do you implement a circuit breaker? It's not a data base that you can spin up. Right. It's something that you have to implement. It's very personal to a use case to a product. Right. So the idea of implementation of a circuit breaker is that have a database in which for every service, it's an I'm implementation at the moment in a database for every service you are storing the healthy status of it. Healthy or not. Yes or no. Right. It is not automatically populated. Think of it in an automated way. Someone is saying that yes, I want to make call to this service. Right. So it's yes at the moment. If it's yes, people make call or true, then make people make call. If it is false, people do not make call. Right. Now service, one service before making call to other service checks this database. And it's a is that other service healthy or can I make call to that if it gets true, it would make that call otherwise not. So a simple diagram that to help you understand how it would look like is have a separate database called circuit breaker DB build around the simple key value would work like put it in a relational TV and just keep queuing before you make a request to any other service. So your feed service, the recommendation service, the trending service, the post service, the profile service, everyone is talking to circuit breaker service before they make any request to any service in general. And now if in case you know that your profile service is down, you immediately go and flip in the database that hey, profile service is down. Don't make any call to that. So when recommendation service makes a call to profile service, it would first anyway checking the database. Very profile service is down. So it skips making a call to profile service and serves the default value or does not serve that information at all depends on the use case, but you are not letting your infrastructure collapse. Very important. Right. So in case of outage and what I explained is a manual way of doing it in some sophisticated organization, you might find an automated way of doing it, but start simple. Don't go into complex stuff right away. Don't think of automation on day zero. Start simple. Let someone know. Okay, this is down. Let me go and flip the, flip the config in the database directly. Then it does it right. And then you automatically detect outage and Hellenia's and whatnot and then you make things complicated. But understanding the concept of circuit breaker is really important. Implementation specific to organization specific to use specific to your teams abilities. Implement how you want. Right. Now this is a concept of circuit breaker. Now as part of exercise for this video, but I would like all of you to do is implement a circuit breaker. Implement a very simple circuit breaker database in which you are storing the heldiness of each service or rather not really call it heldiness. Should I make call to the service that's all it would answer right for a given service. Shka is people allowed to make call to the service yes or no right true or false. You store that part. Build a simple post service that is serving post build a simple profile service that serves profile. Let's say post service invokes profile service for this information. But before making that call, let's say your service always takes this D.V. that should I make a call should I make a call should I make a call. If it says true, then you make a call otherwise you don't implement this right and flip trip the circuit. Assume that your post services down you manually go and change in the database and see that you stop making call to that service right. It seems straight forward, but I would highly highly recommend you to implement it to go into those granular details DB schemas and what now and you'll have fun implementing it right. This is what circuit breaker is all about. Now you could spot the portal neck that if for every request every single service is talking to this database, then this database would be over when if when worst case if this database itself goes down, then what would you do right. So that's when you don't typically query for every single thing to this DB. You typically would want to cache this information within your API servers itself right. But when you do it, what happens when you change a configuration right. How would this servers know about it implement this part right. Don't just first start with implementing you directly hitting this for every single request and then you're deciding to make a call to that other service as part of optimization. Start to cache the information of the services that you are dependent on on the API services itself right. When you do that, then what happens when someone changes the configuration. How would the servers know about it right. That's where see if you can leverage redis pub sub right. In the previous videos, we looked at redis pub sub for real time communication and configuration push. See if you can leverage redis pub sub to make it reactive. You'll have quite a fun implementing it and I would highly highly highly recommend you to implement your own circuit breaker and see how you can leverage redis pub sub into making it better and almost real time right. So yeah, this is what I wanted to cover in this one. I hope you found it interesting. Hope you found it amazing. That's it for this one. I'll see you in the next one. Thanks a ton.",
+    "chunks": [
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 0.0,
+            "end": 3.44,
+            "text": " So let's talk about circuit breakers."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 3.44,
+            "end": 6.72,
+            "text": " Circuit breakers prevent cascading failures."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 6.72,
+            "end": 10.28,
+            "text": " Seems like big words, but let me help you understand."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 10.28,
+            "end": 15.56,
+            "text": " So basically cascading failure implies, failure in one leads to failure in other, failure"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 15.56,
+            "end": 19.240000000000002,
+            "text": " in that leads to failure in third, then fourth, then fifth."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 19.240000000000002,
+            "end": 22.32,
+            "text": " It's cascaded downwards."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 22.32,
+            "end": 25.68,
+            "text": " This is what your basically cascading failures is all about."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 25.68,
+            "end": 30.36,
+            "text": " So let me take a very practical example to tell you what cascading failure is, how it"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 30.36,
+            "end": 34.28,
+            "text": " leads to complete outage and how you solve it with circuit breakers."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 34.28,
+            "end": 39.08,
+            "text": " Circuit breakers like load balancers are very important infrastructure component when you"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 39.08,
+            "end": 41.08,
+            "text": " are designing for resiliency."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 41.08,
+            "end": 47.56,
+            "text": " That no matter what happens, you would want to minimize the times you are having complete"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 47.56,
+            "end": 48.56,
+            "text": " outage."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 48.56,
+            "end": 53.84,
+            "text": " Partial outages happen every now and then, but you don't want a complete collapse of your"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 53.84,
+            "end": 55.24,
+            "text": " infrastructure."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 55.24,
+            "end": 62.28,
+            "text": " Circuit breakers play a very important role in doing that or rather to be created in ensuring"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 62.28,
+            "end": 63.28,
+            "text": " that."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 63.28,
+            "end": 68.12,
+            "text": " So let's say we are building a social network that serves and we are just focusing on"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 68.12,
+            "end": 69.96000000000001,
+            "text": " feed of a particular user."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 69.96000000000001,
+            "end": 72.92,
+            "text": " We have a feed that is being served to a particular user."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 72.92,
+            "end": 77.32000000000001,
+            "text": " Now the feed service depends on the recommendation service."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 77.32000000000001,
+            "end": 81.08000000000001,
+            "text": " That hey, you might have some recommendation service that is generating items that you"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 81.08000000000001,
+            "end": 83.80000000000001,
+            "text": " could put into the feed of a user."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 83.8,
+            "end": 88.6,
+            "text": " You might want to also put something which is trending at the moment into the feed of"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 88.6,
+            "end": 89.6,
+            "text": " the user."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 89.6,
+            "end": 90.6,
+            "text": " Right."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 90.6,
+            "end": 94.08,
+            "text": " Now when you have this, you have your training service."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 94.08,
+            "end": 96.84,
+            "text": " Now depends on the post service to render the post."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 96.84,
+            "end": 101.52,
+            "text": " Let's say training service generates a, these are the ideas of the post which are trending."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 101.52,
+            "end": 105.88,
+            "text": " So your training service now depends on the post service to get those details, but the"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 105.88,
+            "end": 108.88,
+            "text": " post service needs profile information to render it."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 108.88,
+            "end": 112.44,
+            "text": " So your post service depends on the profile information."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 112.44,
+            "end": 118.36,
+            "text": " Training service has the post that are there, but it also is dependent on profile service"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 118.36,
+            "end": 119.67999999999999,
+            "text": " to get the profile information."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 119.67999999999999,
+            "end": 124.12,
+            "text": " Now all of this is combined into feed and which is being served to the user."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 124.12,
+            "end": 125.12,
+            "text": " Right."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 125.12,
+            "end": 129.68,
+            "text": " Now if you look closely, your profile service also depends on profile DB from which it is"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 129.68,
+            "end": 134.6,
+            "text": " getting the data and your post service depends on post DB to get the post data."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 134.6,
+            "end": 135.6,
+            "text": " Right."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 135.6,
+            "end": 136.6,
+            "text": " Okay."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 136.6,
+            "end": 142.4,
+            "text": " Now this is a hypothetical situation, but very similar to what other services might be dependent"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 142.4,
+            "end": 143.4,
+            "text": " on."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 143.4,
+            "end": 147.6,
+            "text": " The focus here should be to understand what cascading failures are rather than anything else."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 147.6,
+            "end": 148.6,
+            "text": " Right."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 148.6,
+            "end": 149.6,
+            "text": " Okay."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 149.6,
+            "end": 155.16,
+            "text": " Now let's say due to some reason, your profile DB is under heavy load."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 155.16,
+            "end": 160.28,
+            "text": " Now what would happen if a profile DB is under heavy load, the request that is being made"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 160.28,
+            "end": 165.92000000000002,
+            "text": " by a profile service takes longer than usual to get the profile information."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 165.92000000000002,
+            "end": 166.92000000000002,
+            "text": " Right."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 166.92000000000002,
+            "end": 172.16,
+            "text": " Now if the profile DB is over when profile service response time shoots up, now any"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 172.16,
+            "end": 176.88,
+            "text": " service that is dependent on profile service would become slower."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 176.88,
+            "end": 177.88,
+            "text": " Right."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 177.88,
+            "end": 181.88,
+            "text": " So let's say post depends on profile service that would become slower, training depends"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 181.88,
+            "end": 186.72,
+            "text": " on post that would become slower, recommendation depends on profile that would become slower."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 186.72,
+            "end": 188.72,
+            "text": " But now, slowness is fine."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 188.72,
+            "end": 190.72,
+            "text": " Now you'll say, okay, my DB is out."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 190.72,
+            "end": 191.72,
+            "text": " Okay."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 191.72,
+            "end": 192.72,
+            "text": " Like my DB is under load."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 192.72,
+            "end": 195.96,
+            "text": " I would have something happening really slowly."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 195.96,
+            "end": 197.51999999999998,
+            "text": " Why is that a problem?"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 197.52,
+            "end": 203.28,
+            "text": " The problem starts to kick in when it becomes too slow because when it becomes slow, which"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 203.28,
+            "end": 209.08,
+            "text": " means your connections, your HTTP connections are open for a long enough time, which means"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 209.08,
+            "end": 214.16000000000003,
+            "text": " that because your connections are open for long enough time, the request that is being sent,"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 214.16000000000003,
+            "end": 217.36,
+            "text": " like you are hogging the TCP connections there."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 217.36,
+            "end": 221.20000000000002,
+            "text": " Because they're not terminated, every machine has a limit on the number of TCP connections"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 221.20000000000002,
+            "end": 222.20000000000002,
+            "text": " that it can handle."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 222.6,
+            "end": 228.35999999999999,
+            "text": " Now when that happens, you are reducing the amount of or rather you are reducing the throughput"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 228.35999999999999,
+            "end": 229.35999999999999,
+            "text": " of that service."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 229.35999999999999,
+            "end": 233.83999999999997,
+            "text": " Now if it becomes slow enough, whenever you establish an HTTP connection with other service,"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 233.83999999999997,
+            "end": 235.72,
+            "text": " there is always a timeout associated with it."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 235.72,
+            "end": 237.92,
+            "text": " Let's say the timeout is 10 seconds."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 237.92,
+            "end": 244.0,
+            "text": " When a service is slowing down, what happens is a lot of requests gets hogged up."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 244.0,
+            "end": 248.23999999999998,
+            "text": " The requests that are not served in 10 seconds, those connections are broken."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 248.23999999999998,
+            "end": 249.23999999999998,
+            "text": " Right."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 249.24,
+            "end": 254.20000000000002,
+            "text": " Because slowly and steadily, what happens is this service starts to get degraded performance."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 254.20000000000002,
+            "end": 256.08,
+            "text": " A lot of requests starts to break over here."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 256.08,
+            "end": 258.12,
+            "text": " A lot of requests starts to break over here."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 258.12,
+            "end": 264.12,
+            "text": " So that slowness of your database starts to break everything slowly and steadily."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 264.12,
+            "end": 265.12,
+            "text": " Right."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 265.12,
+            "end": 270.44,
+            "text": " Now worst case, if it becomes too chokey, it becomes like because the incoming requests"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 270.44,
+            "end": 274.64,
+            "text": " are not getting lesser, they are continuously coming."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 274.64,
+            "end": 280.2,
+            "text": " So this would amplify the slowness, make an entire infrastructure suffer and slowly"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 280.2,
+            "end": 283.64,
+            "text": " and steadily it would lead to a big outage."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 283.64,
+            "end": 284.64,
+            "text": " Right."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 284.64,
+            "end": 289.88,
+            "text": " Now this typically happens when one service transitively depends on other service and which is"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 289.88,
+            "end": 294.59999999999997,
+            "text": " where you don't want slowness in your system."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 294.59999999999997,
+            "end": 297.59999999999997,
+            "text": " It not just for performance sake, but also for outage sake."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 297.59999999999997,
+            "end": 302.88,
+            "text": " When things become too slow, too over when things typically go south and things break"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 302.88,
+            "end": 303.88,
+            "text": " down."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 303.88,
+            "end": 304.88,
+            "text": " Right."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 304.88,
+            "end": 306.44,
+            "text": " So this leads to outage."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 306.44,
+            "end": 313.76,
+            "text": " So slowness in one database transitively cascades the failure to upstream seeing, you are"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 313.76,
+            "end": 317.0,
+            "text": " taking down or collapsing your entire infrastructure."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 317.0,
+            "end": 318.0,
+            "text": " Right."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 318.0,
+            "end": 320.08,
+            "text": " Now you want to prevent this."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 320.08,
+            "end": 326.71999999999997,
+            "text": " If you look carefully, if we could have prevented this, if for example, if your recommendation"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 326.71999999999997,
+            "end": 331.44,
+            "text": " service knows that hey, profile service is having an outage, let me not make a call to"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 331.44,
+            "end": 333.28,
+            "text": " profile service."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 333.28,
+            "end": 338.59999999999997,
+            "text": " If that is possible, that if your recommendation service can serve without having profile information,"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 338.59999999999997,
+            "end": 343.28,
+            "text": " hypothetical use case, if you can serve that, if you can serve without making a call to"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 343.28,
+            "end": 349.28,
+            "text": " profile service or without serving the profile in the recommendation feed, go for it."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 349.28,
+            "end": 350.28,
+            "text": " Right."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 350.28,
+            "end": 353.76,
+            "text": " So which is what the concept of circuit breaker is all about."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 353.76,
+            "end": 360.32,
+            "text": " That if like whenever you are making a call to a service, you would only make a call only"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 360.32,
+            "end": 363.15999999999997,
+            "text": " if that service is healthy."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 363.16,
+            "end": 367.56,
+            "text": " If that service is unhealthy, you don't make a call."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 367.56,
+            "end": 369.72,
+            "text": " You return some default stuff."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 369.72,
+            "end": 373.64000000000004,
+            "text": " Let's in case of this, if profile service is unavailable, your recommendation service just"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 373.64000000000004,
+            "end": 375.96000000000004,
+            "text": " renders a default profile."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 375.96000000000004,
+            "end": 378.56,
+            "text": " Maybe it takes from your client side and just renders it."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 378.56,
+            "end": 379.56,
+            "text": " Right."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 379.56,
+            "end": 384.92,
+            "text": " So you don't worry about like the solution of the default value depends on the use case"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 384.92,
+            "end": 385.92,
+            "text": " that you are building."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 385.92,
+            "end": 386.92,
+            "text": " Right."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 386.92,
+            "end": 391.12,
+            "text": " But the idea is you can either serve the information without that information."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 391.12,
+            "end": 392.12,
+            "text": " Right."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 392.12,
+            "end": 396.0,
+            "text": " This case recommendation service is not able to make call to profile service because profile"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 396.0,
+            "end": 397.28000000000003,
+            "text": " service is down."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 397.28000000000003,
+            "end": 401.28000000000003,
+            "text": " So recommendation service either does not send the profile information or sends the default"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 401.28000000000003,
+            "end": 402.28000000000003,
+            "text": " to value for that."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 402.28000000000003,
+            "end": 403.28000000000003,
+            "text": " Right."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 403.28000000000003,
+            "end": 408.4,
+            "text": " Now it depends on what your use case is on what which behavior you want to go for."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 408.4,
+            "end": 409.4,
+            "text": " Right."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 409.4,
+            "end": 412.44,
+            "text": " So that is what a circuit breaker is all about."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 412.44,
+            "end": 418.0,
+            "text": " That you make a call to another service only if that other service is healthy."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 418.0,
+            "end": 420.28000000000003,
+            "text": " Otherwise you don't make that call."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 420.28,
+            "end": 424.28,
+            "text": " Because if the service is down and you are making a call to that service, this would lead"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 424.28,
+            "end": 425.44,
+            "text": " to timeout."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 425.44,
+            "end": 429.11999999999995,
+            "text": " There would be a lot of pile of happening over here, which would degrade the performance"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 429.11999999999995,
+            "end": 432.2,
+            "text": " over here, which would give very poor experience to a user."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 432.2,
+            "end": 436.2,
+            "text": " And eventually it would take your, it will make an entire infrastructure collapse."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 436.2,
+            "end": 437.2,
+            "text": " Right."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 437.2,
+            "end": 441.11999999999995,
+            "text": " So this is how your circuit breaker prevents cascading failure."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 441.11999999999995,
+            "end": 442.11999999999995,
+            "text": " Right."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 442.11999999999995,
+            "end": 443.76,
+            "text": " Now let's go into practical things."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 443.76,
+            "end": 446.55999999999995,
+            "text": " How do you implement a circuit breaker?"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 446.56,
+            "end": 451.56,
+            "text": " It's not a data base that you can spin up."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 451.56,
+            "end": 452.56,
+            "text": " Right."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 452.56,
+            "end": 454.4,
+            "text": " It's something that you have to implement."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 454.4,
+            "end": 457.64,
+            "text": " It's very personal to a use case to a product."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 457.64,
+            "end": 458.64,
+            "text": " Right."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 458.64,
+            "end": 464.28,
+            "text": " So the idea of implementation of a circuit breaker is that have a database in which for every"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 464.28,
+            "end": 469.04,
+            "text": " service, it's an I'm implementation at the moment in a database for every service you are"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 469.04,
+            "end": 471.68,
+            "text": " storing the healthy status of it."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 471.68,
+            "end": 472.68,
+            "text": " Healthy or not."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 472.68,
+            "end": 473.68,
+            "text": " Yes or no."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 473.68,
+            "end": 474.68,
+            "text": " Right."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 474.68,
+            "end": 475.68,
+            "text": " It is not automatically populated."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 475.68,
+            "end": 477.68,
+            "text": " Think of it in an automated way."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 477.68,
+            "end": 481.44,
+            "text": " Someone is saying that yes, I want to make call to this service."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 481.44,
+            "end": 482.44,
+            "text": " Right."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 482.44,
+            "end": 483.72,
+            "text": " So it's yes at the moment."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 483.72,
+            "end": 486.68,
+            "text": " If it's yes, people make call or true, then make people make call."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 486.68,
+            "end": 488.8,
+            "text": " If it is false, people do not make call."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 488.8,
+            "end": 489.8,
+            "text": " Right."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 489.8,
+            "end": 494.84000000000003,
+            "text": " Now service, one service before making call to other service checks this database."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 494.84000000000003,
+            "end": 498.68,
+            "text": " And it's a is that other service healthy or can I make call to that if it gets true,"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 498.68,
+            "end": 500.6,
+            "text": " it would make that call otherwise not."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 500.6,
+            "end": 504.76,
+            "text": " So a simple diagram that to help you understand how it would look like is have a separate"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 504.76,
+            "end": 510.59999999999997,
+            "text": " database called circuit breaker DB build around the simple key value would work like put"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 510.59999999999997,
+            "end": 516.84,
+            "text": " it in a relational TV and just keep queuing before you make a request to any other service."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 516.84,
+            "end": 522.12,
+            "text": " So your feed service, the recommendation service, the trending service, the post service,"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 522.12,
+            "end": 528.2,
+            "text": " the profile service, everyone is talking to circuit breaker service before they make any"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 528.2,
+            "end": 530.68,
+            "text": " request to any service in general."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 530.68,
+            "end": 537.52,
+            "text": " And now if in case you know that your profile service is down, you immediately go and flip"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 537.52,
+            "end": 539.68,
+            "text": " in the database that hey, profile service is down."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 539.68,
+            "end": 541.2399999999999,
+            "text": " Don't make any call to that."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 541.2399999999999,
+            "end": 544.4799999999999,
+            "text": " So when recommendation service makes a call to profile service, it would first anyway checking"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 544.4799999999999,
+            "end": 545.4799999999999,
+            "text": " the database."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 545.4799999999999,
+            "end": 547.4799999999999,
+            "text": " Very profile service is down."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 547.4799999999999,
+            "end": 552.52,
+            "text": " So it skips making a call to profile service and serves the default value or does not serve"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 552.52,
+            "end": 557.56,
+            "text": " that information at all depends on the use case, but you are not letting your infrastructure"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 557.56,
+            "end": 558.56,
+            "text": " collapse."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 558.56,
+            "end": 559.8399999999999,
+            "text": " Very important."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 559.84,
+            "end": 560.84,
+            "text": " Right."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 560.84,
+            "end": 565.9200000000001,
+            "text": " So in case of outage and what I explained is a manual way of doing it in some sophisticated"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 565.9200000000001,
+            "end": 570.4,
+            "text": " organization, you might find an automated way of doing it, but start simple."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 570.4,
+            "end": 572.44,
+            "text": " Don't go into complex stuff right away."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 572.44,
+            "end": 574.72,
+            "text": " Don't think of automation on day zero."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 574.72,
+            "end": 575.72,
+            "text": " Start simple."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 575.72,
+            "end": 576.72,
+            "text": " Let someone know."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 576.72,
+            "end": 577.72,
+            "text": " Okay, this is down."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 577.72,
+            "end": 581.2800000000001,
+            "text": " Let me go and flip the, flip the config in the database directly."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 581.2800000000001,
+            "end": 582.36,
+            "text": " Then it does it right."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 582.36,
+            "end": 586.2800000000001,
+            "text": " And then you automatically detect outage and Hellenia's and whatnot and then you make things"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 586.2800000000001,
+            "end": 587.36,
+            "text": " complicated."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 587.36,
+            "end": 591.88,
+            "text": " But understanding the concept of circuit breaker is really important."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 591.88,
+            "end": 597.32,
+            "text": " Implementation specific to organization specific to use specific to your teams abilities."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 597.32,
+            "end": 598.4,
+            "text": " Implement how you want."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 598.4,
+            "end": 599.4,
+            "text": " Right."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 599.4,
+            "end": 601.48,
+            "text": " Now this is a concept of circuit breaker."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 601.48,
+            "end": 607.24,
+            "text": " Now as part of exercise for this video, but I would like all of you to do is implement"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 607.24,
+            "end": 609.04,
+            "text": " a circuit breaker."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 609.04,
+            "end": 613.72,
+            "text": " Implement a very simple circuit breaker database in which you are storing the heldiness"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 613.72,
+            "end": 616.72,
+            "text": " of each service or rather not really call it heldiness."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 616.72,
+            "end": 621.8000000000001,
+            "text": " Should I make call to the service that's all it would answer right for a given service."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 621.8000000000001,
+            "end": 626.4,
+            "text": " Shka is people allowed to make call to the service yes or no right true or false."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 626.4,
+            "end": 627.8000000000001,
+            "text": " You store that part."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 627.8000000000001,
+            "end": 631.64,
+            "text": " Build a simple post service that is serving post build a simple profile service that serves"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 631.64,
+            "end": 632.64,
+            "text": " profile."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 632.64,
+            "end": 636.96,
+            "text": " Let's say post service invokes profile service for this information."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 636.96,
+            "end": 642.0400000000001,
+            "text": " But before making that call, let's say your service always takes this D.V. that should"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 642.0400000000001,
+            "end": 644.8000000000001,
+            "text": " I make a call should I make a call should I make a call."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 644.8,
+            "end": 651.3599999999999,
+            "text": " If it says true, then you make a call otherwise you don't implement this right and flip trip"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 651.3599999999999,
+            "end": 652.3599999999999,
+            "text": " the circuit."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 652.3599999999999,
+            "end": 658.0,
+            "text": " Assume that your post services down you manually go and change in the database and see that"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 658.0,
+            "end": 662.04,
+            "text": " you stop making call to that service right."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 662.04,
+            "end": 666.0799999999999,
+            "text": " It seems straight forward, but I would highly highly recommend you to implement it to go"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 666.0799999999999,
+            "end": 670.68,
+            "text": " into those granular details DB schemas and what now and you'll have fun implementing it"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 670.68,
+            "end": 671.68,
+            "text": " right."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 671.68,
+            "end": 673.0799999999999,
+            "text": " This is what circuit breaker is all about."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 673.08,
+            "end": 680.1600000000001,
+            "text": " Now you could spot the portal neck that if for every request every single service is"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 680.1600000000001,
+            "end": 685.64,
+            "text": " talking to this database, then this database would be over when if when worst case if this"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 685.64,
+            "end": 689.4000000000001,
+            "text": " database itself goes down, then what would you do right."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 689.4000000000001,
+            "end": 693.76,
+            "text": " So that's when you don't typically query for every single thing to this DB."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 693.76,
+            "end": 700.2,
+            "text": " You typically would want to cache this information within your API servers itself right."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 700.2,
+            "end": 703.72,
+            "text": " But when you do it, what happens when you change a configuration right."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 703.72,
+            "end": 708.1600000000001,
+            "text": " How would this servers know about it implement this part right."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 708.1600000000001,
+            "end": 713.6800000000001,
+            "text": " Don't just first start with implementing you directly hitting this for every single request"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 713.6800000000001,
+            "end": 718.2800000000001,
+            "text": " and then you're deciding to make a call to that other service as part of optimization."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 718.2800000000001,
+            "end": 723.5600000000001,
+            "text": " Start to cache the information of the services that you are dependent on on the API services"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 723.5600000000001,
+            "end": 725.48,
+            "text": " itself right."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 725.48,
+            "end": 729.12,
+            "text": " When you do that, then what happens when someone changes the configuration."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 729.12,
+            "end": 732.64,
+            "text": " How would the servers know about it right."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 732.64,
+            "end": 736.72,
+            "text": " That's where see if you can leverage redis pub sub right."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 736.72,
+            "end": 741.28,
+            "text": " In the previous videos, we looked at redis pub sub for real time communication and configuration"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 741.28,
+            "end": 742.28,
+            "text": " push."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 742.28,
+            "end": 746.32,
+            "text": " See if you can leverage redis pub sub to make it reactive."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 746.32,
+            "end": 751.52,
+            "text": " You'll have quite a fun implementing it and I would highly highly highly recommend you"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 751.52,
+            "end": 756.52,
+            "text": " to implement your own circuit breaker and see how you can leverage redis pub sub into making"
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 756.52,
+            "end": 760.0799999999999,
+            "text": " it better and almost real time right."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 760.0799999999999,
+            "end": 762.12,
+            "text": " So yeah, this is what I wanted to cover in this one."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 762.12,
+            "end": 763.4399999999999,
+            "text": " I hope you found it interesting."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 763.4399999999999,
+            "end": 764.4399999999999,
+            "text": " Hope you found it amazing."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 764.4399999999999,
+            "end": 765.4399999999999,
+            "text": " That's it for this one."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 765.4399999999999,
+            "end": 766.4399999999999,
+            "text": " I'll see you in the next one."
+        },
+        {
+            "number": "18",
+            "title": "Circuit Balancers",
+            "start": 766.4399999999999,
+            "end": 767.04,
+            "text": " Thanks a ton."
+        }
+    ]
+}

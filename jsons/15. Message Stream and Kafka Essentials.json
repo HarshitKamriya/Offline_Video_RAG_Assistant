@@ -1,0 +1,889 @@
+{
+    "number": "15",
+    "title": "Message Stream and Kafka Essentials",
+    "text": " So in this one I'd like to talk about message streams. Previous one we look at message cues. Message streams are slightly different but they are fascinating. A Bachekathka, one of the most famous tools out there, it is a message stream. So let's understand where message stream fits into the scheme of things and the kind of things that it gives you out of the box. Right? Okay. So message streams are very similar to message cues with few differences here and there. To understand it let's take an example. Let's say we're building medium.com. Right? On medium.com where people publish blogs. Let's say what we want to do is every time a blog is published by a particular user, we do two things. First, we index it in elastic search so that we can power our search engine with that. Right? And second is we want to do in the user's table count plus plus. Basically the total post that user has written we want to do plus plus on that. Now this means that whenever a blog is published I'm doing two things. Now how can we build it with message cues? So we add a rabbit MQ over here. Whenever a blog is published API server makes an entry into the database for that newly published blog and pushes a message in rabbit MQ. From this rabbit MQ a bunch of consumers like one of these consumers can consume that message and what that consumer does it indexes it in elastic search and it fires an update query into this database doing total post equal to total post plus one. Now here what we see is this consumer is doing two things not one. So now what happens the issue with this is what if one succeeds while the other one fails which means let's say are right to elastic search succeeded but before we could right to the database are called failed or our machine failed the consumer failed. Now what would happen in such situation we would see that in search we see a user has five blogs but the total post count would be four and that's strong your data becomes inconsistent. Right? Now you would say oh okay if that's the problem. Let us do this instead of having one Q what if I use two cues to solve that problem that my API whenever we are publishing a blog the repair server updates the database I should draw a line over here that API server updates the database and then pushes the message in two rabbit MQ brokers. From one rabbit MQ broker you have search consumers which are consuming which are updating it in elastic search while from other rabbit MQ you have counters who are updating doing count plus plus in your main database this also problem because now even if one even if search workers are down your count is still there but if scound are down your search is still working. So in either case eventually you would always have a consistent state. It may not be strongly consistent but eventually the total number of post in your table that it is showing will be equal to the total number of post that is part of a search engine. That's all seems to solve the problem. Wait but not really here the API server has to write to two cues that is also a problem because what if right to one Q succeeded but before it could write to another one the API server crashed. You are still left with the same problem it's not that adding two cues did not solve the problem because now the fault that could happen at workers that is now taken care of but what about API servers? API servers because it is writing to two places this leads to another problem what if one wrote other did not write so before pushing message to other broker it crashed right so here the root cause of this problem is that we do not want to have multiple calls going from anything it should be just one which means I don't I should not be writing to multiple places from API server I need to write from API server just once but it should be read many times so it is right to one and read by many semantic this is where message streams come in Apache Kafka AWS kinases are the examples of this right okay now let's understand what message streams are so message streams are very similar to message brokers with one change you can have multiple types of consumers which are reading the same message so what happened in message Q is that message in message Q was sent to only one of this consumer all the three consumers are homogeneous they do the exact same thing so it does not matter to which consumer my message goes or other which consumer pulls that message and does that pushing all three are doing the exact same thing but what message stream suggest it suggests that instead of your one consumer pulling that message I can have multiple types of consumer getting the exact same message let me explain that now what happens is let's say we replace our message Q's with message streams now from this same message stream I can use I can have two different types of consumers all together who are consuming those messages so for example user writes or user publishes a blog API server puts one event in Kafka one event in Kafka and now this one event is consumed by both search as well as counter and then search does its processing and puts it into elastic search counter does its processing and updates the database here you see how your API server is just writing to one system that's it just one system it is not writing to multiple basis right from this Kafka that same message is consumed by both the search consumers and the counter consumers right let's understand this more verbally like more rather in a very diagrammatic fashion you'll understand it so message Q's let's talk about message Q's first in message Q's examples were SQS and right we time Q now here let's say I have four messages to send right now what happens is I have four messages to send I have three exact same consumers doing the exact same thing whatever they are doing the exact same thing so now what happens is when you send a message in a message Q the message goes and sits in the front of the Q the second message comes and sits after that third after that fourth after that fifth after that okay now when my consumer is running one of the consumer makes a call to this Q and pulls one message out so let's say my first consumer pulled this message out so consumer one gets this message and it starts processing it right then let's say consumer three meter request it read the second consumer it started processing it then let's say consumer two made the request it read this message and it started processing so it does not matter where with which consumer am I sending my message to all three are doing the exact same thing right and then let's say first consumer was done processing so deleted the message so next time it will get this message here you see how one message is sent or one message is read by one consumer any one of this consumer it is doing that processing all three consumers are supposed to do the exact same thing right okay now let's talk about message streams in message streams let's say I have the same five events let's say five blocks published first I would get here wait it goes over here then second message is there it goes over here third message goes over here fourth after that and fifth after that and now I have bunch of messages in my message stream message stream examples Kafka kind of says okay now what do I have I have the consumers that I have now I have different types of consumers which are called consumer groups so here I have search consumer group it can have multiple servers I have counter consumer groups which are multiple servers so like this consider this as one search consumer server like set of three servers doing the exact same search things are three servers doing exact same counting things right these are these are represent by this now I have two different totally different types of use cases that needs to process the exact same event for example every time the blog was published I put one event over here and I want same blog published event to be consumed by my search service as well and by my counter service as well correct so now what would happen messages are lined up in Kafka now the idea is that instead of your winner consumer in this first when your consumer was pulling the message out from it something similar would happen but visually when you are trying to understand it think of it like this where your consumers are iterating over the messages for example your search service has this consumer it starts iterating over this messages consuming one at a time and so on and so forth and while this is iterating you may have your counter service also iterating on the same set of messages and so on and so forth so here you see how beautifully the messages are there messages are not deleted messages lie in Kafka forever you can configure a deletion policy but best case the messages lie in Kafka forever and whichever consumer whichever type of consumer wants to spin up you can create a new consumer group and they can start consuming messages from the first message itself without having any problems so they all iterate through the exact same message in the exact same order this is what message teams are so here each search consumer can have multiple servers consuming that message will talk about Kafka essentials in some time but this is what the idea is that instead of the message being sent to that or consumer pulling consumer would still pull the message over here but visually the messages are still there in the queue they are not deleted per se the messages lie in a particular order the order of insertion messages lie there and then your Kafka or then your consumer type or consumer group iterates over there this is how you can understand the difference between message queues and message streams the same set of messages in message streams are iterated by different types of consumers which makes it really fancy for you to build a lot of great system that's why you see Apache Kafka seeing massive adoption out there right okay now let's because we're talking about Kafka so much this discussion let's go bit more detail into Kafka let's understand the essentials all of every single engineer needs to know these essentials of Apache Kafka right so we'll talk about it top and Apache Kafka the most popular and I'm not exaggerating to be honest it's the most popular Apache project it's so so so so good because it has sold a ton of problem for enterprises and ensure them that they build very good architecture so let's talk about Kafka essentials a bit so in Kafka what you have is whenever you are pushing a particular message you are pushing a message for a topic let's say you are building the blogging application you were talking about in that in that blogging application whenever a blog is published you want to push a message so your name of the topic would be on publish you can name it anything you like let's say on publish is the name of my topic each topic in Kafka has partitions now assume that this one pipe that I drew is one topic within this topic I have multiple partitions right so when my blog is published and I write a message in Kafka what happens is the number of partitions I provide the message that I have the message is hashed it knows okay this is my hash this is my partitioning key depending on this partition key it would pick one partition to write into let's say partition keys user ID so user ID passed to the hash function gets an index it would go to one of this three because hash function is determined so you would always get the exact same value for the exact same input so all the events all the messages for one particular user will always go to one particular partition it does not mean one user equal to one partition which means if I have million users I need one million partitions it's more about you have limited number of partitions hash function modulus of that value modulus of the number of partitions that you have so each partition can handle three like 33,000 users right if I have total one million users a third a third a third right that's what hash based partitioning would do so here what would happen is one for one of this partition the message would be going and sitting in front of it right so this is what happens when you're sending the message in Kafka you have a topic topic has multiple partitions partitions one partition like partition and then when you're putting a message you define that part the partitioning key is something you it's part of the message it reads that partitioning key passes it through the hash function gets which partition it should go to it goes to that partition so here I take example of three partitions that I have I have three partitions over here I may have one million users so each partition would roughly handle 33,000 users right so but all the messages belonging to particular is that will always go to one partition which means I can apply any logic if I want to on the consumer side right so this is how your messages would go into a patch a Kafka right okay now from Kafka now that messages are there in Kafka now you want to read those messages how will you read it so what happens is when you're reading from a message or reading from a topic using consumer let's say there are end consumers in your Apache Kafka like for this Kafka I have three partitions which means at max in parallel I can have three consumers of a particular consumer group for example I have three partitions over here so which means for search consumer I can have at max three consumers running so for search consumer I can have only three consumers running which is consuming message from Kafka given I have only three partitions over here so which so internally what Kafka does is whenever a particular consumer is consuming from it it assigns one partition that can that it can consume from so let's say this first partition is consumed by first consumer second partition by second consumer third partition by third consumer right when I would say hey but it's a spin up five what would happen the four then the fifth that I have search consumer they would not get any message because it's one to one mapping between partition and consumer that you are running so that when one consumer is I treating over this it would get all the messages part of that partition right so parallelism of Kafka is limited by the number of partitions in Kafka for that particular topic so now if you would want to consume many things in parallel let's say you want to have five consumers all of them you need to have five partitions so you need to change the number of partitions over here on Kafka Kafka gives you those abilities to increase the number of partitions FII right but this is what you need to understand that Kafka is limited by this particular factor that one consumer can iterate through one partition only or other let me put it this way one partition can be consumed by one consumer right now for example if you don't have three consumers let's say you only have one consumer for search here I drew three let's say hyper the degree you only have one you don't have any other you only have one consumer now in that case this one consumer will consume from all the three partitions right that's what would happen but as soon as another consumer spin up one consumer will be dediccatedly assigned to this while other two will be iterated by the first one but the maximum number of consumers that can consume from a particular topic is equal to the number of partitions of that topic right okay but now as I said you can have search consumers consuming from this and you can also have an analogy or your counter consumers consuming from this exact same thing no problem in that right the same set of messages are iterated by different types of consumers and this is essential of Kafka that you should definitely know right just final thing on Kafka essential is when you are done reading some set of messages you can commit you can commit that hey I read till this message and Kafka will store that for you so that next time when your consumer re starts it starts from the last committed point right so this way when you consumer message you are done processing it you can mark either mark that one as committed that I'm committing till this point that I've read till this message now next time when that consumer start to any reason that consumer field and it starts back up again it start from that exact same point right this is how you get resume ability and we don't have to start from at the beginning always and you can start from the middle mic committing to that right similar to how a message you were deleting after processing the message here you will be committing after processing the message because you cannot delete the message over here because if you delete then how would other consume it right but then does that mean that my Kafka would be storing every single message it ever received theoretically it can so long as you have a disk phase you can so that is where what Kafka gives you this Kafka gives you an ability to do that. So you can do an ability to define deletion policy let's say you say that hey Kafka I set up a deletion policy of 14 days which means any message which is older than 40 days daily or job runs and it would delete the message which are older than 14 days right that's what it does so you don't have to delete the message you just commit the message and say hi rectal this point next time when that consumer starts up it starts reading from that but different types of consumers that you have they would have their own set of checkpoints right so it is possible that your search consumer is just consume two message while your counter consumers is consuming 100th message because search cosmetics time processing it it most slowly one two three while counter is moving fast one two three four five six seven and it's moving much faster than this but now you see the beauty of this every consumer can consume these things at their own sweet pace without having that pressure of getting it done very fast right and these are essentials of Kafka now for you to have deeper understanding of it whatever we discussed do that on a local machine spin up Kafka put some message creates on topics create partitions put the data and see how Kafka is reacting how you are consuming data from Kafka would try increasing the partitions try increasing the consumer see what is happening behind the scenes right practice this do this like take this as an exercise try to build a very simple hello world on Kafka just spin up Kafka locally write a bright bunch of Python Java whichever language are convertible with every language has bindings to Kafka put messages onto Kafka and then start consuming from that change the number of consumers and see how it reacts right change like change the number of partitions and see what happens to existing messages right explore that because once you get your head dirty you have much deeper understanding of it but everything that you should have known about Kafka is what I've covered right Kafka just to reiterate at the end of it Kafka is a message stream it holds the message until you ask it until as far as until as per the deletion policy it would keep the message there and then Kafka has topics topics has partitions right when you put a message you put a message for a topic on topic on that message you define a partition key depending on that partition key it goes and sits into one of the partitions right partitions are limited let's say three partitions but three partitions can handle one million unique users right so now each part has the responsibility of messages let's say of three hundred and thirty three thousand messages right now each different types of consumers can iterate through Kafka at their own sweet pace the maximum number of consumers that can consume from Kafka is equal to the number of partitions on that corresponding topic in this case I have three partitions on this corresponding topic so I can have at max three consumers for a particular consumer type each consumer type is iterating it takes own sweet pace from Kafka right this is the high level overview things that you should definitely know about but I will not talk about the project after all right but again I recommend you to do this exercise to build a deeper understanding of it and this is what I wanted to cover about message strings I really hope you found it interesting I hope you found it amazing that's it for this work I'll see you in the next one thanks a time",
+    "chunks": [
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 0.0,
+            "end": 3.6,
+            "text": " So in this one I'd like to talk about message streams."
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 3.6,
+            "end": 6.1000000000000005,
+            "text": " Previous one we look at message cues."
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 6.1000000000000005,
+            "end": 10.6,
+            "text": " Message streams are slightly different but they are fascinating."
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 10.6,
+            "end": 17.3,
+            "text": " A Bachekathka, one of the most famous tools out there, it is a message stream."
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 17.3,
+            "end": 23.6,
+            "text": " So let's understand where message stream fits into the scheme of things and the kind of things that it gives you out of the box."
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 23.6,
+            "end": 24.7,
+            "text": " Right? Okay."
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 24.8,
+            "end": 30.1,
+            "text": " So message streams are very similar to message cues with few differences here and there."
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 30.1,
+            "end": 32.0,
+            "text": " To understand it let's take an example."
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 32.0,
+            "end": 33.8,
+            "text": " Let's say we're building medium.com."
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 33.8,
+            "end": 37.6,
+            "text": " Right? On medium.com where people publish blogs."
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 37.6,
+            "end": 43.8,
+            "text": " Let's say what we want to do is every time a blog is published by a particular user,"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 43.8,
+            "end": 45.0,
+            "text": " we do two things."
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 45.0,
+            "end": 51.3,
+            "text": " First, we index it in elastic search so that we can power our search engine with that."
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 51.3,
+            "end": 56.0,
+            "text": " Right? And second is we want to do in the user's table count plus plus."
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 56.0,
+            "end": 60.699999999999996,
+            "text": " Basically the total post that user has written we want to do plus plus on that."
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 60.699999999999996,
+            "end": 65.5,
+            "text": " Now this means that whenever a blog is published I'm doing two things."
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 65.5,
+            "end": 68.6,
+            "text": " Now how can we build it with message cues?"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 68.6,
+            "end": 71.4,
+            "text": " So we add a rabbit MQ over here."
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 71.4,
+            "end": 77.4,
+            "text": " Whenever a blog is published API server makes an entry into the database for that newly published blog"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 77.4,
+            "end": 80.1,
+            "text": " and pushes a message in rabbit MQ."
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 80.19999999999999,
+            "end": 85.5,
+            "text": " From this rabbit MQ a bunch of consumers like one of these consumers can consume that message"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 85.5,
+            "end": 92.89999999999999,
+            "text": " and what that consumer does it indexes it in elastic search and it fires an update query"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 92.89999999999999,
+            "end": 97.69999999999999,
+            "text": " into this database doing total post equal to total post plus one."
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 97.69999999999999,
+            "end": 103.6,
+            "text": " Now here what we see is this consumer is doing two things not one."
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 103.6,
+            "end": 109.6,
+            "text": " So now what happens the issue with this is what if one succeeds while the other one fails"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 109.6,
+            "end": 115.8,
+            "text": " which means let's say are right to elastic search succeeded but before we could right to the database"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 115.8,
+            "end": 119.89999999999999,
+            "text": " are called failed or our machine failed the consumer failed."
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 119.89999999999999,
+            "end": 127.89999999999999,
+            "text": " Now what would happen in such situation we would see that in search we see a user has five blogs"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 127.89999999999999,
+            "end": 134.2,
+            "text": " but the total post count would be four and that's strong your data becomes inconsistent."
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 134.2,
+            "end": 137.79999999999998,
+            "text": " Right? Now you would say oh okay if that's the problem."
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 137.9,
+            "end": 145.9,
+            "text": " Let us do this instead of having one Q what if I use two cues to solve that problem"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 145.9,
+            "end": 152.9,
+            "text": " that my API whenever we are publishing a blog the repair server updates the database"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 152.9,
+            "end": 157.9,
+            "text": " I should draw a line over here that API server updates the database"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 157.9,
+            "end": 163.10000000000002,
+            "text": " and then pushes the message in two rabbit MQ brokers."
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 163.2,
+            "end": 169.2,
+            "text": " From one rabbit MQ broker you have search consumers which are consuming which are updating it in elastic search"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 169.2,
+            "end": 176.2,
+            "text": " while from other rabbit MQ you have counters who are updating doing count plus plus in your main database"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 176.2,
+            "end": 183.4,
+            "text": " this also problem because now even if one even if search workers are down your count is still there"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 183.4,
+            "end": 186.2,
+            "text": " but if scound are down your search is still working."
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 186.2,
+            "end": 191.4,
+            "text": " So in either case eventually you would always have a consistent state."
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 191.5,
+            "end": 198.0,
+            "text": " It may not be strongly consistent but eventually the total number of post in your table that it is showing"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 198.0,
+            "end": 201.5,
+            "text": " will be equal to the total number of post that is part of a search engine."
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 201.5,
+            "end": 209.8,
+            "text": " That's all seems to solve the problem. Wait but not really here the API server has to write to two cues"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 209.8,
+            "end": 217.0,
+            "text": " that is also a problem because what if right to one Q succeeded but before it could write to another one"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 217.0,
+            "end": 223.6,
+            "text": " the API server crashed. You are still left with the same problem it's not that adding two cues"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 223.6,
+            "end": 229.6,
+            "text": " did not solve the problem because now the fault that could happen at workers that is now taken care of"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 229.6,
+            "end": 236.4,
+            "text": " but what about API servers? API servers because it is writing to two places this leads to another problem"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 236.4,
+            "end": 243.4,
+            "text": " what if one wrote other did not write so before pushing message to other broker it crashed right"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 243.4,
+            "end": 252.20000000000002,
+            "text": " so here the root cause of this problem is that we do not want to have multiple calls going from anything"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 252.20000000000002,
+            "end": 258.2,
+            "text": " it should be just one which means I don't I should not be writing to multiple places from API server"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 258.2,
+            "end": 264.7,
+            "text": " I need to write from API server just once but it should be read many times so it is right to one"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 264.7,
+            "end": 270.2,
+            "text": " and read by many semantic this is where message streams come in"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 270.3,
+            "end": 277.5,
+            "text": " Apache Kafka AWS kinases are the examples of this right okay now let's understand what message streams are"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 277.5,
+            "end": 285.0,
+            "text": " so message streams are very similar to message brokers with one change you can have multiple types of consumers"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 285.0,
+            "end": 291.5,
+            "text": " which are reading the same message so what happened in message Q is that message in message Q"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 291.5,
+            "end": 299.0,
+            "text": " was sent to only one of this consumer all the three consumers are homogeneous they do the exact same thing"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 299.1,
+            "end": 306.1,
+            "text": " so it does not matter to which consumer my message goes or other which consumer pulls that message and does that"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 306.1,
+            "end": 314.9,
+            "text": " pushing all three are doing the exact same thing but what message stream suggest it suggests that instead of your one"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 314.9,
+            "end": 322.6,
+            "text": " consumer pulling that message I can have multiple types of consumer getting the exact same message"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 322.70000000000005,
+            "end": 331.70000000000005,
+            "text": " let me explain that now what happens is let's say we replace our message Q's with message streams now from this same message stream"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 331.70000000000005,
+            "end": 339.5,
+            "text": " I can use I can have two different types of consumers all together who are consuming those messages"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 339.5,
+            "end": 349.5,
+            "text": " so for example user writes or user publishes a blog API server puts one event in Kafka one event in Kafka"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 349.6,
+            "end": 359.8,
+            "text": " and now this one event is consumed by both search as well as counter and then search does its processing and puts it into"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 359.8,
+            "end": 368.3,
+            "text": " elastic search counter does its processing and updates the database here you see how your API server is just writing to one"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 368.3,
+            "end": 375.3,
+            "text": " system that's it just one system it is not writing to multiple basis right from this Kafka that same message is"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 375.3,
+            "end": 385.7,
+            "text": " consumed by both the search consumers and the counter consumers right let's understand this more verbally like more rather in a very"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 385.7,
+            "end": 392.3,
+            "text": " diagrammatic fashion you'll understand it so message Q's let's talk about message Q's first in message Q's examples were"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 392.3,
+            "end": 399.3,
+            "text": " SQS and right we time Q now here let's say I have four messages to send right now what happens is I have four messages"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 399.3,
+            "end": 406.3,
+            "text": " to send I have three exact same consumers doing the exact same thing whatever they are doing the exact same thing"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 406.3,
+            "end": 413.3,
+            "text": " so now what happens is when you send a message in a message Q the message goes and sits in the front of the Q"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 413.3,
+            "end": 426.1,
+            "text": " the second message comes and sits after that third after that fourth after that fifth after that okay now when my consumer is"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 426.1,
+            "end": 435.70000000000005,
+            "text": " running one of the consumer makes a call to this Q and pulls one message out so let's say my first consumer pulled this message out"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 435.70000000000005,
+            "end": 444.20000000000005,
+            "text": " so consumer one gets this message and it starts processing it right then let's say consumer three meter request it read the"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 444.20000000000005,
+            "end": 451.0,
+            "text": " second consumer it started processing it then let's say consumer two made the request it read this message and it started"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 451.0,
+            "end": 460.6,
+            "text": " processing so it does not matter where with which consumer am I sending my message to all three are doing the exact same thing right and then"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 460.6,
+            "end": 468.8,
+            "text": " let's say first consumer was done processing so deleted the message so next time it will get this message here you see how one message is"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 468.8,
+            "end": 478.6,
+            "text": " sent or one message is read by one consumer any one of this consumer it is doing that processing all three consumers are supposed to do the exact same thing right okay"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 478.6,
+            "end": 488.20000000000005,
+            "text": " now let's talk about message streams in message streams let's say I have the same five events let's say five blocks published first I would get here wait"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 488.20000000000005,
+            "end": 500.20000000000005,
+            "text": " it goes over here then second message is there it goes over here third message goes over here fourth after that and fifth after that"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 500.2,
+            "end": 510.3,
+            "text": " and now I have bunch of messages in my message stream message stream examples Kafka kind of says okay now what do I have I have the"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 510.3,
+            "end": 519.3,
+            "text": " consumers that I have now I have different types of consumers which are called consumer groups so here I have search consumer group it can have"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 519.3,
+            "end": 529.1,
+            "text": " multiple servers I have counter consumer groups which are multiple servers so like this consider this as one search consumer server like set"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 529.1,
+            "end": 542.6,
+            "text": " of three servers doing the exact same search things are three servers doing exact same counting things right these are these are represent by this now I have two different totally different types of use cases that"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 542.6,
+            "end": 556.1,
+            "text": " needs to process the exact same event for example every time the blog was published I put one event over here and I want same blog published event to be consumed by my search service as well"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 556.1,
+            "end": 572.1,
+            "text": " and by my counter service as well correct so now what would happen messages are lined up in Kafka now the idea is that instead of your winner consumer in this first when your consumer was pulling the message out from it"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 572.1,
+            "end": 585.1,
+            "text": " something similar would happen but visually when you are trying to understand it think of it like this where your consumers are iterating over the messages for example your"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 585.1,
+            "end": 603.1,
+            "text": " search service has this consumer it starts iterating over this messages consuming one at a time and so on and so forth and while this is iterating you may have your counter service also iterating on the same set of messages"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 603.1,
+            "end": 621.1,
+            "text": " and so on and so forth so here you see how beautifully the messages are there messages are not deleted messages lie in Kafka forever you can configure a deletion policy but best case the messages lie in Kafka forever and whichever consumer whichever type of consumer wants to spin up"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 621.1,
+            "end": 633.1,
+            "text": " you can create a new consumer group and they can start consuming messages from the first message itself without having any problems so they all iterate through the exact same message in the exact same order"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 633.1,
+            "end": 648.1,
+            "text": " this is what message teams are so here each search consumer can have multiple servers consuming that message will talk about Kafka essentials in some time but this is what the idea is that instead of"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 648.1,
+            "end": 670.1,
+            "text": " the message being sent to that or consumer pulling consumer would still pull the message over here but visually the messages are still there in the queue they are not deleted per se the messages lie in a particular order the order of insertion messages lie there and then your Kafka or then your consumer type or consumer group iterates over there"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 670.1,
+            "end": 688.1,
+            "text": " this is how you can understand the difference between message queues and message streams the same set of messages in message streams are iterated by different types of consumers which makes it really fancy for you to build a lot of great system"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 688.1,
+            "end": 699.1,
+            "text": " that's why you see Apache Kafka seeing massive adoption out there right okay now let's because we're talking about Kafka so much this discussion let's go bit more detail into Kafka let's understand the essentials"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 699.1,
+            "end": 723.1,
+            "text": " all of every single engineer needs to know these essentials of Apache Kafka right so we'll talk about it top and Apache Kafka the most popular and I'm not exaggerating to be honest it's the most popular Apache project it's so so so so good because it has sold a ton of problem for enterprises and ensure them that they build very good architecture"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 723.1,
+            "end": 739.1,
+            "text": " so let's talk about Kafka essentials a bit so in Kafka what you have is whenever you are pushing a particular message you are pushing a message for a topic let's say you are building the blogging application you were talking about in that"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 739.1,
+            "end": 768.1,
+            "text": " in that blogging application whenever a blog is published you want to push a message so your name of the topic would be on publish you can name it anything you like let's say on publish is the name of my topic each topic in Kafka has partitions now assume that this one pipe that I drew is one topic within this topic I have multiple partitions right so when my blog is published and I write a message in Kafka what happens is"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 768.1,
+            "end": 785.1,
+            "text": " the number of partitions I provide the message that I have the message is hashed it knows okay this is my hash this is my partitioning key depending on this partition key it would pick one partition to write into let's say partition keys user ID so user ID passed"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 785.1,
+            "end": 813.1,
+            "text": " to the hash function gets an index it would go to one of this three because hash function is determined so you would always get the exact same value for the exact same input so all the events all the messages for one particular user will always go to one particular partition it does not mean one user equal to one partition which means if I have million users I need one million partitions it's more about you have limited number of partitions hash function modulus of that value"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 813.1,
+            "end": 842.1,
+            "text": " modulus of the number of partitions that you have so each partition can handle three like 33,000 users right if I have total one million users a third a third a third right that's what hash based partitioning would do so here what would happen is one for one of this partition the message would be going and sitting in front of it right so this is what happens when you're sending the message in Kafka you have a topic topic has multiple partitions"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 842.1,
+            "end": 871.1,
+            "text": " partitions one partition like partition and then when you're putting a message you define that part the partitioning key is something you it's part of the message it reads that partitioning key passes it through the hash function gets which partition it should go to it goes to that partition so here I take example of three partitions that I have I have three partitions over here I may have one million users so each partition would roughly handle 33,000 users right so but all the"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 871.1,
+            "end": 900.1,
+            "text": " messages belonging to particular is that will always go to one partition which means I can apply any logic if I want to on the consumer side right so this is how your messages would go into a patch a Kafka right okay now from Kafka now that messages are there in Kafka now you want to read those messages how will you read it so what happens is when you're reading from a message or reading from a topic using consumer"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 900.1,
+            "end": 924.1,
+            "text": " let's say there are end consumers in your Apache Kafka like for this Kafka I have three partitions which means at max in parallel I can have three consumers of a particular consumer group for example I have three partitions over here so which means for search consumer I can have at max three consumers running"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 924.1,
+            "end": 950.1,
+            "text": " so for search consumer I can have only three consumers running which is consuming message from Kafka given I have only three partitions over here so which so internally what Kafka does is whenever a particular consumer is consuming from it it assigns one partition that can that it can consume from so let's say this first partition is consumed by first consumer second partition by second consumer third partition by third consumer right"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 950.1,
+            "end": 979.1,
+            "text": " when I would say hey but it's a spin up five what would happen the four then the fifth that I have search consumer they would not get any message because it's one to one mapping between partition and consumer that you are running so that when one consumer is I treating over this it would get all the messages part of that partition right so parallelism of Kafka is limited by the number of partitions in Kafka"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 980.1,
+            "end": 992.1,
+            "text": " for that particular topic so now if you would want to consume many things in parallel let's say you want to have five consumers all of them you need to have five partitions so you need to change the number of partitions over here on Kafka"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 992.1,
+            "end": 1009.1,
+            "text": " Kafka gives you those abilities to increase the number of partitions FII right but this is what you need to understand that Kafka is limited by this particular factor that one consumer can iterate through one partition only or other let me put it this way"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 1009.1,
+            "end": 1022.1,
+            "text": " one partition can be consumed by one consumer right now for example if you don't have three consumers let's say you only have one consumer for search here I drew three let's say hyper the degree you only have one you don't have any other"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 1022.1,
+            "end": 1032.1,
+            "text": " you only have one consumer now in that case this one consumer will consume from all the three partitions right that's what would happen but as soon as another consumer spin up one consumer will be"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 1032.1,
+            "end": 1045.1,
+            "text": " dediccatedly assigned to this while other two will be iterated by the first one but the maximum number of consumers that can consume from a particular topic is equal to the number of partitions of that topic right okay"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 1045.1,
+            "end": 1061.1,
+            "text": " but now as I said you can have search consumers consuming from this and you can also have an analogy or your counter consumers consuming from this exact same thing no problem in that right the same set of messages are iterated by different types of consumers"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 1061.1,
+            "end": 1081.1,
+            "text": " and this is essential of Kafka that you should definitely know right just final thing on Kafka essential is when you are done reading some set of messages you can commit you can commit that hey I read till this message and Kafka will store that for you so that next time when your consumer"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 1081.1,
+            "end": 1098.1,
+            "text": " re starts it starts from the last committed point right so this way when you consumer message you are done processing it you can mark either mark that one as committed that I'm committing till this point that I've read till this message now next time when that consumer start to any reason"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 1098.1,
+            "end": 1107.1,
+            "text": " that consumer field and it starts back up again it start from that exact same point right this is how you get resume ability and we don't have to start from"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 1107.1,
+            "end": 1136.1,
+            "text": " at the beginning always and you can start from the middle mic committing to that right similar to how a message you were deleting after processing the message here you will be committing after processing the message because you cannot delete the message over here because if you delete then how would other consume it right but then does that mean that my Kafka would be storing every single message it ever received theoretically it can so long as you have a disk phase you can so that is where what Kafka gives you this Kafka gives you an ability to do that."
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 1136.1,
+            "end": 1154.1,
+            "text": " So you can do an ability to define deletion policy let's say you say that hey Kafka I set up a deletion policy of 14 days which means any message which is older than 40 days daily or job runs and it would delete the message which are older than 14 days right that's what it does so you don't have to"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 1154.1,
+            "end": 1171.1,
+            "text": " delete the message you just commit the message and say hi rectal this point next time when that consumer starts up it starts reading from that but different types of consumers that you have they would have their own set of checkpoints right so it is possible that your search consumer is just consume two"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 1171.1,
+            "end": 1182.1,
+            "text": " message while your counter consumers is consuming 100th message because search cosmetics time processing it it most slowly one two three while counter is moving fast one two three four five six seven and"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 1182.1,
+            "end": 1206.1,
+            "text": " it's moving much faster than this but now you see the beauty of this every consumer can consume these things at their own sweet pace without having that pressure of getting it done very fast right and these are essentials of Kafka now for you to have deeper understanding of it whatever we discussed do that on a local machine spin up Kafka put some"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 1206.1,
+            "end": 1224.1,
+            "text": " message creates on topics create partitions put the data and see how Kafka is reacting how you are consuming data from Kafka would try increasing the partitions try increasing the consumer see what is happening behind the scenes right practice this do this like take this as an exercise try"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 1224.1,
+            "end": 1235.1,
+            "text": " to build a very simple hello world on Kafka just spin up Kafka locally write a bright bunch of Python Java whichever language are convertible with every language has bindings to Kafka put messages onto Kafka"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 1235.1,
+            "end": 1249.1,
+            "text": " and then start consuming from that change the number of consumers and see how it reacts right change like change the number of partitions and see what happens to existing messages right explore that because once you get your head dirty you have"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 1249.1,
+            "end": 1263.1,
+            "text": " much deeper understanding of it but everything that you should have known about Kafka is what I've covered right Kafka just to reiterate at the end of it Kafka is a message stream it holds the message until you ask"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 1263.1,
+            "end": 1278.1,
+            "text": " it until as far as until as per the deletion policy it would keep the message there and then Kafka has topics topics has partitions right when you put a message you put a message for a topic on topic on that message you define a partition key"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 1278.1,
+            "end": 1290.1,
+            "text": " depending on that partition key it goes and sits into one of the partitions right partitions are limited let's say three partitions but three partitions can handle one million unique users right so now each part"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 1290.1,
+            "end": 1308.1,
+            "text": " has the responsibility of messages let's say of three hundred and thirty three thousand messages right now each different types of consumers can iterate through Kafka at their own sweet pace the maximum number of consumers that can consume from Kafka is equal to the number of partitions on that"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 1308.1,
+            "end": 1328.1,
+            "text": " corresponding topic in this case I have three partitions on this corresponding topic so I can have at max three consumers for a particular consumer type each consumer type is iterating it takes own sweet pace from Kafka right this is the high level overview things that you should definitely know about"
+        },
+        {
+            "number": "15",
+            "title": "Message Stream and Kafka Essentials",
+            "start": 1328.1,
+            "end": 1343.1,
+            "text": " but I will not talk about the project after all right but again I recommend you to do this exercise to build a deeper understanding of it and this is what I wanted to cover about message strings I really hope you found it interesting I hope you found it amazing that's it for this work I'll see you in the next one thanks a time"
+        }
+    ]
+}

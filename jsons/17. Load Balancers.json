@@ -1,0 +1,1904 @@
+{
+    "number": "17",
+    "title": "Load Balancers",
+    "text": " So, let's talk about load balances. Load balances are one of the most important infrastructure components out there. We have literally started taking it for granted because whenever we think of, hey, I want to scale this API server, you just say, hey, I'll just put it behind load balancer. They are so, so, so essential in building horizontally scalable system. Let's spend some time understanding what they are, what the key, when what they hold as their key features, right? Okay. First point first, load balancer is effectively the only point of contact. So what happens is whenever a user wants to reach out to one of the backend API servers, they have to go through load balancers. So now what load balancers give you, the first feature that they give you is they give you a single point of contact. Through the single point of contact, any client will reach out to this like, for example, let's take a step back. What if there wasn't any load balancer, then what would have happened? Let's say you have bunch of API servers lying around, right? Now it would be the responsibility of your user to know the IP address of the server to talk to, how would they get it? Right? Now what load balancers does beautifully is load balancers typically have either a static IP address or a static DNS name. With this what happens is your clients only need to know that one thing to talk to it. They don't have to know what all API servers are there, what are their IP addresses and what not. So load balancers abstract out these details for you by being the first and the only point of contact for you to talk to any of the backend servers. Right? This is the beauty of load balancers because it is abstracting out the distributedness of your system. Right? Okay. So given that given that it is abstracting out the servers that are lying around, the servers that are behind them. Now what happens is you get horizontal scalability. So which means that you don't know or your users don't need to know that behind the load bands, there are one server, two server, five server, 50 server, 100 servers, 1000 server. Or users, it just, oh, I have this load balancer name. I'll make requests to that. I don't care how it goes past that. Right? That's the beauty of it. Okay. So now when you have a load balancer, how does a request flow look like? So your client would already need to know the IP address or the domain name of your load balancer. Right? Once they have this IP address or domain name of the load balancer, now what happens? And makes a request to this IP address or domain name. The request comes to the load balancer. Let's say that the domain name of the load balancer is auth.example.com. Right? So request would come to this load balancer. That's responsibility of the load balancer to forward the request to one of the backend servers that it has. So out of end backend servers, in this case three, it would pick one depending on a load balancing algorithm. We'll touch upon that in two minutes. It would pick one server using a specific load balancing algorithm. It picks that server. It makes the exact same request to that server. That server responds. The response comes to load balancer and load balancer responds back to the client making the request. This way you have only one point of contact to talk to user talks to load balancer load balancer talks to one of the backend servers gets the response sends it back to the user. Okay, one point. The user that I'm talking about might not only be end user like us might not only be humans. It can be some other service. Let's say your authentication service wants to talk to a profile service. So auth service, the API servers of auth service would make call to load balancer of profile service and get things done. It don't need to know IP addresses of the backend service of profile service running it. Similarly, when any two service typically communicates, it's one API server and one load balancer communicating. So auth service want to talk to profile service. It goes via profile services load balancer. This is what abstracts out the distributedness of the system. Keep this in mind that whenever I draw this user icon or logo or this representative doodle, it does not just mean an end user like end human user like us. It could be anyone who wants to talk to this API server. Load balancer beautifully abstracts those things out for us. Right? Okay. Now, the name suggests it's a load balancer. That's the job of it to balance the load. Now how it balances the load? It balances the load using some algorithms because now the whole game is about picking one server to forward the request to how do you pick one? Right? So which is what is defined by load balancing algorithms? First load balancing algorithm that we would look at is the one of the most basic one out there called round robin and by default, almost all load balancer start with this. So in round robin, what happens is whenever a request comes to load balancer, load balancer server picks the first server to forward a request to second request comes in. It goes to second server. Third request comes in goes to third server. Fourth request comes in goes to first server again. So it goes in round robin fashion. One, two, three, four, five, six, seven, eight, nine, ten, eleven, twelve, thirteen, fourteen, fifteen, so on and so forth. As soon as a new server joins the group, it starts getting the request in a round robin fashion. This way, you see a near uniform distribution of request happening across the infrastructure. Right? This is where round robin algorithm shines. Okay. The second is weighted round robin load distribution or load balancing algorithm. In weighted round robin, what happens is let's say I have three servers. First server, second server, third server. And the way I have defined or the way I have provisioned this server, I have let's say first server that has four GB of RAM, second server that has eight GB of RAM, third server has four GB of RAM. So my uniform, my infrastructure is not uniform. Which means that now if I do round robin, I would get one, two, three, four, five, six, seven, eight, nine. The problem is because my second server is two x larger, it can typically handle two x more request. Correct? So now it would be unfair or rather I would be under utilizing my hardware if I only send it in request. I should typically send two and request to second load balancer. So what I need is I should be round robbing in round robin, it in the ratio one is to two is to one, which is what weighted round robin is all about. So in weighted round robin, you define the weights for each of your server, especially when your infrastructure is non uniform, such that if let's say your ratio is one is to two is to one, your request would go like this one, two, three, four, five, six, seven, eight. Right? One is to two is to one in the round robin fashion. Right? And where would you use it? You would use it when your infrastructure is non uniform. Your back and server they don't have the exact same configuration. Some are smaller, some are larger. So you define a weighted round robin, a weighted round robin scheme there. The next algorithm is least connections based. Now in least connection base, what you do is your load balancer because every time the request comes in to the load balancer, load balancer creates a request to the back and server. Once it gets the response, the connection, the connection is typically terminated. That's how HTTP rest works, right? And we, and when that happens, right? And when that happens, it means that the number of connections that a load balancer has to be one of the back and server determines how busy the back and server is. Right? So with least connection based approach, what we are doing is we are picking up one server, like the server that is having least connections from load balancer, which would mean that this server is more likely to be quote unquote free from serving the existing request. Right? That is where what you do is you are picking up server that is relatively free as compared to other servers. This way you are minimizing the response time or minimizing the load on a particular server. You are always pushing request to a server that is having least connections from the load balancer. Right? This is least connections based approach. Now where would you use it? List connection based approach is a very good use case when you have request that or when a service that you have written does not or have a very high variance in response time, which means for example, if the service that I have written has high variance time, let's say some HTTP request might take one second. Server request might take five minutes, very high variance. Right? So what you do because you are having very high variance, you would typically want to send request to a server that is relatively free. Let's say one server gets two big requests to handle and if you bombard it with other request, then the new request that was and it would take enough time to complete while other servers are free enough. Right? So that would be unfair. So least connection based approach is very is very useful when you are having your back end servers, your service that you are written, it is serving through the servers. The service has very high variance, which means there are a lot of requests that is happening within one second, there is something which is happening more than 10 seconds, 15 seconds, even minutes per second. Right? So this way you are always prioritizing picking a server that is relatively free and the degree of freeness is proportional to the number of connections that load balancer has with the back end server. So it always picks the one that is the that is having the least connections from the load balancer. Right? So where you use least connection based approach and the final algorithm that I would like to talk about is hash based routing. It's very simple. What do you do is when you get request, when your load balancer gets request, depending on some parameter beat IP of the user or maybe user ID or maybe URL of it, right? Depending on whatever you are receiving pick up, pick up particular parameter, it would take the hash of that and do a mod of number of servers you have in the back end. It would get one of the servers and load balancer would forward a request to that. Right? So because it is hash based, hash functions are deterministic. So for the same input hash function would give the same output, which means you can build sticky sessions with this. Now what is stickiness that when I want all the request of a particular user to go to a specific back end server. I have to use hash based routing. So whenever a request comes in for a particular user, I would hash it. I would know which server I'd want to go to because it's what's what hash algorithm would spit out and would always go to that specific server no matter what. So it is n plus hash functions are near random. So you would see almost uniform distribution across the servers, but it would be sticky with respect to the parameter that you are picking in. It's a parameter is user ID. So all the requests for a particular user will always go to a particular back end server. This is what your load balancer would ensure because that's how it is doing. User ID passed with the hash function. You get some number. You do a mod with three. You get either 0, 1, 2 for the same user ID. You would get the same number. So your request your load balancer would always send request to that same server. Right? This is what you get with hash based routing. So when you need stickiness, you go for hash based routing. Right? So what's the algorithm that are very common that are very configurable almost all load balancer have these as part of their configuration? Right? So play around with any load balancer and understand and tune it to be good and see how the load balancer reacts to that. Right? Now key advantage of load balancer why are people using load balancers? First and most important one is scalability because now given that a load balancer is abstracting out the distributedness of your API servers, what you can do is you can seamlessly add more servers behind a load balancer. For example, if let's say I wanted 200, 200 requests per minute and I know that one API server can handle 100 requests per minute. I just add one more. I would start handling 200 requests per minute, but let's say I know there is a sale upcoming and I need to handle 300 requests per minute. I'll just add one more API server behind the scenes. Right? Now I can't tell you what it is, of course, but seamlessly scaling or seamlessly being able to horizontally scale the backend servers is a big thing because now you can scale up your servers whenever you need it without having to make any complicated changes whatsoever. That's where load balancer abstracts out those complexities for you because it is being the only point of contact for your end user. When you're making the call to the backend that's the only point of contact. You don't have to worry about anything. So you can seamlessly scale up and scale down your infrastructure. Second is availability. Now because load balancer is abstracting out the distributiveness of your system, if one of the server goes down, load balancer would just stop sending requests to that server. It would continue to send requests to other servers that are available. Which means that even if one of the API server crashes, there is no problem, there is no major outage. And load balancer would seamlessly forward the request to the servers that are healthy and that's the best part of it. And these two advantages are so massive. That's where load balancers have typically become quote unquote household names. You put it in every single infrastructure that you have. Almost every single set of API servers are put behind a load balancer and we are almost starting taking it for granted. So yeah, that's what I wanted to cover for load balancer. As part of exercise, what I would like you all to do is go through AWS load balancers documentation. See the kind of features they provide. See the kind of configurations they have. Watch YouTube videos where someone has given a walk through of how to configure AWS load balancer. If you have AWS account brilliant, in case you don't just absorb the kind of things AWS load balancer provides, you would get detailed understanding of what load balancers and those micro configurations that would make you understand this really well. Right? And yeah, that's all what I wanted to cover as part of load balancers and I hope you found it interesting. Hope you found it amazing. That's it for this one. I'll see you in the next time. Thanks a lot.",
+    "chunks": [
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 0.0,
+            "end": 3.2800000000000002,
+            "text": " So, let's talk about load balances."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 3.2800000000000002,
+            "end": 9.64,
+            "text": " Load balances are one of the most important infrastructure components out there."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 9.64,
+            "end": 16.080000000000002,
+            "text": " We have literally started taking it for granted because whenever we think of, hey, I want"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 16.080000000000002,
+            "end": 19.96,
+            "text": " to scale this API server, you just say, hey, I'll just put it behind load balancer."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 19.96,
+            "end": 25.080000000000002,
+            "text": " They are so, so, so essential in building horizontally scalable system."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 25.319999999999997,
+            "end": 29.759999999999998,
+            "text": " Let's spend some time understanding what they are, what the key, when what they hold as"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 29.759999999999998,
+            "end": 31.2,
+            "text": " their key features, right?"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 31.2,
+            "end": 32.199999999999996,
+            "text": " Okay."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 32.199999999999996,
+            "end": 38.96,
+            "text": " First point first, load balancer is effectively the only point of contact."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 38.96,
+            "end": 44.92,
+            "text": " So what happens is whenever a user wants to reach out to one of the backend API servers,"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 44.92,
+            "end": 46.8,
+            "text": " they have to go through load balancers."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 46.8,
+            "end": 51.64,
+            "text": " So now what load balancers give you, the first feature that they give you is they give"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 51.64,
+            "end": 54.64,
+            "text": " you a single point of contact."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 54.64,
+            "end": 58.96,
+            "text": " Through the single point of contact, any client will reach out to this like, for example,"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 58.96,
+            "end": 60.24,
+            "text": " let's take a step back."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 60.24,
+            "end": 64.08,
+            "text": " What if there wasn't any load balancer, then what would have happened?"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 64.08,
+            "end": 67.6,
+            "text": " Let's say you have bunch of API servers lying around, right?"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 67.6,
+            "end": 73.28,
+            "text": " Now it would be the responsibility of your user to know the IP address of the server to talk"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 73.28,
+            "end": 75.4,
+            "text": " to, how would they get it?"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 75.4,
+            "end": 76.4,
+            "text": " Right?"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 76.4,
+            "end": 81.36,
+            "text": " Now what load balancers does beautifully is load balancers typically have either a static"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 81.36,
+            "end": 85.04,
+            "text": " IP address or a static DNS name."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 85.04,
+            "end": 91.03999999999999,
+            "text": " With this what happens is your clients only need to know that one thing to talk to it."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 91.03999999999999,
+            "end": 96.12,
+            "text": " They don't have to know what all API servers are there, what are their IP addresses and"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 96.12,
+            "end": 97.12,
+            "text": " what not."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 97.12,
+            "end": 103.68,
+            "text": " So load balancers abstract out these details for you by being the first and the only point"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 103.68,
+            "end": 108.48,
+            "text": " of contact for you to talk to any of the backend servers."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 108.48,
+            "end": 109.48,
+            "text": " Right?"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 109.48,
+            "end": 115.0,
+            "text": " This is the beauty of load balancers because it is abstracting out the distributedness of"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 115.0,
+            "end": 116.0,
+            "text": " your system."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 116.0,
+            "end": 117.0,
+            "text": " Right?"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 117.0,
+            "end": 118.0,
+            "text": " Okay."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 118.0,
+            "end": 123.08,
+            "text": " So given that given that it is abstracting out the servers that are lying around, the servers"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 123.08,
+            "end": 124.60000000000001,
+            "text": " that are behind them."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 124.60000000000001,
+            "end": 127.48,
+            "text": " Now what happens is you get horizontal scalability."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 127.48,
+            "end": 133.04,
+            "text": " So which means that you don't know or your users don't need to know that behind the load"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 133.04,
+            "end": 139.0,
+            "text": " bands, there are one server, two server, five server, 50 server, 100 servers, 1000 server."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 139.0,
+            "end": 142.12,
+            "text": " Or users, it just, oh, I have this load balancer name."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 142.12,
+            "end": 143.24,
+            "text": " I'll make requests to that."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 143.24,
+            "end": 146.4,
+            "text": " I don't care how it goes past that."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 146.4,
+            "end": 147.4,
+            "text": " Right?"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 147.4,
+            "end": 148.4,
+            "text": " That's the beauty of it."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 148.4,
+            "end": 149.4,
+            "text": " Okay."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 149.4,
+            "end": 153.08,
+            "text": " So now when you have a load balancer, how does a request flow look like?"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 153.08,
+            "end": 159.4,
+            "text": " So your client would already need to know the IP address or the domain name of your load"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 159.4,
+            "end": 160.4,
+            "text": " balancer."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 160.4,
+            "end": 161.4,
+            "text": " Right?"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 161.4,
+            "end": 167.04,
+            "text": " Once they have this IP address or domain name of the load balancer, now what happens?"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 167.04,
+            "end": 171.04,
+            "text": " And makes a request to this IP address or domain name."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 171.04,
+            "end": 173.04,
+            "text": " The request comes to the load balancer."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 173.04,
+            "end": 177.44,
+            "text": " Let's say that the domain name of the load balancer is auth.example.com."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 177.44,
+            "end": 178.44,
+            "text": " Right?"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 178.44,
+            "end": 180.95999999999998,
+            "text": " So request would come to this load balancer."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 180.95999999999998,
+            "end": 187.2,
+            "text": " That's responsibility of the load balancer to forward the request to one of the backend"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 187.2,
+            "end": 188.48,
+            "text": " servers that it has."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 188.48,
+            "end": 194.04,
+            "text": " So out of end backend servers, in this case three, it would pick one depending on a load"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 194.04,
+            "end": 195.04,
+            "text": " balancing algorithm."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 195.04,
+            "end": 197.28,
+            "text": " We'll touch upon that in two minutes."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 197.28,
+            "end": 202.07999999999998,
+            "text": " It would pick one server using a specific load balancing algorithm."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 202.07999999999998,
+            "end": 203.16,
+            "text": " It picks that server."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 203.16,
+            "end": 206.51999999999998,
+            "text": " It makes the exact same request to that server."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 206.51999999999998,
+            "end": 208.35999999999999,
+            "text": " That server responds."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 208.35999999999999,
+            "end": 214.32,
+            "text": " The response comes to load balancer and load balancer responds back to the client making"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 214.32,
+            "end": 215.51999999999998,
+            "text": " the request."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 215.51999999999998,
+            "end": 221.72,
+            "text": " This way you have only one point of contact to talk to user talks to load balancer load"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 221.72,
+            "end": 227.04,
+            "text": " balancer talks to one of the backend servers gets the response sends it back to the user."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 227.04,
+            "end": 228.52,
+            "text": " Okay, one point."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 228.52,
+            "end": 235.84,
+            "text": " The user that I'm talking about might not only be end user like us might not only be humans."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 235.84,
+            "end": 237.16,
+            "text": " It can be some other service."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 237.16,
+            "end": 241.0,
+            "text": " Let's say your authentication service wants to talk to a profile service."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 241.0,
+            "end": 246.56,
+            "text": " So auth service, the API servers of auth service would make call to load balancer of profile"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 246.56,
+            "end": 248.36,
+            "text": " service and get things done."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 248.36,
+            "end": 252.88000000000002,
+            "text": " It don't need to know IP addresses of the backend service of profile service running it."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 252.88000000000002,
+            "end": 258.52000000000004,
+            "text": " Similarly, when any two service typically communicates, it's one API server and one load balancer"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 258.52000000000004,
+            "end": 259.52000000000004,
+            "text": " communicating."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 259.52000000000004,
+            "end": 261.40000000000003,
+            "text": " So auth service want to talk to profile service."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 261.40000000000003,
+            "end": 265.0,
+            "text": " It goes via profile services load balancer."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 265.0,
+            "end": 268.84000000000003,
+            "text": " This is what abstracts out the distributedness of the system."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 268.84000000000003,
+            "end": 275.88,
+            "text": " Keep this in mind that whenever I draw this user icon or logo or this representative doodle,"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 275.88,
+            "end": 279.92,
+            "text": " it does not just mean an end user like end human user like us."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 279.92,
+            "end": 284.56,
+            "text": " It could be anyone who wants to talk to this API server."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 284.56,
+            "end": 288.36,
+            "text": " Load balancer beautifully abstracts those things out for us."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 288.36,
+            "end": 289.36,
+            "text": " Right?"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 289.36,
+            "end": 290.36,
+            "text": " Okay."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 290.36,
+            "end": 293.88,
+            "text": " Now, the name suggests it's a load balancer."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 293.88,
+            "end": 296.52,
+            "text": " That's the job of it to balance the load."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 296.52,
+            "end": 298.68,
+            "text": " Now how it balances the load?"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 298.68,
+            "end": 305.4,
+            "text": " It balances the load using some algorithms because now the whole game is about picking one"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 305.4,
+            "end": 309.32,
+            "text": " server to forward the request to how do you pick one?"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 309.32,
+            "end": 310.32,
+            "text": " Right?"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 310.32,
+            "end": 314.44,
+            "text": " So which is what is defined by load balancing algorithms?"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 314.44,
+            "end": 318.0,
+            "text": " First load balancing algorithm that we would look at is the one of the most basic one out"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 318.0,
+            "end": 324.2,
+            "text": " there called round robin and by default, almost all load balancer start with this."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 324.2,
+            "end": 330.03999999999996,
+            "text": " So in round robin, what happens is whenever a request comes to load balancer, load balancer"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 330.03999999999996,
+            "end": 334.47999999999996,
+            "text": " server picks the first server to forward a request to second request comes in."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 334.48,
+            "end": 335.76,
+            "text": " It goes to second server."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 335.76,
+            "end": 337.96000000000004,
+            "text": " Third request comes in goes to third server."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 337.96000000000004,
+            "end": 340.52000000000004,
+            "text": " Fourth request comes in goes to first server again."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 340.52000000000004,
+            "end": 342.8,
+            "text": " So it goes in round robin fashion."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 342.8,
+            "end": 346.56,
+            "text": " One, two, three, four, five, six, seven, eight, nine, ten, eleven, twelve, thirteen, fourteen,"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 346.56,
+            "end": 348.32,
+            "text": " fifteen, so on and so forth."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 348.32,
+            "end": 352.32,
+            "text": " As soon as a new server joins the group, it starts getting the request in a round robin"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 352.32,
+            "end": 353.52000000000004,
+            "text": " fashion."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 353.52000000000004,
+            "end": 360.52000000000004,
+            "text": " This way, you see a near uniform distribution of request happening across the infrastructure."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 360.52000000000004,
+            "end": 361.52000000000004,
+            "text": " Right?"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 361.52,
+            "end": 364.88,
+            "text": " This is where round robin algorithm shines."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 364.88,
+            "end": 365.88,
+            "text": " Okay."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 365.88,
+            "end": 371.15999999999997,
+            "text": " The second is weighted round robin load distribution or load balancing algorithm."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 371.15999999999997,
+            "end": 376.08,
+            "text": " In weighted round robin, what happens is let's say I have three servers."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 376.08,
+            "end": 378.71999999999997,
+            "text": " First server, second server, third server."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 378.71999999999997,
+            "end": 383.4,
+            "text": " And the way I have defined or the way I have provisioned this server, I have let's say"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 383.4,
+            "end": 388.56,
+            "text": " first server that has four GB of RAM, second server that has eight GB of RAM, third server"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 388.56,
+            "end": 389.68,
+            "text": " has four GB of RAM."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 389.68,
+            "end": 392.76,
+            "text": " So my uniform, my infrastructure is not uniform."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 392.76,
+            "end": 398.76,
+            "text": " Which means that now if I do round robin, I would get one, two, three, four, five, six,"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 398.76,
+            "end": 399.76,
+            "text": " seven, eight, nine."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 399.76,
+            "end": 406.28000000000003,
+            "text": " The problem is because my second server is two x larger, it can typically handle two"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 406.28000000000003,
+            "end": 407.64,
+            "text": " x more request."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 407.64,
+            "end": 408.64,
+            "text": " Correct?"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 408.64,
+            "end": 414.52,
+            "text": " So now it would be unfair or rather I would be under utilizing my hardware if I only"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 414.52,
+            "end": 416.0,
+            "text": " send it in request."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 416.0,
+            "end": 419.71999999999997,
+            "text": " I should typically send two and request to second load balancer."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 419.71999999999997,
+            "end": 426.28,
+            "text": " So what I need is I should be round robbing in round robin, it in the ratio one is to"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 426.28,
+            "end": 429.71999999999997,
+            "text": " two is to one, which is what weighted round robin is all about."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 429.71999999999997,
+            "end": 434.64,
+            "text": " So in weighted round robin, you define the weights for each of your server, especially when"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 434.64,
+            "end": 440.28,
+            "text": " your infrastructure is non uniform, such that if let's say your ratio is one is to two"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 440.28,
+            "end": 447.88,
+            "text": " is to one, your request would go like this one, two, three, four, five, six, seven, eight."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 447.88,
+            "end": 448.88,
+            "text": " Right?"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 448.88,
+            "end": 451.15999999999997,
+            "text": " One is to two is to one in the round robin fashion."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 451.15999999999997,
+            "end": 452.15999999999997,
+            "text": " Right?"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 452.15999999999997,
+            "end": 453.15999999999997,
+            "text": " And where would you use it?"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 453.15999999999997,
+            "end": 457.11999999999995,
+            "text": " You would use it when your infrastructure is non uniform."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 457.11999999999995,
+            "end": 460.55999999999995,
+            "text": " Your back and server they don't have the exact same configuration."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 460.55999999999995,
+            "end": 461.84,
+            "text": " Some are smaller, some are larger."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 461.84,
+            "end": 467.64,
+            "text": " So you define a weighted round robin, a weighted round robin scheme there."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 467.64,
+            "end": 470.4,
+            "text": " The next algorithm is least connections based."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 470.4,
+            "end": 475.08,
+            "text": " Now in least connection base, what you do is your load balancer because every time the"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 475.08,
+            "end": 480.28,
+            "text": " request comes in to the load balancer, load balancer creates a request to the back and"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 480.28,
+            "end": 481.28,
+            "text": " server."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 481.28,
+            "end": 485.47999999999996,
+            "text": " Once it gets the response, the connection, the connection is typically terminated."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 485.47999999999996,
+            "end": 488.4,
+            "text": " That's how HTTP rest works, right?"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 488.4,
+            "end": 491.12,
+            "text": " And we, and when that happens, right?"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 491.12,
+            "end": 497.4,
+            "text": " And when that happens, it means that the number of connections that a load balancer has to"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 497.4,
+            "end": 502.71999999999997,
+            "text": " be one of the back and server determines how busy the back and server is."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 502.71999999999997,
+            "end": 503.71999999999997,
+            "text": " Right?"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 503.71999999999997,
+            "end": 509.44,
+            "text": " So with least connection based approach, what we are doing is we are picking up one server,"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 509.44,
+            "end": 514.6,
+            "text": " like the server that is having least connections from load balancer, which would mean that this"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 514.6,
+            "end": 521.76,
+            "text": " server is more likely to be quote unquote free from serving the existing request."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 521.76,
+            "end": 522.76,
+            "text": " Right?"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 522.76,
+            "end": 528.24,
+            "text": " That is where what you do is you are picking up server that is relatively free as compared"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 528.24,
+            "end": 529.6,
+            "text": " to other servers."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 529.6,
+            "end": 535.68,
+            "text": " This way you are minimizing the response time or minimizing the load on a particular server."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 535.68,
+            "end": 539.92,
+            "text": " You are always pushing request to a server that is having least connections from the load"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 539.92,
+            "end": 540.92,
+            "text": " balancer."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 540.92,
+            "end": 541.92,
+            "text": " Right?"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 541.92,
+            "end": 543.4399999999999,
+            "text": " This is least connections based approach."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 543.4399999999999,
+            "end": 545.36,
+            "text": " Now where would you use it?"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 545.36,
+            "end": 551.24,
+            "text": " List connection based approach is a very good use case when you have request that or when"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 551.24,
+            "end": 557.44,
+            "text": " a service that you have written does not or have a very high variance in response time,"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 557.44,
+            "end": 561.8,
+            "text": " which means for example, if the service that I have written has high variance time, let's"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 561.8,
+            "end": 565.32,
+            "text": " say some HTTP request might take one second."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 565.32,
+            "end": 568.44,
+            "text": " Server request might take five minutes, very high variance."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 568.44,
+            "end": 569.44,
+            "text": " Right?"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 569.44,
+            "end": 574.4,
+            "text": " So what you do because you are having very high variance, you would typically want to send"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 574.4,
+            "end": 578.12,
+            "text": " request to a server that is relatively free."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 578.12,
+            "end": 582.88,
+            "text": " Let's say one server gets two big requests to handle and if you bombard it with other"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 582.88,
+            "end": 587.48,
+            "text": " request, then the new request that was and it would take enough time to complete while"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 587.48,
+            "end": 588.72,
+            "text": " other servers are free enough."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 588.72,
+            "end": 589.72,
+            "text": " Right?"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 589.72,
+            "end": 591.04,
+            "text": " So that would be unfair."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 591.04,
+            "end": 597.26,
+            "text": " So least connection based approach is very is very useful when you are having your back"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 597.26,
+            "end": 601.24,
+            "text": " end servers, your service that you are written, it is serving through the servers."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 601.24,
+            "end": 605.6,
+            "text": " The service has very high variance, which means there are a lot of requests that is happening"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 605.6,
+            "end": 609.9200000000001,
+            "text": " within one second, there is something which is happening more than 10 seconds, 15 seconds,"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 609.9200000000001,
+            "end": 611.8000000000001,
+            "text": " even minutes per second."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 611.8000000000001,
+            "end": 612.8000000000001,
+            "text": " Right?"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 612.8000000000001,
+            "end": 619.6800000000001,
+            "text": " So this way you are always prioritizing picking a server that is relatively free and the"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 619.6800000000001,
+            "end": 625.0,
+            "text": " degree of freeness is proportional to the number of connections that load balancer has with"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 625.0,
+            "end": 626.0,
+            "text": " the back end server."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 626.0,
+            "end": 630.24,
+            "text": " So it always picks the one that is the that is having the least connections from the load"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 630.24,
+            "end": 631.24,
+            "text": " balancer."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 631.24,
+            "end": 632.24,
+            "text": " Right?"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 632.24,
+            "end": 638.5600000000001,
+            "text": " So where you use least connection based approach and the final algorithm that I would like"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 638.5600000000001,
+            "end": 642.2,
+            "text": " to talk about is hash based routing."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 642.2,
+            "end": 643.6,
+            "text": " It's very simple."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 643.6,
+            "end": 648.2,
+            "text": " What do you do is when you get request, when your load balancer gets request, depending"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 648.2,
+            "end": 654.8,
+            "text": " on some parameter beat IP of the user or maybe user ID or maybe URL of it, right?"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 654.8,
+            "end": 659.5600000000001,
+            "text": " Depending on whatever you are receiving pick up, pick up particular parameter, it would"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 659.56,
+            "end": 665.0,
+            "text": " take the hash of that and do a mod of number of servers you have in the back end."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 665.0,
+            "end": 669.56,
+            "text": " It would get one of the servers and load balancer would forward a request to that."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 669.56,
+            "end": 670.56,
+            "text": " Right?"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 670.56,
+            "end": 673.52,
+            "text": " So because it is hash based, hash functions are deterministic."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 673.52,
+            "end": 677.88,
+            "text": " So for the same input hash function would give the same output, which means you can build"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 677.88,
+            "end": 679.9599999999999,
+            "text": " sticky sessions with this."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 679.9599999999999,
+            "end": 685.52,
+            "text": " Now what is stickiness that when I want all the request of a particular user to go to a"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 685.52,
+            "end": 688.3199999999999,
+            "text": " specific back end server."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 688.32,
+            "end": 690.44,
+            "text": " I have to use hash based routing."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 690.44,
+            "end": 694.6400000000001,
+            "text": " So whenever a request comes in for a particular user, I would hash it."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 694.6400000000001,
+            "end": 698.48,
+            "text": " I would know which server I'd want to go to because it's what's what hash algorithm would"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 698.48,
+            "end": 704.6,
+            "text": " spit out and would always go to that specific server no matter what."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 704.6,
+            "end": 708.2800000000001,
+            "text": " So it is n plus hash functions are near random."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 708.2800000000001,
+            "end": 713.96,
+            "text": " So you would see almost uniform distribution across the servers, but it would be sticky with"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 713.96,
+            "end": 716.4000000000001,
+            "text": " respect to the parameter that you are picking in."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 716.4,
+            "end": 718.4399999999999,
+            "text": " It's a parameter is user ID."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 718.4399999999999,
+            "end": 724.12,
+            "text": " So all the requests for a particular user will always go to a particular back end server."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 724.12,
+            "end": 727.64,
+            "text": " This is what your load balancer would ensure because that's how it is doing."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 727.64,
+            "end": 729.6,
+            "text": " User ID passed with the hash function."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 729.6,
+            "end": 730.6,
+            "text": " You get some number."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 730.6,
+            "end": 731.72,
+            "text": " You do a mod with three."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 731.72,
+            "end": 734.12,
+            "text": " You get either 0, 1, 2 for the same user ID."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 734.12,
+            "end": 736.04,
+            "text": " You would get the same number."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 736.04,
+            "end": 740.12,
+            "text": " So your request your load balancer would always send request to that same server."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 740.12,
+            "end": 741.12,
+            "text": " Right?"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 741.12,
+            "end": 742.8,
+            "text": " This is what you get with hash based routing."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 742.8,
+            "end": 745.16,
+            "text": " So when you need stickiness, you go for hash based routing."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 745.16,
+            "end": 746.16,
+            "text": " Right?"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 746.16,
+            "end": 750.0,
+            "text": " So what's the algorithm that are very common that are very configurable almost all load"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 750.0,
+            "end": 752.64,
+            "text": " balancer have these as part of their configuration?"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 752.64,
+            "end": 753.64,
+            "text": " Right?"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 753.64,
+            "end": 758.1999999999999,
+            "text": " So play around with any load balancer and understand and tune it to be good and see how"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 758.1999999999999,
+            "end": 760.0799999999999,
+            "text": " the load balancer reacts to that."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 760.0799999999999,
+            "end": 761.0799999999999,
+            "text": " Right?"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 761.0799999999999,
+            "end": 765.4399999999999,
+            "text": " Now key advantage of load balancer why are people using load balancers?"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 765.4399999999999,
+            "end": 772.4,
+            "text": " First and most important one is scalability because now given that a load balancer is"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 772.4,
+            "end": 778.4399999999999,
+            "text": " abstracting out the distributedness of your API servers, what you can do is you can seamlessly"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 778.4399999999999,
+            "end": 781.52,
+            "text": " add more servers behind a load balancer."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 781.52,
+            "end": 785.68,
+            "text": " For example, if let's say I wanted 200, 200 requests per minute and I know that one API"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 785.68,
+            "end": 788.4,
+            "text": " server can handle 100 requests per minute."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 788.4,
+            "end": 789.68,
+            "text": " I just add one more."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 789.68,
+            "end": 793.6,
+            "text": " I would start handling 200 requests per minute, but let's say I know there is a sale upcoming"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 793.6,
+            "end": 796.24,
+            "text": " and I need to handle 300 requests per minute."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 796.24,
+            "end": 798.64,
+            "text": " I'll just add one more API server behind the scenes."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 798.64,
+            "end": 799.64,
+            "text": " Right?"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 799.64,
+            "end": 804.3199999999999,
+            "text": " Now I can't tell you what it is, of course, but seamlessly scaling or seamlessly being"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 804.3199999999999,
+            "end": 811.12,
+            "text": " able to horizontally scale the backend servers is a big thing because now you can scale"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 811.12,
+            "end": 816.96,
+            "text": " up your servers whenever you need it without having to make any complicated changes whatsoever."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 816.96,
+            "end": 821.56,
+            "text": " That's where load balancer abstracts out those complexities for you because it is being"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 821.56,
+            "end": 825.24,
+            "text": " the only point of contact for your end user."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 825.24,
+            "end": 828.48,
+            "text": " When you're making the call to the backend that's the only point of contact."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 828.48,
+            "end": 830.64,
+            "text": " You don't have to worry about anything."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 830.64,
+            "end": 834.88,
+            "text": " So you can seamlessly scale up and scale down your infrastructure."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 834.88,
+            "end": 837.0,
+            "text": " Second is availability."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 837.0,
+            "end": 842.9200000000001,
+            "text": " Now because load balancer is abstracting out the distributiveness of your system, if one"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 842.9200000000001,
+            "end": 847.36,
+            "text": " of the server goes down, load balancer would just stop sending requests to that server."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 847.36,
+            "end": 850.96,
+            "text": " It would continue to send requests to other servers that are available."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 850.96,
+            "end": 855.2,
+            "text": " Which means that even if one of the API server crashes, there is no problem, there is no"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 855.2,
+            "end": 857.28,
+            "text": " major outage."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 857.28,
+            "end": 861.8399999999999,
+            "text": " And load balancer would seamlessly forward the request to the servers that are healthy and"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 861.8399999999999,
+            "end": 864.1999999999999,
+            "text": " that's the best part of it."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 864.1999999999999,
+            "end": 867.0799999999999,
+            "text": " And these two advantages are so massive."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 867.0799999999999,
+            "end": 872.0799999999999,
+            "text": " That's where load balancers have typically become quote unquote household names."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 872.0799999999999,
+            "end": 875.3199999999999,
+            "text": " You put it in every single infrastructure that you have."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 875.3199999999999,
+            "end": 879.78,
+            "text": " Almost every single set of API servers are put behind a load balancer and we are almost"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 879.78,
+            "end": 882.1999999999999,
+            "text": " starting taking it for granted."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 882.1999999999999,
+            "end": 884.4,
+            "text": " So yeah, that's what I wanted to cover for load balancer."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 884.4,
+            "end": 889.76,
+            "text": " As part of exercise, what I would like you all to do is go through AWS load balancers"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 889.76,
+            "end": 891.0,
+            "text": " documentation."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 891.0,
+            "end": 892.56,
+            "text": " See the kind of features they provide."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 892.56,
+            "end": 895.0799999999999,
+            "text": " See the kind of configurations they have."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 895.0799999999999,
+            "end": 900.48,
+            "text": " Watch YouTube videos where someone has given a walk through of how to configure AWS load"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 900.48,
+            "end": 901.48,
+            "text": " balancer."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 901.48,
+            "end": 907.4,
+            "text": " If you have AWS account brilliant, in case you don't just absorb the kind of things AWS load"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 907.4,
+            "end": 912.3199999999999,
+            "text": " balancer provides, you would get detailed understanding of what load balancers and those"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 912.32,
+            "end": 917.0400000000001,
+            "text": " micro configurations that would make you understand this really well."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 917.0400000000001,
+            "end": 918.0400000000001,
+            "text": " Right?"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 918.0400000000001,
+            "end": 922.5600000000001,
+            "text": " And yeah, that's all what I wanted to cover as part of load balancers and I hope you found"
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 922.5600000000001,
+            "end": 923.5600000000001,
+            "text": " it interesting."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 923.5600000000001,
+            "end": 924.5600000000001,
+            "text": " Hope you found it amazing."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 924.5600000000001,
+            "end": 925.5600000000001,
+            "text": " That's it for this one."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 925.5600000000001,
+            "end": 926.5600000000001,
+            "text": " I'll see you in the next time."
+        },
+        {
+            "number": "17",
+            "title": "Load Balancers",
+            "start": 926.5600000000001,
+            "end": 927.5600000000001,
+            "text": " Thanks a lot."
+        }
+    ]
+}
