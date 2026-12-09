@@ -12,11 +12,18 @@ import pandas as pd
 
 INPUT_DIR = "chunked_jsons"
 
-OUTPUT_FILE = "embeddings.joblib"
+JOBLIB_DIR = "joblibs"
+
+FINAL_OUTPUT = "embeddings.joblib"
 
 EMBED_MODEL = "bge-m3"
 
 BATCH_SIZE = 64
+
+os.makedirs(
+    JOBLIB_DIR,
+    exist_ok=True
+)
 
 # ==========================================
 # NUMERIC SORT
@@ -47,7 +54,7 @@ def create_embeddings(texts):
 
 
 # ==========================================
-# LOAD FILES
+# GET FILES
 # ==========================================
 
 json_files = sorted(
@@ -64,24 +71,46 @@ print(
 )
 
 # ==========================================
-# EMBEDDING PIPELINE
+# PROCESS FILES
 # ==========================================
-
-all_records = []
-
-chunk_id = 0
 
 for json_file in json_files:
 
     try:
 
-        path = os.path.join(
+        base_name = os.path.splitext(
+            json_file
+        )[0]
+
+        joblib_path = os.path.join(
+            JOBLIB_DIR,
+            f"{base_name}.joblib"
+        )
+
+        # ----------------------------------
+        # SKIP IF ALREADY EMBEDDED
+        # ----------------------------------
+
+        if os.path.exists(joblib_path):
+
+            print(
+                f"⏭️ Skipping {json_file}"
+                f" (already processed)"
+            )
+
+            continue
+
+        print(
+            f"\n📄 Processing {json_file}"
+        )
+
+        json_path = os.path.join(
             INPUT_DIR,
             json_file
         )
 
         with open(
-            path,
+            json_path,
             "r",
             encoding="utf-8"
         ) as f:
@@ -96,15 +125,10 @@ for json_file in json_files:
         if not chunks:
 
             print(
-                f"⚠️ No chunks in {json_file}"
+                f"⚠️ No chunks found"
             )
 
             continue
-
-        print(
-            f"📄 {json_file} "
-            f"({len(chunks)} chunks)"
-        )
 
         texts = [
             chunk["text"]
@@ -112,6 +136,10 @@ for json_file in json_files:
         ]
 
         embeddings = []
+
+        # ----------------------------------
+        # BATCH EMBEDDING
+        # ----------------------------------
 
         for i in range(
             0,
@@ -133,19 +161,27 @@ for json_file in json_files:
 
             print(
                 f"   Embedded "
-                f"{min(i+BATCH_SIZE,len(texts))}"
+                f"{min(i + BATCH_SIZE, len(texts))}"
                 f"/{len(texts)}"
             )
 
-        for chunk, embedding in zip(
-            chunks,
-            embeddings
+        # ----------------------------------
+        # CREATE RECORDS
+        # ----------------------------------
+
+        records = []
+
+        for idx, (
+            chunk,
+            embedding
+        ) in enumerate(
+            zip(chunks, embeddings)
         ):
 
-            record = {
+            records.append({
 
                 "chunk_id":
-                    chunk_id,
+                    idx,
 
                 "source_file":
                     json_file,
@@ -180,13 +216,25 @@ for json_file in json_files:
                         embedding,
                         dtype=np.float32
                     )
-            }
+            })
 
-            all_records.append(
-                record
-            )
+        file_df = pd.DataFrame(
+            records
+        )
 
-            chunk_id += 1
+        # ----------------------------------
+        # SAVE CHECKPOINT
+        # ----------------------------------
+
+        joblib.dump(
+            file_df,
+            joblib_path
+        )
+
+        print(
+            f"💾 Saved "
+            f"{base_name}.joblib"
+        )
 
     except Exception as e:
 
@@ -197,38 +245,69 @@ for json_file in json_files:
         print(e)
 
 # ==========================================
-# CREATE DATAFRAME
+# MERGE ALL JOBLIB FILES
 # ==========================================
-
-df = pd.DataFrame(
-    all_records
-)
 
 print(
-    f"\nTotal Chunks: {len(df)}"
+    "\n🔄 Building final database..."
 )
 
-# ==========================================
-# SAVE
-# ==========================================
+joblib_files = sorted(
+    [
+        f
+        for f in os.listdir(JOBLIB_DIR)
+        if f.endswith(".joblib")
+    ],
+    key=numeric_sort
+)
+
+all_dfs = []
+
+for file in joblib_files:
+
+    path = os.path.join(
+        JOBLIB_DIR,
+        file
+    )
+
+    all_dfs.append(
+        joblib.load(path)
+    )
+
+    print(
+        f"Loaded {file}"
+    )
+
+if not all_dfs:
+
+    print(
+        "\n❌ No embedding files found."
+    )
+
+    exit()
+
+final_df = pd.concat(
+    all_dfs,
+    ignore_index=True
+)
 
 joblib.dump(
-    df,
-    OUTPUT_FILE
+    final_df,
+    FINAL_OUTPUT
 )
 
 print(
-    f"\n✅ Saved embeddings to:"
+    f"\n✅ Saved final file:"
 )
 
 print(
-    OUTPUT_FILE
+    FINAL_OUTPUT
 )
 
 print(
-    f"✅ Total embedded chunks:"
+    f"\n✅ Total chunks:"
 )
 
 print(
-    len(df)
+    len(final_df)
 )
