@@ -1,0 +1,1288 @@
+{
+    "number": "12",
+    "title": "Populating and scaling a cache",
+    "text": " So now that we understand what caching is, let's understand how to populate a cache. So cache typically sits between your API and your database. There is no hard and fast rule per say, but cache typically sits there logically. Physically it may be anywhere, but logically that's where it sits. Now when you have an API server and a database and a cache, the flow goes like this. User makes a call to APIs server. API server checks the cache. If it has the data, it sends back. If not, your API server talks to database, gets the data, pushes it into the cache, then returns to the user. This is one most popular way of populating the cache. It's called lazy population. So we are not eagerly putting data into the cache. Instead, we are letting a request come, it having a cache miss, which means I could not find it in the cache, then we are going to database and populating the cache. This is lazy population. That's the idea behind lazy. And it is most common way of doing it because here, it's called lazy because you are not proactively pushing data into the cache. You are only, so your cache will only contain the data for which any request came in. I will say, oh, but if I get requests for everything, will my cache contain all the data? Not really, because whenever you set something into the cache, you would always set an expiry to it. Let's say five minutes, 10 minutes, 20 minutes depending on the use case that you have. But what is expiry ensures is when that time comes in. So if let's say you set a particular key, with expiration of five minutes, once that five minutes ends, that key is automatically deleted from the cache, which means that you would not have entering the cache that is never hit again. It would eventually be automatically deleted from the cache, reducing the memory footprint of your cache. This is really important because if you set something into the cache with no expiry at all, that key that data would be lying there forever. And you don't want that. So that's a classic example of memory leak, right? Because your RAM of your machine is bounded, which means that because it is bounded, you feel that up. You would not be able to accommodate more data into it. So that is where it is always better that whenever you set something into the cache, in respect of how you're publishing it, you always set some expiry to it, right? Okay, a practical example of lazy population, caching the blogs. So let's say you're building a blogging application. In order to fetch a blog detail, what you need is you would be joining three or four tables, blogs, tables, author table, tags, table and whatnot. So for a given blog ID, when I'm creating this blog object, this is an expensive process, right? You have to join four or five tables, which is expensive thing. You do a disk I or read this and send it back to the user, right? But when you're compiling this JSON, what if you store the JSON that you just created in the cache as a blog details? So blog ID, in detail, you send, you store the actual JSON thing. Now what happens? The subsequent request that comes in goes to the cache, finds the exact same JSON object that you have to return and you just return it to the user. There is no need of expensive DB computation at all. So caching blog is a really common place, a really good place where you do lazy population. And you store data into the cache, which is pre-computer. Now your request comes in, goes to cache, gets it back, sets it back to the user. It's very simple, right? Now contrary to this lazy population, and it is the most popular way to populate a cache, other way to do it is eager population. Now eager population is where you are proactively trying to push into the cache. Now there are two ways to do eager population. First is when you are getting a right for your database or for your system, you are not just writing to your database. You are making two rights. One to the database, one to the cache. You are proactively pushing it into the cache. Now why, now where would you need it? Let's take a very practical example. Let's say you are building a cricket score website, something like Crick-in-for-crick-bus. When cricket matches happening live, there are thousands of users reading that cricket commentary. When they are reading that cricket commentary, what would happen is you need to sustain a high amount of read load. So what you do, you put a cache in between and you let this cache serve all the reads. Now what happens is when the score gets updated, when commentator updates the score, you typically think of updating it in the database. Let's say you only update it in my sequence. That's your private database, you update it. And now what you are doing is you are relying on this eviction to happen or expiration to happen in the cache. Then only it would have a cache miss, go to the database, fetch the credit score and send it to the cache. This is where the problem is. Because now it would happen is the score got updated, but you are waiting for the key to expire, then only you would update the score. But a better experience would be that when you are writing to the database, you proactively write to cache as well. So that the people who are watching the cricket commentary or the reading the cricket commentary gets the updated score right away. You are not waiting for key to expire, you are proactively updating the cache. So next read request comes in, your cache already has a data because an API server is actually writing at both places at the same time. This is eager population, one way of doing it, where your API server itself is proactively writing to database as well as cache. Second way is where you proactively push the data into the cache. It may not be that your API server itself is writing at two places, but it's more about the day. If a tweet is made by a very popular person, let me proactively push the data into the cache. It's not that your API server is writing things in one shot at two places, but more about let's say a synchronous way of doing it. Let's say you know that a popular person tweeted about something, now that tweet is definitely going to go viral. So you are proactively put a get into the cache, not everything, but something that you need you are proactively pushing it into the cache. You saw trend of a video or one more example, let me give you one more example to understand it better. Let's say you are YouTube and you have a trending page right now. When you have a trending page, you know or other let's say you have a recommendation thing. So when you do when you open you see a bunch of recommended videos correct. For recommended videos that you see, the video which is being thrown at people in the recommendation feed are very likely to be accessed because you're showing it as the first thing on YouTube. Right? So people will click on it. So now when you know that you are pushing this thing to everyone in recommendation feed of a lot of people, you can prove it is not a recently published video. It is an old video. It's a two year old video, but right now your recommendation engine is pushing it into other people's feed. So now what you do is you proactively cache the video metadata in your cache. This way what happens is you would not have cache misses and all. You know that this is something that I am pushing and everyone would be reading it. You proactively push it to the cache. It's not something that is done immediately, which is why in this approach where you're talking about life score, your rights are happening at two places in a day, we are not a cache. In the second one, you know that this is going to be accessed very frequently in the coming time. You are proactively pushing it. It may be something which was published a long time back. But then you are still caching it because now you know that because you would be putting this video in recommendation feed of a lot of users, it is very likely to be accessed. That's why you are proactively pushing data into the cache. So these are two ways to do eager population. So we saw lazy population, the most popular way. Eager population we saw two approaches where your EPSR rights are two places and another one where you are proactively pushing data into the cache because you know that this is something that would be going to be accessed frequently in the near time. Okay. Now let's that was all about populating the cache. Now let's talk about how to scale a cache. Cache is very similar to a normal database. So the scaling technique of a cache is very similar to scaling technique of a database. So we start with what? Vertical scaling? That hey, if I want to cache more data, let me put more RAM, more disk, more CPU into my cache. So you vertically scale a database similar to how we scale normal databases. Persistence database, same thing goes over here. Second is read replicas. Exactly how read replicas work in databases. Same thing or cache. No difference. That when your cache is read heavy where you are making a lot of read requests, one node is not enough to do it. You have a master replica setup, right? And API server knows the address of both. So API server depending on the request can send it to the replica or can send it to master. Right? The data is replicated across multiple nodes. And third, when this goes beyond that, that you have huge amount of data to cache. That's where you go for distributed cache or you go for sharding where what we do is instead of having one cache, we have multiple caches each handling mutually exclusive subset of data. Right? And the way your sharded databases work, exactly the same way your sharded cache work. Your API server knows the address of all three. It has some logic through which it is routing the request to the corresponding chart. Maybe hash based routing, maybe range based routing and it would just populate the data or access the data from that particular shard. And each shard may inter have replicas, right? Similar to how your database works. And so whatever we looked into talking about scaling a database holds true for scaling a cache because caches and databases are not very different. Caches are just faster databases if I have put it there. Right? And that's all. That's all what I wanted to cover about populating and scaling a cache. So I hope you found it interesting. Hope you found it amusing. I'll see you in the next one. Thanks a lot.",
+    "chunks": [
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 0.0,
+            "end": 7.5200000000000005,
+            "text": " So now that we understand what caching is, let's understand how to populate a cache."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 7.5200000000000005,
+            "end": 12.88,
+            "text": " So cache typically sits between your API and your database."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 12.88,
+            "end": 17.92,
+            "text": " There is no hard and fast rule per say, but cache typically sits there logically."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 17.92,
+            "end": 21.240000000000002,
+            "text": " Physically it may be anywhere, but logically that's where it sits."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 21.240000000000002,
+            "end": 28.28,
+            "text": " Now when you have an API server and a database and a cache, the flow goes like this."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 28.28,
+            "end": 30.080000000000002,
+            "text": " User makes a call to APIs server."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 30.080000000000002,
+            "end": 31.720000000000002,
+            "text": " API server checks the cache."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 31.720000000000002,
+            "end": 34.88,
+            "text": " If it has the data, it sends back."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 34.88,
+            "end": 42.44,
+            "text": " If not, your API server talks to database, gets the data, pushes it into the cache, then"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 42.44,
+            "end": 45.08,
+            "text": " returns to the user."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 45.08,
+            "end": 49.6,
+            "text": " This is one most popular way of populating the cache."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 49.6,
+            "end": 51.400000000000006,
+            "text": " It's called lazy population."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 51.400000000000006,
+            "end": 55.16,
+            "text": " So we are not eagerly putting data into the cache."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 55.16,
+            "end": 62.0,
+            "text": " Instead, we are letting a request come, it having a cache miss, which means I could not"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 62.0,
+            "end": 66.84,
+            "text": " find it in the cache, then we are going to database and populating the cache."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 66.84,
+            "end": 68.67999999999999,
+            "text": " This is lazy population."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 68.67999999999999,
+            "end": 69.67999999999999,
+            "text": " That's the idea behind lazy."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 69.67999999999999,
+            "end": 75.03999999999999,
+            "text": " And it is most common way of doing it because here, it's called lazy because you are not"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 75.03999999999999,
+            "end": 77.28,
+            "text": " proactively pushing data into the cache."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 77.28,
+            "end": 82.88,
+            "text": " You are only, so your cache will only contain the data for which any request came in."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 83.19999999999999,
+            "end": 88.24,
+            "text": " I will say, oh, but if I get requests for everything, will my cache contain all the data?"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 88.24,
+            "end": 94.92,
+            "text": " Not really, because whenever you set something into the cache, you would always set an expiry"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 94.92,
+            "end": 95.92,
+            "text": " to it."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 95.92,
+            "end": 99.6,
+            "text": " Let's say five minutes, 10 minutes, 20 minutes depending on the use case that you have."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 99.6,
+            "end": 103.8,
+            "text": " But what is expiry ensures is when that time comes in."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 103.8,
+            "end": 108.8,
+            "text": " So if let's say you set a particular key, with expiration of five minutes, once that five"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 108.8,
+            "end": 115.16,
+            "text": " minutes ends, that key is automatically deleted from the cache, which means that you would"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 115.16,
+            "end": 119.36,
+            "text": " not have entering the cache that is never hit again."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 119.36,
+            "end": 124.92,
+            "text": " It would eventually be automatically deleted from the cache, reducing the memory footprint"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 124.92,
+            "end": 127.0,
+            "text": " of your cache."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 127.0,
+            "end": 132.2,
+            "text": " This is really important because if you set something into the cache with no expiry at all,"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 132.2,
+            "end": 135.64,
+            "text": " that key that data would be lying there forever."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 135.64,
+            "end": 136.64,
+            "text": " And you don't want that."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 136.64,
+            "end": 139.39999999999998,
+            "text": " So that's a classic example of memory leak, right?"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 139.39999999999998,
+            "end": 145.16,
+            "text": " Because your RAM of your machine is bounded, which means that because it is bounded, you"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 145.16,
+            "end": 146.16,
+            "text": " feel that up."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 146.16,
+            "end": 148.88,
+            "text": " You would not be able to accommodate more data into it."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 148.88,
+            "end": 152.92,
+            "text": " So that is where it is always better that whenever you set something into the cache, in"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 152.92,
+            "end": 158.04,
+            "text": " respect of how you're publishing it, you always set some expiry to it, right?"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 158.04,
+            "end": 162.0,
+            "text": " Okay, a practical example of lazy population, caching the blogs."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 162.0,
+            "end": 164.12,
+            "text": " So let's say you're building a blogging application."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 164.12,
+            "end": 169.92,
+            "text": " In order to fetch a blog detail, what you need is you would be joining three or four tables,"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 169.92,
+            "end": 173.76,
+            "text": " blogs, tables, author table, tags, table and whatnot."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 173.76,
+            "end": 178.56,
+            "text": " So for a given blog ID, when I'm creating this blog object, this is an expensive process,"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 178.56,
+            "end": 179.56,
+            "text": " right?"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 179.56,
+            "end": 182.16,
+            "text": " You have to join four or five tables, which is expensive thing."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 182.16,
+            "end": 185.76,
+            "text": " You do a disk I or read this and send it back to the user, right?"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 185.76,
+            "end": 190.24,
+            "text": " But when you're compiling this JSON, what if you store the JSON that you just created in"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 190.24,
+            "end": 191.56,
+            "text": " the cache as a blog details?"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 191.56,
+            "end": 196.24,
+            "text": " So blog ID, in detail, you send, you store the actual JSON thing."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 196.24,
+            "end": 197.24,
+            "text": " Now what happens?"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 197.24,
+            "end": 201.8,
+            "text": " The subsequent request that comes in goes to the cache, finds the exact same JSON object"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 201.8,
+            "end": 204.4,
+            "text": " that you have to return and you just return it to the user."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 204.4,
+            "end": 207.36,
+            "text": " There is no need of expensive DB computation at all."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 207.36,
+            "end": 214.48000000000002,
+            "text": " So caching blog is a really common place, a really good place where you do lazy population."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 214.48000000000002,
+            "end": 216.56,
+            "text": " And you store data into the cache, which is pre-computer."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 216.56,
+            "end": 221.36,
+            "text": " Now your request comes in, goes to cache, gets it back, sets it back to the user."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 221.36,
+            "end": 222.88000000000002,
+            "text": " It's very simple, right?"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 222.88000000000002,
+            "end": 228.16000000000003,
+            "text": " Now contrary to this lazy population, and it is the most popular way to populate a cache,"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 228.16000000000003,
+            "end": 230.24,
+            "text": " other way to do it is eager population."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 230.24,
+            "end": 235.28,
+            "text": " Now eager population is where you are proactively trying to push into the cache."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 235.28,
+            "end": 237.8,
+            "text": " Now there are two ways to do eager population."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 237.8,
+            "end": 244.28000000000003,
+            "text": " First is when you are getting a right for your database or for your system, you are not"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 244.28000000000003,
+            "end": 246.04000000000002,
+            "text": " just writing to your database."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 246.04000000000002,
+            "end": 247.44000000000003,
+            "text": " You are making two rights."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 247.44000000000003,
+            "end": 250.0,
+            "text": " One to the database, one to the cache."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 250.0,
+            "end": 253.44,
+            "text": " You are proactively pushing it into the cache."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 253.44,
+            "end": 256.0,
+            "text": " Now why, now where would you need it?"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 256.0,
+            "end": 257.88,
+            "text": " Let's take a very practical example."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 257.88,
+            "end": 262.64,
+            "text": " Let's say you are building a cricket score website, something like Crick-in-for-crick-bus."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 262.64,
+            "end": 266.92,
+            "text": " When cricket matches happening live, there are thousands of users reading that cricket"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 266.92,
+            "end": 267.92,
+            "text": " commentary."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 267.92,
+            "end": 271.68,
+            "text": " When they are reading that cricket commentary, what would happen is you need to sustain"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 271.68,
+            "end": 274.0,
+            "text": " a high amount of read load."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 274.0,
+            "end": 281.68,
+            "text": " So what you do, you put a cache in between and you let this cache serve all the reads."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 281.68,
+            "end": 289.08,
+            "text": " Now what happens is when the score gets updated, when commentator updates the score, you typically"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 289.08,
+            "end": 291.16,
+            "text": " think of updating it in the database."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 291.16,
+            "end": 293.44,
+            "text": " Let's say you only update it in my sequence."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 293.44,
+            "end": 295.16,
+            "text": " That's your private database, you update it."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 295.16,
+            "end": 299.04,
+            "text": " And now what you are doing is you are relying on this eviction to happen or expiration to"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 299.04,
+            "end": 300.28,
+            "text": " happen in the cache."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 300.28,
+            "end": 304.64,
+            "text": " Then only it would have a cache miss, go to the database, fetch the credit score and send"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 304.64,
+            "end": 306.84,
+            "text": " it to the cache."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 306.84,
+            "end": 308.03999999999996,
+            "text": " This is where the problem is."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 308.03999999999996,
+            "end": 312.47999999999996,
+            "text": " Because now it would happen is the score got updated, but you are waiting for the key to"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 312.47999999999996,
+            "end": 315.91999999999996,
+            "text": " expire, then only you would update the score."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 315.91999999999996,
+            "end": 321.71999999999997,
+            "text": " But a better experience would be that when you are writing to the database, you proactively"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 321.71999999999997,
+            "end": 324.2,
+            "text": " write to cache as well."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 324.2,
+            "end": 329.28,
+            "text": " So that the people who are watching the cricket commentary or the reading the cricket commentary"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 329.28,
+            "end": 332.23999999999995,
+            "text": " gets the updated score right away."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 332.23999999999995,
+            "end": 336.67999999999995,
+            "text": " You are not waiting for key to expire, you are proactively updating the cache."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 336.67999999999995,
+            "end": 340.64,
+            "text": " So next read request comes in, your cache already has a data because an API server is actually"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 340.64,
+            "end": 343.52,
+            "text": " writing at both places at the same time."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 343.52,
+            "end": 349.55999999999995,
+            "text": " This is eager population, one way of doing it, where your API server itself is proactively"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 349.55999999999995,
+            "end": 353.11999999999995,
+            "text": " writing to database as well as cache."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 353.11999999999995,
+            "end": 356.44,
+            "text": " Second way is where you proactively push the data into the cache."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 356.44,
+            "end": 360.88,
+            "text": " It may not be that your API server itself is writing at two places, but it's more about"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 360.88,
+            "end": 361.88,
+            "text": " the day."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 361.88,
+            "end": 368.48,
+            "text": " If a tweet is made by a very popular person, let me proactively push the data into the cache."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 368.48,
+            "end": 374.84,
+            "text": " It's not that your API server is writing things in one shot at two places, but more about"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 374.84,
+            "end": 377.0,
+            "text": " let's say a synchronous way of doing it."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 377.0,
+            "end": 384.2,
+            "text": " Let's say you know that a popular person tweeted about something, now that tweet is definitely"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 384.2,
+            "end": 385.88,
+            "text": " going to go viral."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 385.88,
+            "end": 390.56,
+            "text": " So you are proactively put a get into the cache, not everything, but something that you need"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 390.56,
+            "end": 393.32,
+            "text": " you are proactively pushing it into the cache."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 393.32,
+            "end": 398.15999999999997,
+            "text": " You saw trend of a video or one more example, let me give you one more example to understand"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 398.15999999999997,
+            "end": 399.15999999999997,
+            "text": " it better."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 399.15999999999997,
+            "end": 404.2,
+            "text": " Let's say you are YouTube and you have a trending page right now."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 404.2,
+            "end": 408.76,
+            "text": " When you have a trending page, you know or other let's say you have a recommendation thing."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 408.76,
+            "end": 412.71999999999997,
+            "text": " So when you do when you open you see a bunch of recommended videos correct."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 412.72,
+            "end": 417.88000000000005,
+            "text": " For recommended videos that you see, the video which is being thrown at people in the"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 417.88000000000005,
+            "end": 422.92,
+            "text": " recommendation feed are very likely to be accessed because you're showing it as the"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 422.92,
+            "end": 424.64000000000004,
+            "text": " first thing on YouTube."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 424.64000000000004,
+            "end": 425.64000000000004,
+            "text": " Right?"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 425.64000000000004,
+            "end": 426.76000000000005,
+            "text": " So people will click on it."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 426.76000000000005,
+            "end": 431.64000000000004,
+            "text": " So now when you know that you are pushing this thing to everyone in recommendation feed"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 431.64000000000004,
+            "end": 435.8,
+            "text": " of a lot of people, you can prove it is not a recently published video."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 435.8,
+            "end": 436.8,
+            "text": " It is an old video."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 436.8,
+            "end": 440.68,
+            "text": " It's a two year old video, but right now your recommendation engine is pushing it into"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 440.68,
+            "end": 442.32000000000005,
+            "text": " other people's feed."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 442.32,
+            "end": 447.64,
+            "text": " So now what you do is you proactively cache the video metadata in your cache."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 447.64,
+            "end": 451.08,
+            "text": " This way what happens is you would not have cache misses and all."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 451.08,
+            "end": 456.32,
+            "text": " You know that this is something that I am pushing and everyone would be reading it."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 456.32,
+            "end": 458.28,
+            "text": " You proactively push it to the cache."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 458.28,
+            "end": 462.28,
+            "text": " It's not something that is done immediately, which is why in this approach where you're"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 462.28,
+            "end": 467.12,
+            "text": " talking about life score, your rights are happening at two places in a day, we are not"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 467.12,
+            "end": 468.12,
+            "text": " a cache."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 468.12,
+            "end": 473.44,
+            "text": " In the second one, you know that this is going to be accessed very frequently in the coming"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 473.44,
+            "end": 474.44,
+            "text": " time."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 474.44,
+            "end": 475.76,
+            "text": " You are proactively pushing it."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 475.76,
+            "end": 479.8,
+            "text": " It may be something which was published a long time back."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 479.8,
+            "end": 483.88,
+            "text": " But then you are still caching it because now you know that because you would be putting"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 483.88,
+            "end": 488.64,
+            "text": " this video in recommendation feed of a lot of users, it is very likely to be accessed."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 488.64,
+            "end": 491.12,
+            "text": " That's why you are proactively pushing data into the cache."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 491.12,
+            "end": 494.08,
+            "text": " So these are two ways to do eager population."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 494.08,
+            "end": 497.44,
+            "text": " So we saw lazy population, the most popular way."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 497.44,
+            "end": 501.0,
+            "text": " Eager population we saw two approaches where your EPSR rights are two places and another"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 501.0,
+            "end": 505.15999999999997,
+            "text": " one where you are proactively pushing data into the cache because you know that this is something"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 505.15999999999997,
+            "end": 509.36,
+            "text": " that would be going to be accessed frequently in the near time."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 509.36,
+            "end": 510.36,
+            "text": " Okay."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 510.36,
+            "end": 512.84,
+            "text": " Now let's that was all about populating the cache."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 512.84,
+            "end": 515.84,
+            "text": " Now let's talk about how to scale a cache."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 515.84,
+            "end": 518.4399999999999,
+            "text": " Cache is very similar to a normal database."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 518.4399999999999,
+            "end": 523.6,
+            "text": " So the scaling technique of a cache is very similar to scaling technique of a database."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 523.6,
+            "end": 525.48,
+            "text": " So we start with what?"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 525.48,
+            "end": 526.48,
+            "text": " Vertical scaling?"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 526.48,
+            "end": 532.6,
+            "text": " That hey, if I want to cache more data, let me put more RAM, more disk, more CPU into my"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 532.6,
+            "end": 533.6,
+            "text": " cache."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 533.6,
+            "end": 537.9200000000001,
+            "text": " So you vertically scale a database similar to how we scale normal databases."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 537.9200000000001,
+            "end": 540.12,
+            "text": " Persistence database, same thing goes over here."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 540.12,
+            "end": 542.12,
+            "text": " Second is read replicas."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 542.12,
+            "end": 543.84,
+            "text": " Exactly how read replicas work in databases."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 543.84,
+            "end": 544.84,
+            "text": " Same thing or cache."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 544.84,
+            "end": 545.84,
+            "text": " No difference."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 545.84,
+            "end": 550.24,
+            "text": " That when your cache is read heavy where you are making a lot of read requests, one node"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 550.24,
+            "end": 551.8,
+            "text": " is not enough to do it."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 551.8,
+            "end": 554.8,
+            "text": " You have a master replica setup, right?"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 554.8,
+            "end": 557.44,
+            "text": " And API server knows the address of both."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 557.44,
+            "end": 561.6800000000001,
+            "text": " So API server depending on the request can send it to the replica or can send it to master."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 561.6800000000001,
+            "end": 562.6800000000001,
+            "text": " Right?"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 562.6800000000001,
+            "end": 565.08,
+            "text": " The data is replicated across multiple nodes."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 565.08,
+            "end": 569.84,
+            "text": " And third, when this goes beyond that, that you have huge amount of data to cache."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 569.84,
+            "end": 574.92,
+            "text": " That's where you go for distributed cache or you go for sharding where what we do is instead"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 574.92,
+            "end": 581.4,
+            "text": " of having one cache, we have multiple caches each handling mutually exclusive subset of"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 581.4,
+            "end": 582.4,
+            "text": " data."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 582.4,
+            "end": 583.4,
+            "text": " Right?"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 583.4,
+            "end": 588.16,
+            "text": " And the way your sharded databases work, exactly the same way your sharded cache work."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 588.16,
+            "end": 591.24,
+            "text": " Your API server knows the address of all three."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 591.24,
+            "end": 595.28,
+            "text": " It has some logic through which it is routing the request to the corresponding chart."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 595.28,
+            "end": 599.7199999999999,
+            "text": " Maybe hash based routing, maybe range based routing and it would just populate the data"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 599.7199999999999,
+            "end": 602.4399999999999,
+            "text": " or access the data from that particular shard."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 602.44,
+            "end": 605.2,
+            "text": " And each shard may inter have replicas, right?"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 605.2,
+            "end": 607.2,
+            "text": " Similar to how your database works."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 607.2,
+            "end": 613.2,
+            "text": " And so whatever we looked into talking about scaling a database holds true for scaling a"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 613.2,
+            "end": 617.4000000000001,
+            "text": " cache because caches and databases are not very different."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 617.4000000000001,
+            "end": 621.0400000000001,
+            "text": " Caches are just faster databases if I have put it there."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 621.0400000000001,
+            "end": 622.0400000000001,
+            "text": " Right?"
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 622.0400000000001,
+            "end": 623.0400000000001,
+            "text": " And that's all."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 623.0400000000001,
+            "end": 626.6,
+            "text": " That's all what I wanted to cover about populating and scaling a cache."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 626.6,
+            "end": 628.24,
+            "text": " So I hope you found it interesting."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 628.24,
+            "end": 629.24,
+            "text": " Hope you found it amusing."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 629.24,
+            "end": 630.24,
+            "text": " I'll see you in the next one."
+        },
+        {
+            "number": "12",
+            "title": "Populating and scaling a cache",
+            "start": 630.24,
+            "end": 630.84,
+            "text": " Thanks a lot."
+        }
+    ]
+}

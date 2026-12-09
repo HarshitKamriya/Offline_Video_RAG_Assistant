@@ -6,7 +6,7 @@ model = whisper.load_model("base")
 
 os.makedirs("jsons", exist_ok=True)
 
-audio = "7. Scaling Databases.mp3"   # Change this each time
+audio = "12. Populating and scaling a cache.mp3"   # Change this each time
 
 filename = os.path.splitext(audio)[0]
 
