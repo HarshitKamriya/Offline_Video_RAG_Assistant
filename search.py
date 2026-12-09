@@ -96,7 +96,7 @@ valid_indices = np.where(
 
 if len(valid_indices) == 0:
 
-    print("\n❌ Topic not found in course.")
+    print("\nTopic not found in course.")
 
     exit()
 

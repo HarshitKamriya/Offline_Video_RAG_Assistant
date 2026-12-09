@@ -60,6 +60,6 @@ for audio in audios:
             indent=4
         )
 
-    print(f"✅ Saved: {output_file}")
+    print(f"Saved: {output_file}")
 
-print("🎉 All audios processed!")
+print("All audios processed!")

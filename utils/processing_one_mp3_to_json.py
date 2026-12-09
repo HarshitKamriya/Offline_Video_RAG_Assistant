@@ -53,4 +53,4 @@ with open(output_file, "w", encoding="utf-8") as f:
         indent=4
     )
 
-print(f"✅ Saved: {output_file}")
+print(f"Saved: {output_file}")

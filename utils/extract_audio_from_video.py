@@ -40,6 +40,6 @@ for video_file in video_files:
         check=True
     )
 
-    print(f"✅ Saved: {audio_name}")
+    print(f"Saved: {audio_name}")
 
-print("🎉 All videos converted successfully!")
+print("All videos converted successfully!")

@@ -293,7 +293,7 @@ for json_file in json_files:
             )
 
         print(
-            f"✅ {json_file}"
+            f"done {json_file}"
             f" -> "
             f"{len(chunked_data)} chunks"
         )
@@ -301,11 +301,11 @@ for json_file in json_files:
     except Exception as e:
 
         print(
-            f"❌ Failed: {json_file}"
+            f"Failed: {json_file}"
         )
 
         print(e)
 
 print(
-    "\n✅ Chunk generation complete"
+    "\n Chunk generation complete"
 )

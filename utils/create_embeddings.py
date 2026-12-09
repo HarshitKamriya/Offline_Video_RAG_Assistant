@@ -94,14 +94,14 @@ for json_file in json_files:
         if os.path.exists(joblib_path):
 
             print(
-                f"⏭️ Skipping {json_file}"
+                f"⏭Skipping {json_file}"
                 f" (already processed)"
             )
 
             continue
 
         print(
-            f"\n📄 Processing {json_file}"
+            f"\nProcessing {json_file}"
         )
 
         json_path = os.path.join(
@@ -232,14 +232,14 @@ for json_file in json_files:
         )
 
         print(
-            f"💾 Saved "
+            f" Saved "
             f"{base_name}.joblib"
         )
 
     except Exception as e:
 
         print(
-            f"\n❌ Failed: {json_file}"
+            f"\n Failed: {json_file}"
         )
 
         print(e)
@@ -249,7 +249,7 @@ for json_file in json_files:
 # ==========================================
 
 print(
-    "\n🔄 Building final database..."
+    "\nBuilding final database..."
 )
 
 joblib_files = sorted(
@@ -297,7 +297,7 @@ joblib.dump(
 )
 
 print(
-    f"\n✅ Saved final file:"
+    f"\nSaved final file:"
 )
 
 print(
@@ -305,7 +305,7 @@ print(
 )
 
 print(
-    f"\n✅ Total chunks:"
+    f"\n Total chunks:"
 )
 
 print(
