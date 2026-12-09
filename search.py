@@ -5,30 +5,31 @@ import ollama
 
 from sklearn.metrics.pairwise import cosine_similarity
 
-
 # ==========================================
 # CONFIG
 # ==========================================
 
 EMBED_MODEL = "bge-m3"
 CHAT_MODEL = "llama3.2"
+
 TOP_K = 5
-
+SIMILARITY_THRESHOLD = 0.40
 
 # ==========================================
-# EMBEDDING
+# EMBEDDING FUNCTION
 # ==========================================
 
-def create_embedding(texts):
+def create_embedding(text):
+
     response = ollama.embed(
         model=EMBED_MODEL,
-        input=texts
+        input=[text]
     )
-    return response["embeddings"]
 
+    return response["embeddings"][0]
 
 # ==========================================
-# LLM INFERENCE
+# LLM
 # ==========================================
 
 def inference(system_prompt, user_prompt):
@@ -49,26 +50,32 @@ def inference(system_prompt, user_prompt):
 
     return response["message"]["content"]
 
-
 # ==========================================
-# LOAD EMBEDDINGS
+# LOAD DATABASE
 # ==========================================
 
 print("Loading embeddings...")
 
 df = joblib.load("embeddings.joblib")
 
+if not isinstance(df, pd.DataFrame):
+    raise ValueError(
+        f"Expected DataFrame but got {type(df)}"
+    )
+
 print(f"Loaded {len(df)} chunks")
 
-
 # ==========================================
-# ASK QUESTION
+# USER QUERY
 # ==========================================
 
 query = input("\nAsk a Question: ").strip()
 
-query_embedding = create_embedding([query])[0]
+# ==========================================
+# QUERY EMBEDDING
+# ==========================================
 
+query_embedding = create_embedding(query)
 
 # ==========================================
 # VECTOR SEARCH
@@ -83,10 +90,58 @@ similarities = cosine_similarity(
     [query_embedding]
 ).flatten()
 
-top_indices = similarities.argsort()[::-1][:TOP_K]
+valid_indices = np.where(
+    similarities > SIMILARITY_THRESHOLD
+)[0]
 
-results = df.iloc[top_indices]
+if len(valid_indices) == 0:
 
+    print("\n❌ Topic not found in course.")
+
+    exit()
+
+top_indices = valid_indices[
+    np.argsort(
+        similarities[valid_indices]
+    )[::-1]
+][:TOP_K]
+
+results = df.iloc[top_indices].copy()
+
+# ==========================================
+# SHOW MATCHES
+# ==========================================
+
+print("\n")
+print("=" * 80)
+print("TOP MATCHES")
+print("=" * 80)
+
+for idx, (_, row) in enumerate(
+    results.iterrows(),
+    start=1
+):
+
+    score = similarities[row.name]
+
+    print(f"""
+
+[{idx}]
+
+Video:
+{row['source_file']}
+
+Timestamp:
+{row['start_timestamp']} -> {row['end_timestamp']}
+
+Similarity:
+{score:.3f}
+
+Transcript Preview:
+{row['text'][:300]}
+
+{'-' * 80}
+""")
 
 # ==========================================
 # BUILD CONTEXT
@@ -98,100 +153,56 @@ for _, row in results.iterrows():
 
     context_parts.append(
         f"""
-Lecture Number: {row['lecture_number']}
-Lecture Title: {row['lecture_title']}
-Timestamp: {row['start']}s - {row['end']}s
+Video: {row['source_file']}
 
-Transcript:
+Timestamp:
+{row['start_timestamp']} -> {row['end_timestamp']}
+
+Content:
 {row['text']}
-        """
+"""
     )
 
 context = "\n\n".join(context_parts)
 
-
 # ==========================================
-# PROMPT
+# LLM SUMMARY
 # ==========================================
 
 system_prompt = f"""
-You are an AI assistant for a course knowledge base.
+You are a Course Video Assistant.
 
-You have access to transcript chunks from course lectures.
+Your task is to help students locate topics.
 
-Your job:
+Using the given context:
 
-1. Answer only using the provided lecture content.
+1. Tell where the topic is discussed.
+2. Mention video name.
+3. Mention timestamp.
+4. Give a short explanation.
+5. If multiple locations are relevant,
+   list all of them.
+6. Do not invent information.
 
-2. Mention:
-   - Lecture Number
-   - Lecture Title
-   - Timestamp
-
-3. If multiple lectures contain relevant content,
-   mention all of them.
-
-4. Explain concepts naturally and clearly.
-
-5. If the question is not related to the course,
-   reply:
-
-   'I can only answer questions based on the course content.'
-
-6. Never hallucinate information that is not
-   present in the context.
-
-COURSE CONTEXT:
+Context:
 
 {context}
 """
 
-
 # ==========================================
-# SAVE DEBUG FILES
-# ==========================================
-
-with open("prompt.txt", "w", encoding="utf-8") as f:
-    f.write(system_prompt)
-
-
-# ==========================================
-# GENERATE RESPONSE
+# GENERATE ANSWER
 # ==========================================
 
-response = inference(
+answer = inference(
     system_prompt,
     query
 )
 
 print("\n")
 print("=" * 80)
-print(response)
+print("AI SUMMARY")
 print("=" * 80)
 
+print(answer)
 
-with open(
-    "response.txt",
-    "w",
-    encoding="utf-8"
-) as f:
-    f.write(response)
-
-
-# ==========================================
-# SHOW SOURCES
-# ==========================================
-
-print("\nRelevant Lecture Chunks:\n")
-
-for _, row in results.iterrows():
-
-    print(
-        f"""
-Lecture #{row['lecture_number']}
-Title: {row['lecture_title']}
-Timestamp: {row['start']}s - {row['end']}s
-Similarity Score: {similarities[row.name]:.3f}
---------------------------------------------------
-"""
-    )
+print("=" * 80)
