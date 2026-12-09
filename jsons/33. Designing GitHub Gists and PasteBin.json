@@ -1,0 +1,2429 @@
+{
+    "number": "33",
+    "title": "Designing GitHub Gists and PasteBin",
+    "text": " So in this one, let's design paste win or basically GitHub just both are very similar to each other. Let me walk you through on what the system is all about. The motive of picking up this system is that we understand that what we can derive should not be stored in data. It would come in really handy when we decide it and I'll be very explicit in mentioning this benefit. And second is we design a very cost effective solution, right? We understand because real world system design is not just about hey, wherever I need to fast things up, I'll just add a cache. I mean, you don't think that way. It's more about that hey, whatever performance you want to get out of your system, see how you can get it in the bare minimum cost that you can bear. Simple as that, right? Okay, so paste win and GitHub just very similar systems. So I'll be using those terms interchangeably. So don't get conscious to any system works just like this, right? Okay, so paste win or GitHub just is an online platform that allows you to store any text file. You basically take the content of the text file and store it there. And you can share it with anyone publicly or secretly. It's not private. It's secret, which means publicly implies that it's just like you listed on the page, anyone having the URL can open it and secret implies that it's not part of your profile. But if anyone has any link, they would be able to access it. So in any case, anyone having the link to the paste win or the secret or the gist, they would be able to access it. Now, what we need is you can set an expiration for auto deletion that let's say you created a file, which contains some sensitive information. Let's say an initial password of a user and you'd want to set an expiration of 70s. Then after 70s, the file should be automatically deleted. So that you don't have to remember and delete it and your sensitive information is not floating as this. The URL generated of a paste is unique. The file stored can be long but not huge. So 10m is the maximum size that we are going for, but we would not support more than that. And the one who created the paste or the file can edit it as well. These are the requirements what we want. So to start our discussion, we start from database. So how are we storing the file? Let's start with that. Here in the file, we're saying, let me just store it on s3. Don't directly jump to that conclusion because in some cases, s3 might be an overkill. Let's current some numbers in order to decide which one would we want to go for. Normal database or s3. So we have two options, database or s3. So to decide which one, let's do number crunching. The maximum size of a file is 10 megabytes. Say the number of writes that are happening is 10 million per month. It's huge enough number. 10 million writes per month is a decent enough number for most most companies. So if we are doing 10 million writes, which means writes here implies creation of new paste or updating the paste. In any case, this would hold true. 10 million writes per month. So total storage required would be 10 million multiplied by 10mb, which is equal to 100 terabyte. Huge number. Right? Now here, I'm assuming 10 million writes per month is a big number and 10mb, I'm assuming the worst case. But every while is 10mb because it's very much possible in a paste bin. You might just store like 10 or 15 characters only. Very much possible, right? But I'm going with the worst case. The worst case is 100 terabyte per month. And if we assume that every file is read 50 times on an average, which is also good enough number because it's not read heavy system anyway. You would require five petabytes of read capacity per month because 100 terabyte into 50 is equal to five petabyte. Big number. Right? Okay. So here, given that the data is huge and per size is long enough, 10mb big, we should not store it on database. Like relational database directly because each row will become huge. It would drop down your performance of your database significantly. So that is what we do is we store this information on s3. So now that we converge on that meta information about the file is there on your database, relational database, while the actual file is stored on s3. So we store the files on s3 and meta information on relational database. So now what's the scheme? Uh, what's the schema for relational database over here? In which you'd have a table called store where all the files are like all the meta information of the files are stored, maybe a UID, a name, a created at visibility which is public or secret or owner ID. Now let's track them one by one. First, we are storing UID. So here, what we would store is we would store a UUID. So here, you can go and pick an ID generation algorithm or rather what we like the way we discussed about generating short URLs. You can go that route, but unnecessary complexity. UUID, but folks don't know. UID is a very common random ID generation random ID generator whose job is it is not a service. It is just a library that just helps you create or generate random ID. And it's very unlikely that two UUIDs like when you generate two UIDs, they would collect it's highly unlikely. So a lot of people use it in order to generate random IDs. Right? So we store UUIDs in case of like we don't have auto increment IDs over here. We don't we just have UUIDs in which we are storing the UUID that we generate using UUID library. It's not a service. Then we store the name of the file which is used just for display purpose. Created at that when this file was created visibility if this file is public or secret and owner ID as in who owns this file. If you look carefully, let's estimate the size of the database and size of this table. So we have 10 million rows over here. So 10 million writes per month multiplied by 36. This is 36 plus 120 plus 12. It is equal to 1. It's equal to 10 million into 168. It's 1680 MB which is roughly 1.6 GB per month. Good enough. Storage is not costly at all. Your one node would be able to handle this much thing. No problems at all. So we can go with relational database to store this data. There is no big of a concern or big of a fuss to go with. Oh my god, I have to use no relational database. No relational database data is not a problem. Even query load is not a problem because the reads and writes are not huge. Obviously you may what we have to shard it manually. So you may either go for a relational database and manually shard if needed. Or you go with the K value store like dynamo DB that gives you sharding out of the box. In either case, be prepared for sharding. May not be necessary for storage but to handle the load. It might be necessary. So as you hit that scale, it would be necessary. But either go with relational database with and do manual sharding or go with a simple K value store that gives you out of the box sharding like dynamo DB. Now given that we know we have sorted out our storage. Let's talk about API and compute. So for user to upload the file or uploading for user to store the file, not upload user to store the file and access the file. What we would not is we would want the EPS servers to handle those requests. And now obviously, when EPS server will not be able to handle it, so we put a load balancer behind it. So you have your end user, your load balancer, your API servers interacting with your S3 and your database. So whenever user has to upload to something, the request comes to EPS server, talks to this database, makes an entry, uploads the file on S3 and done. And accessing goes to database, reads it, goes through S3, reads the file and sends it to the user. Whoever requests it for that. Now note over here, although we are saying that we are storing files on S3, which path at what path on S3 are you storing this file? Instead of just saying, hey, I will store this file on S3 because when you write something on S3, you have to specify that, hey, I am writing this file in this bucket at this path. What is that path? So this is where I want to bring to your notice that we in the schema that we design, there is no S3 path over here. Because S3 path, why do you want to store S3? There is no need to store S3 path. Given that, you can derive S3 path from other columns because when you are uploading a file on S3, you generate a path something like this. This is the bucket name, just hyphen paste, slash user id, slash your file id. Whatever your file, whatever your UID generated, I just took our number over here, but UID would look a little different than this. But what you are doing is, you can generate the S3 path. If you know this entry, you can generate the S3 path using this column and this column. What is derivedable, you may not have to store it. This way, we are reducing the space we require to store this data, the S3 path in this column because that would be huge enough. You do not want to waste that much of space in your database. This is what cost efficient solution is all about. You do not waste space. Anything which is derivedable, you do not store it. That is almost rule number one. Whenever a request comes in, if user wants to upload a file, the UID generated the UID using UID library, it got 71293564. File is sent to user to API server on HTTP post. The API server gets the file. API server generates a random UID and it gets this UID. Then API server uploads the file to S3 at this path because it knows which user is uploading file and what is the UID that we just generated. So it creates this path and uploads the file to this particular path on S3. And API server then makes an entry into this meta database that we have in which it says, and this is the UID of the file. This is the name of the file. This is when it was created. This is what its visibility is about. And this is who the owner of this file is. So first the file gets uploaded to S3 and then an entry is made into the meta database. The name is just to or enter this on the UI. So I am here. The flow again would look like user uploads the file. It requests comes to API server. API server first talks to metaDB gets the random UID. Basically it generates a UID. It generates the S3 path. Uploads the file on S3. Then goes to metaDB to make an entry about this particular file which is uploaded. So this is how your file upload would look like. Now when we talk about the URL of the file, given that S3 URL to a user, because you want to authorize checks and expirations and whatnot. Your URL would look something like this. If I take example of GitHub just, it looks something like this. Just.getup.com slash something. If you look carefully, this is nothing but the UID of the file. And that we just added into the database. So the URL through which people would be able to access those things would be HTTP slash slash slash just.getup.com slash some UID. So now the read request would look something like this. When a reader, when a user says, hey, I want to read this file and it passes this URL, the request comes to API server. Your API server extracts the UID. It goes to this metaDB, gets the entry, it then knows who is the owner of that file and what's the UID of that file. It goes to S3 and debt folder, just type and paste slash UID, slash user ID, slash UID. It says if it exists, if it exists, it reads the file and sends it to the user. So here, S3 path is not stored in the database, but it is derived on the fly by concatenating those things. So you are saving space over here. So this is how your reads would look like. And in case when the file path is generated goes to a send, because of K, if file does not exist, it returns a 4 to 4. Now, when you think of performance, you may first think that comes to your mind and say, let me add a cache to solve this problem. That's what we all think about. So, cache, you may think, hey, if a file is frequently accessed, let me cache it. You would be tempted to do so, but should you? If you think about it, this is not a read heavy service. You may think, no, no, but I'm storing the file and reading it many times. Many, 50 times is not many times and 50 is max. Five times, 10 times, 15 times, max, max, you would be doing that. So, scashing something which is accessed so quote, unquote, infrequently, makes no sense. I would not have done it unless I see a very strong reason to do so. Serving 10 or 15 extra reads from database or from S3 is okay. So, if you look carefully, you may still as a stretch, as a stretch, you may want to cache it. But what kind of caching would you have like, when would you choose to cache? I'll give a small example, like how I would have done it. So, what I would have done it is, I would not have cached every file, like typically, when we add caching to the system, what we do? We check the cache, if we have the file, we return it, if we don't have the file, we go to DB, go to S3, read the file, cache it and then return it. The reason we should not cache it is because the size of the file is huge. Let's say, worst is 10m. In memory of your cache, cache is typically memory cache, you're ready, if you're storing 10mb file in cache, it makes no sense to do so. To store, like to have this much of content, because that would store in a contentious memory location, in your RAM, in your RAM, why would you want to over-complicate this? You don't have to do it. So, what I would have done is, I would have seen that, hey, although the maximum limit is 10, but I would only cache files which are small, let's say, under one kb, at max, I won't go beyond that. Point number one. Point number two is, I would not cache a file which is very likely to die off, something like this. I would cache a file, only when I see a steady, almost linear decline in access. Now, how would you know it? That's the analytics that you would put in the day. What are the kind of files that you see a sudden drop? And what are the kind of files that you would see accessing and accessing, like, almost continuous access, but it is linearly declining. This way, I would be leveraging cache more over here, and here, just serving lots of few reads happening, not worth it. And obviously, not caching the gigantic 10 mb files, but a small one kb at max or two kb files is okay, but not big one. So, this is where I want to highlight that just adding cache is not the only solution out there. Just like adding cache does not make sense every night. You need to understand that when you are adding cache, what exactly benefits are you getting? Is this file really frequently accessed or not? What do you mean when you say frequently accessed? How frequent is too frequent? That tells you that now I have to put it in the cache. This all depends on asking those critical questions and understanding how people are using your system. But in your hindsight, in the hindsight, you need to know when to cache, when not to cache, when it is worthy. Because maintaining this cache itself is huge deal. And now you spending that much of money to maintain that infrastructure, just loads of your infrastructure cost. And when it comes to chopping down the cost, all of this would be trimmed off. So, why to design a bad system when you can ask those critical questions and therefore just adding cache for the sake of it? So, always remember caching is not a magical solution that would just work always. It has its own cost. It has, it supports a few types of access pattern that let the basically leverage it more than others. So, understand when you want to use and why? This is one of the things that I have wanted to highlight through this system that nothing in computer science is a magical solution out there. Everything is a trade off. So, you need to understand what kind of things you are trading and for what? Here, maintaining that infrastructure might not be the best thing versus serving just few slow reads. Because this is not a read heavy system. It is not a file is posted to the rate of 100,000 times. 510, 1520 times at max, 50 at max. And I am really exaggerating over here. Think of a use case like GitHub just. How many times are you opening up a regular? Not many. It is mostly when you write, it is in frequent writes and in frequent reads. Those are the kind of situations that these kind of systems fall in. Okay, now let's implement expiration. What we would want to give as a feature is because a lot of times, past been specially are used to share one time passwords or temporary passwords with users. So, every like almost like these kind of sensitive files have expiration set to it. That after this, people would not be able to access it and we would have to delete it. Now, how would you implement expiration? So, first of all, we need to store what the expiration is. So, in the database column, the schema, the meta, data that we have, we would add expiration time as well in that. And whenever someone creates a file, we ask for it today, what's the expiry of it? If users says, okay, this is the expiry, you set it in the database. Now, when the file is accessed, you first anyway go to MetaDB to read that file using UID. You check if the file is expired. If the file is already expired, you return 404. If the file is not expired, then you go to S3, read the file content and submit to the user. This way, you would ensure that an expired file is never served to your user, because all of your reads are going through your API server. There is no direct read happening. So, read request like giz.github.com is coming to API server. API server is going to MetaDB, reading the Meta information about the file, checking for the expiration if expired return 404. If not, go to S3, read the file and send it to the user. This is what we are doing. So, this takes care of ensuring that we never serve an expired file. But if the file is expired, does it make sense for us to keep the entry as is in the S3? Because it contains sensitive information. Like, when someone says, delete, it means delete. So, what do you read? Don't overcomplicate. Simple. Write a clean up job that periodically runs on this MetaDB, periodically scans all the files that are expired, delete the entry from MetaDB, delete the entry or delete the file from S3. Simple. Don't overcomplicate at all. You don't want history, backup, archival, whatnot. You don't need any of those stuff because it is almost that when users says, delete means permanent delete. What would you do to store? Because if you store the sensitive information somewhere, you are risking yourself into compliance issues and whatnot. So, when users says, delete means hard delete. It does not mean much for you to keep those data intact. So, a clean up job periodically goes through MetaDB, finds out all the entries that are deleted. Goes through S3, delete those files and delete those entries from the MetaDB. This way, you have clean up job takes care of that. And you may run it one day. Let's talk about fault tolerance. What if this MetaDB goes down? If this goes down, it takes everybody with it. But the worst case is the data loss. If your database, like if it's a process crashed on your database, it would automatically recover using because you would be already on cloud. But what you typically do, what you typically want to have is fault tolerance with respect to disasters. So, you take once a day backup and store it on S3. That's really important when you're designing a critical system. So, take a regular periodic backup of your database and store it on S3. In case there is a massive data failure or data loss, you can restore it from the last checkpoint. Business works on analytics. Everyone wants numbers. Who access the file? How many times the file was accessed and whatnot? So, what we do? Similar to other systems, we whenever a file is accessed, your app has a pushers and event to Kafka. And from Kafka, we get those request headers. We get those information and store it in your database to show analytics to our users. Classic way to do so. And we use elastic search to render analytics. Like we discussed it in the past, but let me just still go in depth of it on what the entire flow would look like. So, this is how your entire system is going to look like. Okay, let me give you a walkthrough of what we are actually trying to do over here. So, your user makes a call to API server. Let's say user wants to upload a file. Let's say user wants to upload a file. First, API server would first generate the UUID, would create the s3 path, would go to s3 upload the file. Once file is uploaded, it goes to metadb and makes an entry about that file. And acknowledges the user that a file is there. This way your file resides on s3 and an entry resides on metadb. A file can have an optional expiration, which means that when user is reading the file, the request comes to a API server. API server using the UUID talks to the metadb to get that information. From metadb, it gets that information that hey, this is the file that I'm reading. This is the metadformation about it. API server checks if the file is already expired. If the file is expired, it returns 404. It says, I don't have anything to serve over here. File returns 404 there. Right. Then there is a simple cleanup job that is running. Whose job is to periodically go and check the metadb to see all the files that are expired. Once the file is expired, it goes and deletes those files, entries from here, and deletes those actual data from s3. This is what a cleanup looks like. Now, every time a file is accessed, the API server extracts the structured information from the request headers. Request headers, a request headers isn't, user agent request header, it gets IP address, location, operating system, and whatnot. A lot of information is there. It gets that information and pushes it into Kafka. A bunch of consumer consumes it and puts that information in Elasticsearch. From this Elasticsearch, we build visualization using Kibana or custom Elasticsearch queries and show it to the end user. Because business runs on analytics, everyone wants to see how many times I would read a particular file and whatnot. So you store this part over here, similar to how short you are, we discussed it in short. Exactly same. So here in Elasticsearch, we have the recent analytics of it. Because user would typically want to see what has happened after some time, no one cares about it anymore. So when user wants to see visualization, the request comes to a press, a press of a topsoil as it gets the query, aggregates the data and renters it in a very nice graph. And internal teams might also use the same Elasticsearch to do the visualization on how the system is behaving how users are accessing your system. Given that Elasticsearch only holds the recent information, what would I do with analytics that I captured six months back? Not much, right? So I would typically want to reduce the size of this Elasticsearch cluster. So that's where I have a small archive or job whose job is to iterate through Elasticsearch, see, pick the entries that are more than six months old and put them to S3. This way, I keep my Elasticsearch server very like to a very minimum thing, right? I don't over burden my Elasticsearch server with a huge amount of reads because historical data, the data which is six months older like older than six months is archive to S3. This way my database node is slow is smaller in capacity and it's very performant. And because it's smaller in capacity, I say infrastructure cost. So here you see how we were thinking of cost at every single step. And this is how you build a service like pace, we use numbers to make those decisions. We saw how we make a very cost efficient architecture by archiving historical data or archiving old enough data to S3. We took care of real-time analytics, recent analytics powered for your end user for business and for your internal teams for understanding how your system is behaving, right? We also spoke about how to keep your design simple and run a simple cleanage of rather than over complicating things because doing batch deletions from DB, iterating it once a day is not a big task anyway. No matter how many rows would you have, it's not that huge of a task anyway. So instead of over complicating a solution, we keep things really simple. Once we hit the challenge, then we over complicate things, right? But until then, most cases this is good enough for most of your workloads, right? And as part of exercise, what you should do to get a deeper understanding of it. First of all, again, capturing the request data IP region user agent to what not and dump it in elastic search. From elastic search, build very nice visualization using Kibana or Grafana and see what all different user agents are there, put some graphs for a user, try to get some information, right? See how beautifully you can render those graphs and understand how to write elastic search queries that does aggregation. Imagine you are actually building this visualization on top of elastic search, try to build at mock some data into that and try to build a very nice visualization out of it. You would understand, this way you would understand writing elastic search queries for analytics purpose. Because a lot of people just use elastic search for search capabilities, but elastic search is also very heavily used for analytics purpose and this would pave the way for you to understand those things in depth, right? And one thing is write a small clean up job. Small clean up job that just deletes from the database. But instead of deleting one row, what I want you to do is delete in batches, delete 10 rows, 15 rows at a time and compare, compare the time that it takes for you to delete. Let me give a concrete statement. Compare the time it takes for you to delete one million rows, one by one and deleting them in batches of 100, 1000 and 10,000, right? In the bad size of that, if when you are deleting it, what is the performance difference? Do that comparison on the part of batch deletion. You would be amazed to see how efficient your database becomes when you fire batch request on that. So do these three things to get a deeper understanding of the system into those granular details that I want all of you to focus on. And yeah, this is what I wanted to cover in designing paste bins slash GitHub chest. And yeah, these are what I wanted to cover. I hope you found it interesting, hope you found it amazing. That's it for this one. I'll see you in the next one. Thanks a ton.",
+    "chunks": [
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 0.0,
+            "end": 6.88,
+            "text": " So in this one, let's design paste win or basically GitHub just both are very similar to each other."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 6.88,
+            "end": 10.08,
+            "text": " Let me walk you through on what the system is all about."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 10.08,
+            "end": 18.16,
+            "text": " The motive of picking up this system is that we understand that what we can derive should not be stored in data."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 18.16,
+            "end": 23.36,
+            "text": " It would come in really handy when we decide it and I'll be very explicit in mentioning this benefit."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 23.36,
+            "end": 26.400000000000002,
+            "text": " And second is we design a very cost effective solution, right?"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 26.4,
+            "end": 29.2,
+            "text": " We understand because real world system design is not just about hey,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 29.2,
+            "end": 31.84,
+            "text": " wherever I need to fast things up, I'll just add a cache."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 32.8,
+            "end": 34.32,
+            "text": " I mean, you don't think that way."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 34.32,
+            "end": 39.68,
+            "text": " It's more about that hey, whatever performance you want to get out of your system,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 39.68,
+            "end": 43.76,
+            "text": " see how you can get it in the bare minimum cost that you can bear."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 43.76,
+            "end": 45.36,
+            "text": " Simple as that, right?"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 45.36,
+            "end": 50.08,
+            "text": " Okay, so paste win and GitHub just very similar systems."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 50.08,
+            "end": 52.239999999999995,
+            "text": " So I'll be using those terms interchangeably."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 52.239999999999995,
+            "end": 55.84,
+            "text": " So don't get conscious to any system works just like this, right?"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 56.4,
+            "end": 63.04,
+            "text": " Okay, so paste win or GitHub just is an online platform that allows you to store any text file."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 63.04,
+            "end": 66.24,
+            "text": " You basically take the content of the text file and store it there."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 66.24,
+            "end": 70.8,
+            "text": " And you can share it with anyone publicly or secretly."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 70.8,
+            "end": 76.0,
+            "text": " It's not private. It's secret, which means publicly implies that it's just like you"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 76.0,
+            "end": 82.8,
+            "text": " listed on the page, anyone having the URL can open it and secret implies that it's not part of your profile."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 82.8,
+            "end": 86.0,
+            "text": " But if anyone has any link, they would be able to access it."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 86.0,
+            "end": 93.04,
+            "text": " So in any case, anyone having the link to the paste win or the secret or the gist,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 93.04,
+            "end": 94.32,
+            "text": " they would be able to access it."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 95.52,
+            "end": 102.4,
+            "text": " Now, what we need is you can set an expiration for auto deletion that let's say you created a file,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 102.4,
+            "end": 104.4,
+            "text": " which contains some sensitive information."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 104.4,
+            "end": 109.68,
+            "text": " Let's say an initial password of a user and you'd want to set an expiration of 70s."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 109.68,
+            "end": 112.08,
+            "text": " Then after 70s, the file should be automatically deleted."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 112.24,
+            "end": 116.72,
+            "text": " So that you don't have to remember and delete it and your sensitive information is not floating as this."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 117.44,
+            "end": 119.92,
+            "text": " The URL generated of a paste is unique."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 120.48,
+            "end": 123.28,
+            "text": " The file stored can be long but not huge."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 123.28,
+            "end": 127.28,
+            "text": " So 10m is the maximum size that we are going for, but we would not support more than that."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 127.84,
+            "end": 131.52,
+            "text": " And the one who created the paste or the file can edit it as well."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 132.48,
+            "end": 134.32,
+            "text": " These are the requirements what we want."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 134.32,
+            "end": 137.44,
+            "text": " So to start our discussion, we start from database."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 137.44,
+            "end": 140.32,
+            "text": " So how are we storing the file?"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 140.32,
+            "end": 141.12,
+            "text": " Let's start with that."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 141.92,
+            "end": 144.64,
+            "text": " Here in the file, we're saying, let me just store it on s3."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 144.64,
+            "end": 148.95999999999998,
+            "text": " Don't directly jump to that conclusion because in some cases, s3 might be an overkill."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 148.95999999999998,
+            "end": 152.88,
+            "text": " Let's current some numbers in order to decide which one would we want to go for."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 153.51999999999998,
+            "end": 154.88,
+            "text": " Normal database or s3."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 155.35999999999999,
+            "end": 157.92,
+            "text": " So we have two options, database or s3."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 157.92,
+            "end": 161.04,
+            "text": " So to decide which one, let's do number crunching."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 161.04,
+            "end": 164.07999999999998,
+            "text": " The maximum size of a file is 10 megabytes."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 164.79999999999998,
+            "end": 167.51999999999998,
+            "text": " Say the number of writes that are happening is 10 million per month."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 167.52,
+            "end": 168.72,
+            "text": " It's huge enough number."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 168.72,
+            "end": 173.28,
+            "text": " 10 million writes per month is a decent enough number for most most companies."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 173.84,
+            "end": 179.04000000000002,
+            "text": " So if we are doing 10 million writes, which means writes here implies creation of new paste"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 179.04000000000002,
+            "end": 180.72,
+            "text": " or updating the paste."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 180.72,
+            "end": 182.64000000000001,
+            "text": " In any case, this would hold true."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 183.44,
+            "end": 185.12,
+            "text": " 10 million writes per month."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 185.12,
+            "end": 188.4,
+            "text": " So total storage required would be 10 million multiplied by 10mb,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 189.04000000000002,
+            "end": 192.96,
+            "text": " which is equal to 100 terabyte."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 194.32000000000002,
+            "end": 195.36,
+            "text": " Huge number."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 195.84,
+            "end": 196.08,
+            "text": " Right?"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 196.72000000000003,
+            "end": 202.48000000000002,
+            "text": " Now here, I'm assuming 10 million writes per month is a big number and 10mb,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 202.48000000000002,
+            "end": 204.08,
+            "text": " I'm assuming the worst case."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 204.08,
+            "end": 207.36,
+            "text": " But every while is 10mb because it's very much possible in a paste bin."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 207.36,
+            "end": 209.92000000000002,
+            "text": " You might just store like 10 or 15 characters only."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 209.92000000000002,
+            "end": 211.20000000000002,
+            "text": " Very much possible, right?"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 211.20000000000002,
+            "end": 212.8,
+            "text": " But I'm going with the worst case."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 212.8,
+            "end": 215.84,
+            "text": " The worst case is 100 terabyte per month."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 216.32000000000002,
+            "end": 221.28000000000003,
+            "text": " And if we assume that every file is read 50 times on an average,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 221.28000000000003,
+            "end": 225.04000000000002,
+            "text": " which is also good enough number because it's not read heavy system anyway."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 225.52,
+            "end": 229.52,
+            "text": " You would require five petabytes of read capacity per month because"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 230.96,
+            "end": 234.08,
+            "text": " 100 terabyte into 50 is equal to five petabyte."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 234.72000000000003,
+            "end": 235.92000000000002,
+            "text": " Big number."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 235.92000000000002,
+            "end": 236.48000000000002,
+            "text": " Right?"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 236.48000000000002,
+            "end": 237.28,
+            "text": " Okay."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 237.28,
+            "end": 242.88000000000002,
+            "text": " So here, given that the data is huge and per size is long enough, 10mb big,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 243.84,
+            "end": 245.36,
+            "text": " we should not store it on database."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 245.36,
+            "end": 248.32000000000002,
+            "text": " Like relational database directly because each row will become huge."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 248.32000000000002,
+            "end": 251.36,
+            "text": " It would drop down your performance of your database significantly."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 251.92000000000002,
+            "end": 255.92000000000002,
+            "text": " So that is what we do is we store this information on s3."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 255.92000000000002,
+            "end": 262.40000000000003,
+            "text": " So now that we converge on that meta information about the file is there on your database,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 262.40000000000003,
+            "end": 266.0,
+            "text": " relational database, while the actual file is stored on s3."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 267.04,
+            "end": 270.72,
+            "text": " So we store the files on s3 and meta information on relational database."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 270.72,
+            "end": 271.76,
+            "text": " So now what's the scheme?"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 271.76,
+            "end": 274.64,
+            "text": " Uh, what's the schema for relational database over here?"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 274.64,
+            "end": 278.64,
+            "text": " In which you'd have a table called store where all the files are like all the meta information"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 278.64,
+            "end": 285.12,
+            "text": " of the files are stored, maybe a UID, a name, a created at visibility which is public or secret"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 285.12,
+            "end": 285.91999999999996,
+            "text": " or owner ID."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 286.56,
+            "end": 288.24,
+            "text": " Now let's track them one by one."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 288.8,
+            "end": 290.64,
+            "text": " First, we are storing UID."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 290.64,
+            "end": 295.12,
+            "text": " So here, what we would store is we would store a UUID."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 295.12,
+            "end": 302.15999999999997,
+            "text": " So here, you can go and pick an ID generation algorithm or rather what we like the way we"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 302.15999999999997,
+            "end": 304.64,
+            "text": " discussed about generating short URLs."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 304.64,
+            "end": 307.59999999999997,
+            "text": " You can go that route, but unnecessary complexity."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 307.6,
+            "end": 309.76000000000005,
+            "text": " UUID, but folks don't know."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 309.76000000000005,
+            "end": 318.0,
+            "text": " UID is a very common random ID generation random ID generator whose job is it is not a service."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 318.0,
+            "end": 322.40000000000003,
+            "text": " It is just a library that just helps you create or generate random ID."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 322.40000000000003,
+            "end": 327.92,
+            "text": " And it's very unlikely that two UUIDs like when you generate two UIDs, they would collect it's"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 327.92,
+            "end": 329.28000000000003,
+            "text": " highly unlikely."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 329.28000000000003,
+            "end": 334.16,
+            "text": " So a lot of people use it in order to generate random IDs."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 334.16,
+            "end": 334.64000000000004,
+            "text": " Right?"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 334.71999999999997,
+            "end": 339.76,
+            "text": " So we store UUIDs in case of like we don't have auto increment IDs over here."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 339.76,
+            "end": 345.28,
+            "text": " We don't we just have UUIDs in which we are storing the UUID that we generate using UUID library."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 345.28,
+            "end": 346.4,
+            "text": " It's not a service."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 347.03999999999996,
+            "end": 349.76,
+            "text": " Then we store the name of the file which is used just for display purpose."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 350.32,
+            "end": 355.12,
+            "text": " Created at that when this file was created visibility if this file is public or secret"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 355.12,
+            "end": 357.36,
+            "text": " and owner ID as in who owns this file."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 357.91999999999996,
+            "end": 363.52,
+            "text": " If you look carefully, let's estimate the size of the database and size of this table."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 364.24,
+            "end": 367.2,
+            "text": " So we have 10 million rows over here."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 367.2,
+            "end": 370.88,
+            "text": " So 10 million writes per month multiplied by 36."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 370.88,
+            "end": 374.32,
+            "text": " This is 36 plus 120 plus 12."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 374.32,
+            "end": 375.76,
+            "text": " It is equal to 1."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 375.76,
+            "end": 377.59999999999997,
+            "text": " It's equal to 10 million into 168."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 377.59999999999997,
+            "end": 381.84,
+            "text": " It's 1680 MB which is roughly 1.6 GB per month."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 383.03999999999996,
+            "end": 383.68,
+            "text": " Good enough."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 383.68,
+            "end": 386.15999999999997,
+            "text": " Storage is not costly at all."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 386.71999999999997,
+            "end": 389.12,
+            "text": " Your one node would be able to handle this much thing."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 389.91999999999996,
+            "end": 390.96,
+            "text": " No problems at all."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 391.84,
+            "end": 394.56,
+            "text": " So we can go with relational database to store this data."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 394.56,
+            "end": 397.68,
+            "text": " There is no big of a concern or big of a fuss to go with."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 397.68,
+            "end": 399.59999999999997,
+            "text": " Oh my god, I have to use no relational database."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 399.59999999999997,
+            "end": 402.0,
+            "text": " No relational database data is not a problem."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 402.0,
+            "end": 405.68,
+            "text": " Even query load is not a problem because the reads and writes are not huge."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 405.68,
+            "end": 409.84,
+            "text": " Obviously you may what we have to shard it manually."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 409.84,
+            "end": 413.84,
+            "text": " So you may either go for a relational database and manually shard if needed."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 413.84,
+            "end": 417.44,
+            "text": " Or you go with the K value store like dynamo DB that gives you sharding out of the box."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 417.92,
+            "end": 420.88,
+            "text": " In either case, be prepared for sharding."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 420.88,
+            "end": 424.48,
+            "text": " May not be necessary for storage but to handle the load."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 424.48,
+            "end": 426.0,
+            "text": " It might be necessary."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 426.88,
+            "end": 428.96,
+            "text": " So as you hit that scale, it would be necessary."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 429.52,
+            "end": 432.16,
+            "text": " But either go with relational database with"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 433.52,
+            "end": 437.6,
+            "text": " and do manual sharding or go with a simple K value store that gives you out of the box sharding"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 437.6,
+            "end": 438.32,
+            "text": " like dynamo DB."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 440.24,
+            "end": 442.8,
+            "text": " Now given that we know we have sorted out our storage."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 442.8,
+            "end": 444.48,
+            "text": " Let's talk about API and compute."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 444.48,
+            "end": 451.36,
+            "text": " So for user to upload the file or uploading for user to store the file, not upload user to store"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 451.36,
+            "end": 454.08000000000004,
+            "text": " the file and access the file."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 454.88,
+            "end": 458.08000000000004,
+            "text": " What we would not is we would want the EPS servers to handle those requests."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 458.64000000000004,
+            "end": 462.72,
+            "text": " And now obviously, when EPS server will not be able to handle it, so we put a load balancer behind it."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 463.20000000000005,
+            "end": 469.20000000000005,
+            "text": " So you have your end user, your load balancer, your API servers interacting with your S3 and your database."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 469.20000000000005,
+            "end": 472.64000000000004,
+            "text": " So whenever user has to upload to something, the request comes to EPS server,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 473.44,
+            "end": 476.96,
+            "text": " talks to this database, makes an entry, uploads the file on S3 and done."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 477.76,
+            "end": 482.08,
+            "text": " And accessing goes to database, reads it, goes through S3, reads the file and sends it to the user."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 482.08,
+            "end": 483.2,
+            "text": " Whoever requests it for that."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 485.84,
+            "end": 490.8,
+            "text": " Now note over here, although we are saying that we are storing files on S3,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 491.59999999999997,
+            "end": 495.84,
+            "text": " which path at what path on S3 are you storing this file?"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 496.4,
+            "end": 500.15999999999997,
+            "text": " Instead of just saying, hey, I will store this file on S3 because when you write something on S3,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 500.16,
+            "end": 504.08000000000004,
+            "text": " you have to specify that, hey, I am writing this file in this bucket at this path."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 504.8,
+            "end": 508.48,
+            "text": " What is that path? So this is where I want to bring to your notice that"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 509.76000000000005,
+            "end": 514.72,
+            "text": " we in the schema that we design, there is no S3 path over here."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 515.6,
+            "end": 520.1600000000001,
+            "text": " Because S3 path, why do you want to store S3? There is no need to store S3 path."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 520.1600000000001,
+            "end": 527.0400000000001,
+            "text": " Given that, you can derive S3 path from other columns because when you are uploading a file on S3,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 527.92,
+            "end": 531.04,
+            "text": " you generate a path something like this."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 531.68,
+            "end": 538.64,
+            "text": " This is the bucket name, just hyphen paste, slash user id, slash your file id."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 539.4399999999999,
+            "end": 543.5999999999999,
+            "text": " Whatever your file, whatever your UID generated, I just took our number over here,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 543.5999999999999,
+            "end": 545.92,
+            "text": " but UID would look a little different than this."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 546.88,
+            "end": 552.0799999999999,
+            "text": " But what you are doing is, you can generate the S3 path."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 552.08,
+            "end": 557.5200000000001,
+            "text": " If you know this entry, you can generate the S3 path using this column and this column."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 559.2,
+            "end": 564.32,
+            "text": " What is derivedable, you may not have to store it. This way, we are reducing the space we"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 564.32,
+            "end": 570.08,
+            "text": " require to store this data, the S3 path in this column because that would be huge enough."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 570.08,
+            "end": 573.0400000000001,
+            "text": " You do not want to waste that much of space in your database."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 573.0400000000001,
+            "end": 576.4000000000001,
+            "text": " This is what cost efficient solution is all about. You do not waste space."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 576.4000000000001,
+            "end": 580.08,
+            "text": " Anything which is derivedable, you do not store it. That is almost rule number one."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 581.0400000000001,
+            "end": 588.8000000000001,
+            "text": " Whenever a request comes in, if user wants to upload a file,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 589.44,
+            "end": 598.64,
+            "text": " the UID generated the UID using UID library, it got 71293564."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 599.5200000000001,
+            "end": 603.12,
+            "text": " File is sent to user to API server on HTTP post."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 603.12,
+            "end": 604.6400000000001,
+            "text": " The API server gets the file."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 604.6400000000001,
+            "end": 608.24,
+            "text": " API server generates a random UID and it gets this UID."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 608.48,
+            "end": 613.44,
+            "text": " Then API server uploads the file to S3 at this path because it knows which user is uploading"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 613.44,
+            "end": 618.0,
+            "text": " file and what is the UID that we just generated. So it creates this path and uploads the file"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 618.0,
+            "end": 623.12,
+            "text": " to this particular path on S3. And API server then makes an entry into this meta database that"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 623.12,
+            "end": 627.04,
+            "text": " we have in which it says, and this is the UID of the file. This is the name of the file."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 627.04,
+            "end": 630.0,
+            "text": " This is when it was created. This is what its visibility is about."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 630.0,
+            "end": 632.24,
+            "text": " And this is who the owner of this file is."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 633.6,
+            "end": 638.16,
+            "text": " So first the file gets uploaded to S3 and then an entry is made into the meta database."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 639.2,
+            "end": 641.44,
+            "text": " The name is just to or enter this on the UI."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 643.6800000000001,
+            "end": 647.6800000000001,
+            "text": " So I am here. The flow again would look like user uploads the file."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 647.6800000000001,
+            "end": 649.2,
+            "text": " It requests comes to API server."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 649.2,
+            "end": 656.4,
+            "text": " API server first talks to metaDB gets the random UID."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 657.2,
+            "end": 659.92,
+            "text": " Basically it generates a UID. It generates the S3 path."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 659.92,
+            "end": 665.44,
+            "text": " Uploads the file on S3. Then goes to metaDB to make an entry about this particular file which is"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 665.44,
+            "end": 668.96,
+            "text": " uploaded. So this is how your file upload would look like."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 671.36,
+            "end": 679.36,
+            "text": " Now when we talk about the URL of the file, given that S3 URL to a user,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 679.36,
+            "end": 682.48,
+            "text": " because you want to authorize checks and expirations and whatnot."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 683.44,
+            "end": 688.08,
+            "text": " Your URL would look something like this. If I take example of GitHub just, it looks something like"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 688.08,
+            "end": 694.5600000000001,
+            "text": " this. Just.getup.com slash something. If you look carefully, this is nothing but the UID of the file."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 695.5200000000001,
+            "end": 700.72,
+            "text": " And that we just added into the database. So the URL through which people would be able to access"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 700.72,
+            "end": 706.8000000000001,
+            "text": " those things would be HTTP slash slash slash just.getup.com slash some UID. So now the read request"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 706.8000000000001,
+            "end": 711.6800000000001,
+            "text": " would look something like this. When a reader, when a user says, hey, I want to read this file and"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 711.6800000000001,
+            "end": 718.5600000000001,
+            "text": " it passes this URL, the request comes to API server. Your API server extracts the UID."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 718.56,
+            "end": 725.3599999999999,
+            "text": " It goes to this metaDB, gets the entry, it then knows who is the owner of that file"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 725.3599999999999,
+            "end": 731.68,
+            "text": " and what's the UID of that file. It goes to S3 and debt folder, just type and paste slash UID,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 731.68,
+            "end": 737.4399999999999,
+            "text": " slash user ID, slash UID. It says if it exists, if it exists, it reads the file and sends it to the user."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 738.8,
+            "end": 745.8399999999999,
+            "text": " So here, S3 path is not stored in the database, but it is derived on the fly by concatenating those"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 745.84,
+            "end": 752.32,
+            "text": " things. So you are saving space over here. So this is how your reads would look like."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 752.32,
+            "end": 756.8000000000001,
+            "text": " And in case when the file path is generated goes to a send, because of K, if file does not exist,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 756.8000000000001,
+            "end": 764.4,
+            "text": " it returns a 4 to 4. Now, when you think of performance, you may first think that comes to your mind"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 764.4,
+            "end": 768.8000000000001,
+            "text": " and say, let me add a cache to solve this problem. That's what we all think about. So,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 769.04,
+            "end": 772.3199999999999,
+            "text": " cache, you may think, hey, if a file is frequently accessed, let me cache it."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 772.9599999999999,
+            "end": 780.24,
+            "text": " You would be tempted to do so, but should you? If you think about it, this is not a read heavy"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 780.24,
+            "end": 783.76,
+            "text": " service. You may think, no, no, but I'm storing the file and reading it many times."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 783.76,
+            "end": 789.28,
+            "text": " Many, 50 times is not many times and 50 is max. Five times, 10 times, 15 times,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 789.28,
+            "end": 796.64,
+            "text": " max, max, you would be doing that. So, scashing something which is accessed so quote, unquote,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 796.64,
+            "end": 803.36,
+            "text": " infrequently, makes no sense. I would not have done it unless I see a very strong reason to do so."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 804.56,
+            "end": 812.16,
+            "text": " Serving 10 or 15 extra reads from database or from S3 is okay. So, if you look carefully,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 813.04,
+            "end": 818.88,
+            "text": " you may still as a stretch, as a stretch, you may want to cache it. But what kind of caching would"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 818.88,
+            "end": 824.48,
+            "text": " you have like, when would you choose to cache? I'll give a small example, like how I would have"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 824.48,
+            "end": 830.08,
+            "text": " done it. So, what I would have done it is, I would not have cached every file, like typically,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 830.08,
+            "end": 834.32,
+            "text": " when we add caching to the system, what we do? We check the cache, if we have the file, we return it,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 834.32,
+            "end": 838.4,
+            "text": " if we don't have the file, we go to DB, go to S3, read the file, cache it and then return it."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 838.96,
+            "end": 844.16,
+            "text": " The reason we should not cache it is because the size of the file is huge. Let's say,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 844.16,
+            "end": 849.6800000000001,
+            "text": " worst is 10m. In memory of your cache, cache is typically memory cache, you're ready,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 850.4799999999999,
+            "end": 855.1999999999999,
+            "text": " if you're storing 10mb file in cache, it makes no sense to do so."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 856.3199999999999,
+            "end": 859.76,
+            "text": " To store, like to have this much of content, because that would store in a"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 859.76,
+            "end": 865.5999999999999,
+            "text": " contentious memory location, in your RAM, in your RAM, why would you want to over-complicate this?"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 866.3199999999999,
+            "end": 871.68,
+            "text": " You don't have to do it. So, what I would have done is, I would have seen that, hey,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 871.68,
+            "end": 876.8,
+            "text": " although the maximum limit is 10, but I would only cache files which are small, let's say,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 876.88,
+            "end": 883.3599999999999,
+            "text": " under one kb, at max, I won't go beyond that. Point number one. Point number two is, I would not"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 883.3599999999999,
+            "end": 889.04,
+            "text": " cache a file which is very likely to die off, something like this. I would cache a file,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 889.04,
+            "end": 894.4799999999999,
+            "text": " only when I see a steady, almost linear decline in access. Now, how would you know it?"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 894.4799999999999,
+            "end": 897.8399999999999,
+            "text": " That's the analytics that you would put in the day. What are the kind of files that you see a"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 897.8399999999999,
+            "end": 903.1999999999999,
+            "text": " sudden drop? And what are the kind of files that you would see accessing and accessing, like,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 903.2,
+            "end": 908.08,
+            "text": " almost continuous access, but it is linearly declining. This way, I would be leveraging cache"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 908.08,
+            "end": 914.48,
+            "text": " more over here, and here, just serving lots of few reads happening, not worth it. And obviously,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 914.48,
+            "end": 921.6,
+            "text": " not caching the gigantic 10 mb files, but a small one kb at max or two kb files is okay, but not big one."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 922.32,
+            "end": 929.36,
+            "text": " So, this is where I want to highlight that just adding cache is not the only solution out there."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 929.36,
+            "end": 934.72,
+            "text": " Just like adding cache does not make sense every night. You need to understand that"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 935.52,
+            "end": 940.5600000000001,
+            "text": " when you are adding cache, what exactly benefits are you getting? Is this file really frequently"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 940.5600000000001,
+            "end": 946.72,
+            "text": " accessed or not? What do you mean when you say frequently accessed? How frequent is too frequent?"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 947.36,
+            "end": 952.88,
+            "text": " That tells you that now I have to put it in the cache. This all depends on asking those critical"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 952.88,
+            "end": 958.5600000000001,
+            "text": " questions and understanding how people are using your system. But in your hindsight, in the hindsight,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 958.56,
+            "end": 964.3199999999999,
+            "text": " you need to know when to cache, when not to cache, when it is worthy. Because maintaining this cache"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 964.3199999999999,
+            "end": 969.04,
+            "text": " itself is huge deal. And now you spending that much of money to maintain that infrastructure,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 969.68,
+            "end": 974.2399999999999,
+            "text": " just loads of your infrastructure cost. And when it comes to chopping down the cost, all of this"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 974.2399999999999,
+            "end": 980.0,
+            "text": " would be trimmed off. So, why to design a bad system when you can ask those critical questions and"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 980.0,
+            "end": 985.76,
+            "text": " therefore just adding cache for the sake of it? So, always remember caching is not a magical solution"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 985.76,
+            "end": 992.96,
+            "text": " that would just work always. It has its own cost. It has, it supports a few types of access pattern"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 992.96,
+            "end": 998.96,
+            "text": " that let the basically leverage it more than others. So, understand when you want to use and why?"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 998.96,
+            "end": 1003.4399999999999,
+            "text": " This is one of the things that I have wanted to highlight through this system that nothing in computer"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1003.4399999999999,
+            "end": 1008.72,
+            "text": " science is a magical solution out there. Everything is a trade off. So, you need to understand what kind"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1008.72,
+            "end": 1013.84,
+            "text": " of things you are trading and for what? Here, maintaining that infrastructure might not be the best thing"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1013.84,
+            "end": 1020.0,
+            "text": " versus serving just few slow reads. Because this is not a read heavy system. It is not"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1020.0,
+            "end": 1030.08,
+            "text": " a file is posted to the rate of 100,000 times. 510, 1520 times at max, 50 at max. And I am"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1030.08,
+            "end": 1034.96,
+            "text": " really exaggerating over here. Think of a use case like GitHub just. How many times are you opening"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1034.96,
+            "end": 1043.04,
+            "text": " up a regular? Not many. It is mostly when you write, it is in frequent writes and in frequent reads."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1043.84,
+            "end": 1046.56,
+            "text": " Those are the kind of situations that these kind of systems fall in."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1047.76,
+            "end": 1053.9199999999998,
+            "text": " Okay, now let's implement expiration. What we would want to give as a feature is because a lot of"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1053.9199999999998,
+            "end": 1060.9599999999998,
+            "text": " times, past been specially are used to share one time passwords or temporary passwords with users."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1060.9599999999998,
+            "end": 1067.6,
+            "text": " So, every like almost like these kind of sensitive files have expiration set to it. That after this,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1067.6,
+            "end": 1071.6799999999998,
+            "text": " people would not be able to access it and we would have to delete it. Now, how would you implement"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1071.68,
+            "end": 1076.72,
+            "text": " expiration? So, first of all, we need to store what the expiration is. So, in the database column,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1076.72,
+            "end": 1083.1200000000001,
+            "text": " the schema, the meta, data that we have, we would add expiration time as well in that. And whenever"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1083.1200000000001,
+            "end": 1086.88,
+            "text": " someone creates a file, we ask for it today, what's the expiry of it? If users says, okay, this is the"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1086.88,
+            "end": 1093.04,
+            "text": " expiry, you set it in the database. Now, when the file is accessed, you first anyway go to MetaDB"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1093.04,
+            "end": 1097.28,
+            "text": " to read that file using UID. You check if the file is expired. If the file is already expired,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1097.28,
+            "end": 1102.32,
+            "text": " you return 404. If the file is not expired, then you go to S3, read the file content and"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1102.32,
+            "end": 1109.12,
+            "text": " submit to the user. This way, you would ensure that an expired file is never served to your user,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1109.12,
+            "end": 1114.08,
+            "text": " because all of your reads are going through your API server. There is no direct read happening."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1114.08,
+            "end": 1119.36,
+            "text": " So, read request like giz.github.com is coming to API server. API server is going to MetaDB,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1119.36,
+            "end": 1123.76,
+            "text": " reading the Meta information about the file, checking for the expiration if expired return 404."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1123.84,
+            "end": 1129.2,
+            "text": " If not, go to S3, read the file and send it to the user. This is what we are doing."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1129.2,
+            "end": 1133.84,
+            "text": " So, this takes care of ensuring that we never serve an expired file."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1135.44,
+            "end": 1139.76,
+            "text": " But if the file is expired, does it make sense for us to keep the entry as is in the S3?"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1139.76,
+            "end": 1144.0,
+            "text": " Because it contains sensitive information. Like, when someone says, delete, it means delete."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1144.0,
+            "end": 1149.92,
+            "text": " So, what do you read? Don't overcomplicate. Simple. Write a clean up job that periodically runs"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1149.92,
+            "end": 1154.5600000000002,
+            "text": " on this MetaDB, periodically scans all the files that are expired, delete the entry from MetaDB,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1154.5600000000002,
+            "end": 1161.04,
+            "text": " delete the entry or delete the file from S3. Simple. Don't overcomplicate at all. You don't want"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1161.04,
+            "end": 1167.2,
+            "text": " history, backup, archival, whatnot. You don't need any of those stuff because it is almost"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1167.2,
+            "end": 1171.8400000000001,
+            "text": " that when users says, delete means permanent delete. What would you do to store? Because if you store"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1171.8400000000001,
+            "end": 1177.2,
+            "text": " the sensitive information somewhere, you are risking yourself into compliance issues and whatnot."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1177.92,
+            "end": 1184.4,
+            "text": " So, when users says, delete means hard delete. It does not mean much for you to keep those data intact."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1184.4,
+            "end": 1188.64,
+            "text": " So, a clean up job periodically goes through MetaDB, finds out all the entries that are deleted."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1189.52,
+            "end": 1194.0,
+            "text": " Goes through S3, delete those files and delete those entries from the MetaDB. This way,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1194.0,
+            "end": 1197.68,
+            "text": " you have clean up job takes care of that. And you may run it one day."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1199.44,
+            "end": 1204.0,
+            "text": " Let's talk about fault tolerance. What if this MetaDB goes down? If this goes down, it takes"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1204.0,
+            "end": 1210.24,
+            "text": " everybody with it. But the worst case is the data loss. If your database, like if it's a process"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1210.24,
+            "end": 1215.6,
+            "text": " crashed on your database, it would automatically recover using because you would be already on cloud."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1215.6,
+            "end": 1220.88,
+            "text": " But what you typically do, what you typically want to have is fault tolerance with respect to"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1220.88,
+            "end": 1226.72,
+            "text": " disasters. So, you take once a day backup and store it on S3. That's really important when you're"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1226.72,
+            "end": 1231.76,
+            "text": " designing a critical system. So, take a regular periodic backup of your database and store it on S3."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1231.76,
+            "end": 1236.08,
+            "text": " In case there is a massive data failure or data loss, you can restore it from the last checkpoint."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1238.48,
+            "end": 1243.68,
+            "text": " Business works on analytics. Everyone wants numbers. Who access the file? How many times the file"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1243.68,
+            "end": 1250.08,
+            "text": " was accessed and whatnot? So, what we do? Similar to other systems, we whenever a file is accessed,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1250.08,
+            "end": 1257.84,
+            "text": " your app has a pushers and event to Kafka. And from Kafka, we get those request headers. We get"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1257.84,
+            "end": 1263.1999999999998,
+            "text": " those information and store it in your database to show analytics to our users. Classic way to do so."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1263.1999999999998,
+            "end": 1267.6799999999998,
+            "text": " And we use elastic search to render analytics. Like we discussed it in the past, but let me just"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1267.6799999999998,
+            "end": 1272.32,
+            "text": " still go in depth of it on what the entire flow would look like. So, this is how your entire system"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1272.32,
+            "end": 1277.36,
+            "text": " is going to look like. Okay, let me give you a walkthrough of what we are actually trying to do over here."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1278.1599999999999,
+            "end": 1283.6,
+            "text": " So, your user makes a call to API server. Let's say user wants to upload a file. Let's say user wants"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1283.6,
+            "end": 1292.7199999999998,
+            "text": " to upload a file. First, API server would first generate the UUID, would create the s3 path,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1292.7199999999998,
+            "end": 1298.8,
+            "text": " would go to s3 upload the file. Once file is uploaded, it goes to metadb and makes an entry"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1298.8,
+            "end": 1304.8799999999999,
+            "text": " about that file. And acknowledges the user that a file is there. This way your file resides on s3"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1304.8799999999999,
+            "end": 1311.84,
+            "text": " and an entry resides on metadb. A file can have an optional expiration, which means that when"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1311.84,
+            "end": 1318.1599999999999,
+            "text": " user is reading the file, the request comes to a API server. API server using the UUID talks to the"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1318.1599999999999,
+            "end": 1324.72,
+            "text": " metadb to get that information. From metadb, it gets that information that hey, this is the file"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1324.72,
+            "end": 1329.12,
+            "text": " that I'm reading. This is the metadformation about it. API server checks if the file is already"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1329.12,
+            "end": 1335.04,
+            "text": " expired. If the file is expired, it returns 404. It says, I don't have anything to serve over here."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1335.04,
+            "end": 1340.0,
+            "text": " File returns 404 there. Right. Then there is a simple cleanup job that is running."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1340.08,
+            "end": 1346.48,
+            "text": " Whose job is to periodically go and check the metadb to see all the files that are expired."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1346.48,
+            "end": 1351.12,
+            "text": " Once the file is expired, it goes and deletes those files, entries from here, and deletes those"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1351.12,
+            "end": 1356.8,
+            "text": " actual data from s3. This is what a cleanup looks like. Now, every time a file is accessed,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1356.8,
+            "end": 1361.84,
+            "text": " the API server extracts the structured information from the request headers."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1362.4,
+            "end": 1366.4,
+            "text": " Request headers, a request headers isn't, user agent request header, it gets IP address,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1366.4,
+            "end": 1371.92,
+            "text": " location, operating system, and whatnot. A lot of information is there. It gets that information"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1371.92,
+            "end": 1377.76,
+            "text": " and pushes it into Kafka. A bunch of consumer consumes it and puts that information in Elasticsearch."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1378.5600000000002,
+            "end": 1384.48,
+            "text": " From this Elasticsearch, we build visualization using Kibana or custom Elasticsearch queries and"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1384.48,
+            "end": 1389.2800000000002,
+            "text": " show it to the end user. Because business runs on analytics, everyone wants to see how many times"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1389.2800000000002,
+            "end": 1394.72,
+            "text": " I would read a particular file and whatnot. So you store this part over here, similar to how short"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1394.72,
+            "end": 1400.64,
+            "text": " you are, we discussed it in short. Exactly same. So here in Elasticsearch, we have the recent"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1400.64,
+            "end": 1405.68,
+            "text": " analytics of it. Because user would typically want to see what has happened after some time,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1405.68,
+            "end": 1411.28,
+            "text": " no one cares about it anymore. So when user wants to see visualization, the request comes to"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1411.28,
+            "end": 1415.92,
+            "text": " a press, a press of a topsoil as it gets the query, aggregates the data and renters it in a very"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1415.92,
+            "end": 1422.24,
+            "text": " nice graph. And internal teams might also use the same Elasticsearch to do the visualization on how"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1422.24,
+            "end": 1428.4,
+            "text": " the system is behaving how users are accessing your system. Given that Elasticsearch only holds"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1428.4,
+            "end": 1433.76,
+            "text": " the recent information, what would I do with analytics that I captured six months back? Not much,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1433.76,
+            "end": 1438.64,
+            "text": " right? So I would typically want to reduce the size of this Elasticsearch cluster. So that's where I"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1438.64,
+            "end": 1443.6,
+            "text": " have a small archive or job whose job is to iterate through Elasticsearch, see, pick the entries"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1443.6,
+            "end": 1449.84,
+            "text": " that are more than six months old and put them to S3. This way, I keep my Elasticsearch server"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1450.8,
+            "end": 1455.9199999999998,
+            "text": " very like to a very minimum thing, right? I don't over burden my Elasticsearch server with a huge"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1455.9199999999998,
+            "end": 1460.48,
+            "text": " amount of reads because historical data, the data which is six months older like older than six"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1460.48,
+            "end": 1466.6399999999999,
+            "text": " months is archive to S3. This way my database node is slow is smaller in capacity and it's very"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1466.6399999999999,
+            "end": 1472.0,
+            "text": " performant. And because it's smaller in capacity, I say infrastructure cost. So here you see how we"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1472.0,
+            "end": 1477.84,
+            "text": " were thinking of cost at every single step. And this is how you build a service like pace, we"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1477.9199999999998,
+            "end": 1484.32,
+            "text": " use numbers to make those decisions. We saw how we make a very cost efficient architecture by"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1484.32,
+            "end": 1490.56,
+            "text": " archiving historical data or archiving old enough data to S3. We took care of real-time analytics,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1490.56,
+            "end": 1495.84,
+            "text": " recent analytics powered for your end user for business and for your internal teams for understanding"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1495.84,
+            "end": 1501.4399999999998,
+            "text": " how your system is behaving, right? We also spoke about how to keep your design simple and run a"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1501.4399999999998,
+            "end": 1506.6399999999999,
+            "text": " simple cleanage of rather than over complicating things because doing batch deletions from DB,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1506.64,
+            "end": 1511.5200000000002,
+            "text": " iterating it once a day is not a big task anyway. No matter how many rows would you have,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1511.5200000000002,
+            "end": 1517.1200000000001,
+            "text": " it's not that huge of a task anyway. So instead of over complicating a solution, we keep things"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1517.1200000000001,
+            "end": 1522.5600000000002,
+            "text": " really simple. Once we hit the challenge, then we over complicate things, right? But until then,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1522.5600000000002,
+            "end": 1527.76,
+            "text": " most cases this is good enough for most of your workloads, right? And as part of exercise,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1528.8000000000002,
+            "end": 1533.8400000000001,
+            "text": " what you should do to get a deeper understanding of it. First of all, again, capturing the request"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1533.84,
+            "end": 1538.32,
+            "text": " data IP region user agent to what not and dump it in elastic search. From elastic search,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1538.32,
+            "end": 1544.0,
+            "text": " build very nice visualization using Kibana or Grafana and see what all different user agents are there,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1544.0,
+            "end": 1548.72,
+            "text": " put some graphs for a user, try to get some information, right? See how beautifully you can"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1548.72,
+            "end": 1552.8799999999999,
+            "text": " render those graphs and understand how to write elastic search queries that does aggregation."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1552.8799999999999,
+            "end": 1557.6799999999998,
+            "text": " Imagine you are actually building this visualization on top of elastic search, try to build at mock"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1557.6799999999998,
+            "end": 1562.0,
+            "text": " some data into that and try to build a very nice visualization out of it. You would understand,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1562.0,
+            "end": 1566.48,
+            "text": " this way you would understand writing elastic search queries for analytics purpose."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1566.48,
+            "end": 1571.36,
+            "text": " Because a lot of people just use elastic search for search capabilities, but elastic search is also"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1571.36,
+            "end": 1576.0,
+            "text": " very heavily used for analytics purpose and this would pave the way for you to understand those"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1576.0,
+            "end": 1582.4,
+            "text": " things in depth, right? And one thing is write a small clean up job. Small clean up job that just"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1582.4,
+            "end": 1589.04,
+            "text": " deletes from the database. But instead of deleting one row, what I want you to do is delete in batches,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1589.04,
+            "end": 1597.52,
+            "text": " delete 10 rows, 15 rows at a time and compare, compare the time that it takes for you to delete."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1597.52,
+            "end": 1604.6399999999999,
+            "text": " Let me give a concrete statement. Compare the time it takes for you to delete one million rows,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1605.76,
+            "end": 1614.24,
+            "text": " one by one and deleting them in batches of 100, 1000 and 10,000, right? In the bad size of that,"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1614.24,
+            "end": 1622.32,
+            "text": " if when you are deleting it, what is the performance difference? Do that comparison on the part of"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1622.32,
+            "end": 1627.36,
+            "text": " batch deletion. You would be amazed to see how efficient your database becomes when you fire"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1627.36,
+            "end": 1632.96,
+            "text": " batch request on that. So do these three things to get a deeper understanding of the system into"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1632.96,
+            "end": 1639.6,
+            "text": " those granular details that I want all of you to focus on. And yeah, this is what I wanted to"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1639.6,
+            "end": 1644.8799999999999,
+            "text": " cover in designing paste bins slash GitHub chest. And yeah, these are what I wanted to cover. I hope"
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1644.8799999999999,
+            "end": 1649.04,
+            "text": " you found it interesting, hope you found it amazing. That's it for this one. I'll see you in the next one."
+        },
+        {
+            "number": "33",
+            "title": "Designing GitHub Gists and PasteBin",
+            "start": 1649.04,
+            "end": 1651.04,
+            "text": " Thanks a ton."
+        }
+    ]
+}
