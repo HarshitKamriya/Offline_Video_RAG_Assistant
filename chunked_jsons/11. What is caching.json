@@ -1,0 +1,105 @@
+{
+  "source_file": "11. What is caching.json",
+  "window_seconds": 60,
+  "overlap_seconds": 10,
+  "chunks": [
+    {
+      "start_seconds": 0,
+      "end_seconds": 60,
+      "start_timestamp": "00:00:00",
+      "end_timestamp": "00:01:00",
+      "text": "So, in this one let us understand what caching is all about. So, caching is a very popular way through which we can get performance out of our system. The idea is simple. We put the data, the frequently access data in a place which is faster. That is the whole idea. Right? Now, caches are places where we store the data. So, caching is a technique. Caches are the places where we store the data. Now, caches as a place is anything which helps us avoid an expensive network IO, disk IO or computation. So, in any case for any computer in the world there are only three factors that we have. Network, disk and CPU. Right? RAM is where we typically cache the data. Right? So, whatever helps us save an expensive network IO or save an expensive disk IO or save an expensive CPU computation is a cache for us. So, the some examples, let us say we want to get a profile information of a particular user."
+    },
+    {
+      "start_seconds": 50,
+      "end_seconds": 110,
+      "start_timestamp": "00:00:50",
+      "end_timestamp": "00:01:50",
+      "text": "So, whatever helps us save an expensive network IO or save an expensive disk IO or save an expensive CPU computation is a cache for us. So, the some examples, let us say we want to get a profile information of a particular user. Right? Now, for this what we typically do is we make a call, the call comes to a base ever, a base ever talks to database, database joins five or six different tables to compute the profile information and we send it back to the user. Now, joining the five or six table is an expensive process. Right? So, the new is instead of going to database every time, once we have the profile information, we cache it in a cache. Let us say redis is the most popular cache at the moment, but redis mem cache pick up a red and you store it there. Right? So, we are caching this information. So, now next time when the request comes to a base ever, we talk to redis, get the information and send it back. No need to make those five or six joins when request comes to a database. So, we don't hit the database at all, we go to the cache, read the data, send it back to the user."
+    },
+    {
+      "start_seconds": 100,
+      "end_seconds": 160,
+      "start_timestamp": "00:01:40",
+      "end_timestamp": "00:02:40",
+      "text": "So, now next time when the request comes to a base ever, we talk to redis, get the information and send it back. No need to make those five or six joins when request comes to a database. So, we don't hit the database at all, we go to the cache, read the data, send it back to the user. Right? Another example is when you would want to read a specific line from a particular file, we cache that information. Like, this is an expensive disk call you that we are doing. If it is we are repetitively reading it, why to make that call? Can we not just cache it in memory or when we are doing multiple table joys as I give you an example? Right? So, we are caching as part of performance improvement, we are caching those things in a cache. Now, this in most cases, caches are a temporary storage location, which means that if that cache goes down, there is not much impact, there is bit of performance impact in it, but if your cache goes down, your data would anyway be coming from the database. I will give an example. So, let's say your user made a call to your back, right?"
+    },
+    {
+      "start_seconds": 150,
+      "end_seconds": 210,
+      "start_timestamp": "00:02:30",
+      "end_timestamp": "00:03:30",
+      "text": "there is not much impact, there is bit of performance impact in it, but if your cache goes down, your data would anyway be coming from the database. I will give an example. So, let's say your user made a call to your back, right? User made a call to the back and it came to a API server. API server, what it would do? It would first check the cache if it has the data or not. If cache has the data, good enough, send it back to the user, right? So, cache has everything which is frequently accessed and pre-computed and it is very fast to access the cache. Right? And if the data is not there, API server makes a call to the database, fires an expensive query, gets the response, puts it into the cache, gets the response and sends it back to the user. This way, what happens is, our cache is always updated and because the data is not changing, that is another advantage that we get, that in case, let's say, in case it caches down, what would happen? The worst that would happen is the request comes to a repay server and cache is down. So, API server can go to the database, fire that expensive query, get the response,"
+    },
+    {
+      "start_seconds": 200,
+      "end_seconds": 260,
+      "start_timestamp": "00:03:20",
+      "end_timestamp": "00:04:20",
+      "text": "that is another advantage that we get, that in case, let's say, in case it caches down, what would happen? The worst that would happen is the request comes to a repay server and cache is down. So, API server can go to the database, fire that expensive query, get the response, send it back to the user, we were anyway doing it. So, cache is like a supplement. It is just making things faster. It is helping us save an expensive IO operation. A lot of discreet, a lot of table joins, a lot of expensive competitions that we were doing. It is just helping us save that and that's what the job of the cache is all about. Right? So, this is where we are storing the data. Now, obviously, when we are storing something in a cache, it needs to be faster than the database. Right? Like faster than what was expensive. In this case, a database query. Right? So, here, because it is faster than database, now what happens is things that are faster are typically more expensive. Right? So, which is where you don't, you cache the data that you are very likely to be requiring in next few minutes."
+    },
+    {
+      "start_seconds": 250,
+      "end_seconds": 310,
+      "start_timestamp": "00:04:10",
+      "end_timestamp": "00:05:10",
+      "text": "So, here, because it is faster than database, now what happens is things that are faster are typically more expensive. Right? So, which is where you don't, you cache the data that you are very likely to be requiring in next few minutes. Otherwise, you don't cache all the, you say, hey, I'll just cache all the data. But the time you do that, your cache is typically storing data in memory. For example, if you take example of redis, it stores data in memory. RAM is very costly. So, if you store data in the RAM, you would need huge amount of RAM to store all the information that it becomes very expensive. So, that's why we never cache all the data that we have. Instead, we just cache a subset of data that is more likely to be accessed. I will ask, how do you know which data would we need? Typically, this is where you see the pattern of your system. That day, in my system, something that is recently published is more likely to be accessed. So, let me cache it. For example, tweets. When someone tweets on Twitter, that tweet is very likely to be sent to every one of their followers."
+    },
+    {
+      "start_seconds": 300,
+      "end_seconds": 360,
+      "start_timestamp": "00:05:00",
+      "end_timestamp": "00:06:00",
+      "text": "That day, in my system, something that is recently published is more likely to be accessed. So, let me cache it. For example, tweets. When someone tweets on Twitter, that tweet is very likely to be sent to every one of their followers. Everyone is very likely to read that same tweet. Now, for a recently published tweet, it does not make sense for us to make calls to database every time. Instead, we can cache the recent tweets in a cache. So, that when request comes into reader tweet, we go to the cache, read that tweet, send it back to the user. This is why it makes sense. This is where caches come in very handy. It helps us reduce the load on the database. It helps us save those expensive computation. Two very famous caches out there. First is reddit, second is memcache. Reddit is way more popular and way like superb database in general. Highly recommend you to check that out. In case you haven't worked it out, in the exercise I'll talk about what you should do. In order to understand caches better."
+    },
+    {
+      "start_seconds": 350,
+      "end_seconds": 410,
+      "start_timestamp": "00:05:50",
+      "end_timestamp": "00:06:50",
+      "text": "Reddit is way more popular and way like superb database in general. Highly recommend you to check that out. In case you haven't worked it out, in the exercise I'll talk about what you should do. In order to understand caches better. Okay. Now, one thing. It's a very popular understanding that hey, caches store data in RAM. To be honest, that's not completely true. Caches are not just restricted to be a RAM based storage. Reddit stores it in RAM. It does not mean that all the caches will store data in RAM. The idea is simple. A cache is anything which helps you save an expensive network or disk computation. Simple. Right. So now what you do is you store it in a place. So caches anything that is quote unquote nearer so that you avoid an expensive computation. So when I say near here in this case because the time to access a cache is small as compared to going to database and reddit, this is quote unquote near to us."
+    },
+    {
+      "start_seconds": 400,
+      "end_seconds": 460,
+      "start_timestamp": "00:06:40",
+      "end_timestamp": "00:07:40",
+      "text": "So caches anything that is quote unquote nearer so that you avoid an expensive computation. So when I say near here in this case because the time to access a cache is small as compared to going to database and reddit, this is quote unquote near to us. So that becomes our cache in some cases even API server can become a cache. The disk of API server, the memory of API server can become a cache over here. So that we don't make an expensive call to database and get it. That's the key idea. So don't just limit yourself into thinking that cache are only RAM based. Cache is literally any storage that is nearer to you, that is closer to you so that you avoid an expensive disk or network. I.O. Right. That's all caches all about. In general, cache typically have key value based access pattern that you put something in the cache with a specific key and you get it from it. For example, if you're caching the profile information, your key could be profile colon profile ID."
+    },
+    {
+      "start_seconds": 450,
+      "end_seconds": 510,
+      "start_timestamp": "00:07:30",
+      "end_timestamp": "00:08:30",
+      "text": "In general, cache typically have key value based access pattern that you put something in the cache with a specific key and you get it from it. For example, if you're caching the profile information, your key could be profile colon profile ID. So when you are checking the cache, you check if this key exists. If it exists, give me the value and you send the response to the user. If not, you go to the database, get the profile information, cache it in the cache with that same key and you send it back the response. So they're simple hash tables, which is basically key value based access. It typically does not offer you any other functionalities. Obviously no one stopping from database from doing it. But in a very broad sense, you can think of caches at glorified hash tables. Okay. Some examples of caching to conclude this is Google News. On Google News, you are very likely to access the most recently published news. How likely are you to access news which was published a week back? Not much, right? But the news which is very recently published, a lot of people are very likely to read that save you. So it would make sense for Google News to cache that particular recently published news article."
+    },
+    {
+      "start_seconds": 500,
+      "end_seconds": 560,
+      "start_timestamp": "00:08:20",
+      "end_timestamp": "00:09:20",
+      "text": "How likely are you to access news which was published a week back? Not much, right? But the news which is very recently published, a lot of people are very likely to read that save you. So it would make sense for Google News to cache that particular recently published news article. Second authentication token authentication token are is views by every is being checked on every single request that comes to your back end. Now, if you make this call to your database every time that puts unnecessary load onto your DB. So typically authentication token are cached in your cache and they're just checked for validity from there. This helps you reduce the load on your database. And now given that when a user is online, user is very likely to make calls to your back end system. So which means on every request you are trying to access that access token to see if it is valid or not. So why to put load on your database? You just cache it for some time so that you avoid the calls on your database. And on live stream, let's say you are streaming a cricket match, streaming a football match."
+    },
+    {
+      "start_seconds": 550,
+      "end_seconds": 610,
+      "start_timestamp": "00:09:10",
+      "end_timestamp": "00:10:10",
+      "text": "So why to put load on your database? You just cache it for some time so that you avoid the calls on your database. And on live stream, let's say you are streaming a cricket match, streaming a football match. The last 10 minutes of the data, the most recent 10 minutes of the data can be cast on CDN. We'll discuss CDN in the in the coming videos. But we can cache it on the CDN so that whenever users are using or whenever users are watching it, users are very likely to see the most recent part. At max, they would go like 10 minutes back and say, what's happening? Let me just take a look. Most of the people will have this behavior. So you're optimizing for most common behavior. This way when you're streaming something live, you don't you are most of things are being served from the cache itself. You don't have to go to your actual back in database to read the video file and send it back. This is where cash has come in. So when should you use cash? Wherever you see a need or wherever you have pattern, where you are seeing that a particular thing is accessed frequently."
+    },
+    {
+      "start_seconds": 600,
+      "end_seconds": 660,
+      "start_timestamp": "00:10:00",
+      "end_timestamp": "00:11:00",
+      "text": "This is where cash has come in. So when should you use cash? Wherever you see a need or wherever you have pattern, where you are seeing that a particular thing is accessed frequently. That's your place. That's your place to put a cache. Don't just add cash for the sake of it. It might not give you benefit. Places where you see that an item is very frequently accessed is where you know I can cache this information. So to conclude, a small exercise, a small exercise as part of this, for you to understand caching better, what you should do is first, you should set up ready slowly. It's a simple binary that you need to run, but set it up locally. Second, put some data, get some data, play around with the basic commands that it has so that you have understanding of what gets stored, what gets retrieved, how you play with that. Third, you measure the time it takes. Maybe write a small Python script that makes a call to red is gets back you measure the time that you get. And then do that same operation on a relational database that stores something and get something for me. Try to measure the time between the two."
+    },
+    {
+      "start_seconds": 650,
+      "end_seconds": 677,
+      "start_timestamp": "00:10:50",
+      "end_timestamp": "00:11:17",
+      "text": "Maybe write a small Python script that makes a call to red is gets back you measure the time that you get. And then do that same operation on a relational database that stores something and get something for me. Try to measure the time between the two. You would see some very interesting behavior there, which I would not spoil it. Just play around with it to understand how cash is work, how database work, what is the performance difference between the two. And you'll have very interesting time implementing it. So yeah, that's all what I wanted to cover in this one. Thank you so much for watching. I'll see you in the next one. Thanks a ton."
+    }
+  ]
+}

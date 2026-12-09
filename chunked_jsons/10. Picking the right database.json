@@ -1,0 +1,112 @@
+{
+  "source_file": "10. Picking the right database.json",
+  "window_seconds": 60,
+  "overlap_seconds": 10,
+  "chunks": [
+    {
+      "start_seconds": 0,
+      "end_seconds": 60,
+      "start_timestamp": "00:00:00",
+      "end_timestamp": "00:01:00",
+      "text": "So, one of the most interesting problems while designing any system is, hey, which database should I pick? Right? Okay, first of all, it's not a fight, no need to pick a site, no need to have a favorite DB that I will always use this particular database, right? So, always remember, whenever a database is created, the creator creates the database thinking of solving one problem really well. Well, if someone is writing a very fast in-memory key value store, the use case is very different. Today, I want people to use this as a cache or use it for advanced data structures. That's where redispose created, right? Someone creating a database where they want high consistency of data, integrity of data, they think it's relational databases, right? So, whenever a database is conceptualized, it's conceptualized to solve one problem really well. So, what happens is each database picks a small niche and there might be databases that overlap"
+    },
+    {
+      "start_seconds": 50,
+      "end_seconds": 110,
+      "start_timestamp": "00:00:50",
+      "end_timestamp": "00:01:50",
+      "text": "they think it's relational databases, right? So, whenever a database is conceptualized, it's conceptualized to solve one problem really well. So, what happens is each database picks a small niche and there might be databases that overlap in those niche, right? But it's okay, right? You know, so first of all, you should know what you're looking for and then you pick a database. Okay, there's a common misconception floating. It's a day, I'll pick non-relational DB because relational databases don't skate. It's a very bad way. It's a worst justification to a design decision, right? I'll pick a non-relational database because relational databases don't skate. No, I can give you a thousand examples where relational databases have scaled brilliantly. I'll give you two thousand examples where non-relational databases failed to skate, right? Because it's not how it's not as simple as this one singular statement, right? So, let's understand. Let's understand why non-relational databases scale when people say they skate."
+    },
+    {
+      "start_seconds": 100,
+      "end_seconds": 160,
+      "start_timestamp": "00:01:40",
+      "end_timestamp": "00:02:40",
+      "text": "Because it's not how it's not as simple as this one singular statement, right? So, let's understand. Let's understand why non-relational databases scale when people say they skate. So, non-relational databases are able to scale because they do not have relations or constraints. For example, in your relational database, you can have a foreign key relationship where you have a parent, you have a child, you cannot create a child without that parent existing, right? So, for example, if you're creating a post with a user ID, you cannot add a user ID that does not exist. Your database would not let you enter or let you create that role, right? That is the thing that we're playing with. So, because these are stride constraints that relational databases give you, they don't want like they would not work if your data decides on two different databases. How can you check for parent that resides in another database and child in other database? You cannot typically do that, right? So, which is where your non-relational databases they don't offer you those constraints."
+    },
+    {
+      "start_seconds": 150,
+      "end_seconds": 210,
+      "start_timestamp": "00:02:30",
+      "end_timestamp": "00:03:30",
+      "text": "want like they would not work if your data decides on two different databases. How can you check for parent that resides in another database and child in other database? You cannot typically do that, right? So, which is where your non-relational databases they don't offer you those constraints. Then obviously, you would skate, right? Okay. Now, the data that is modeled because non-relational database, the way they define access pattern, they as this start with an assumption that your data is distributed across nodes, which means that you would never be making or you would never be accessing data that requires you to make cross-shared queries. They start with this assumption. Now, if you think about it, you can do that exact same thing on a relational database. And what if you just drop the foreign key checks, you design your model such that you don't have any foreign key checks? And you don't have any cross-shared transactions or you just do manual sharding, right? Because no single database gives you out of the work sharding, they don't let you do cross-shared queries. You also don't do cross-shared queries on relational database and you drop foreign key"
+    },
+    {
+      "start_seconds": 200,
+      "end_seconds": 260,
+      "start_timestamp": "00:03:20",
+      "end_timestamp": "00:04:20",
+      "text": "And you don't have any cross-shared transactions or you just do manual sharding, right? Because no single database gives you out of the work sharding, they don't let you do cross-shared queries. You also don't do cross-shared queries on relational database and you drop foreign key checks. Then you are actually sharding your relational database and you can now horizontally scale them out, right? So, that is where it is very important to understand it. When someone says that I'll use non-relational databases because relational databases don't scale, it means that a person actually does not know why, like why that is even a statement, right? Because that is not completely true. You need to understand why a certain thing about a certain kind of database even exists, right? And can you change your existing databases to tune that? For example, we now we know why non-relational databases scaled. What if we drop the things that made relational databases not do that part and then relational databases scaled out, right? This is what I want you all to, I wanted to probe you all to think in those slides, ask"
+    },
+    {
+      "start_seconds": 250,
+      "end_seconds": 310,
+      "start_timestamp": "00:04:10",
+      "end_timestamp": "00:05:10",
+      "text": "What if we drop the things that made relational databases not do that part and then relational databases scaled out, right? This is what I want you all to, I wanted to probe you all to think in those slides, ask those critical questions to understand, to challenge the underlying principles of a database. When you do that, you are in a very strong position to have a very good justification on why you are doing what you are doing, what's happening behind the scene. Okay. Does this mean that all databases are same or no DB is different? No. Every database has some peculiar properties and guarantees that only those databases provide. For example, redis is known for advanced data structures. Redis is known to be in every database that you can use as a cache. You will not choose to use MongoDB for that because MongoDB does not give you that. Redis is a peculiar property of advanced data structure, new for the specular property of graph algorithms, right? And animal DBS has peculiar property of storing data in a very sharded manner, key value based access, right?"
+    },
+    {
+      "start_seconds": 300,
+      "end_seconds": 360,
+      "start_timestamp": "00:05:00",
+      "end_timestamp": "00:06:00",
+      "text": "Redis is a peculiar property of advanced data structure, new for the specular property of graph algorithms, right? And animal DBS has peculiar property of storing data in a very sharded manner, key value based access, right? So every database has a unique thing and now as an engineer, you need to know different kind of databases which are there to be offered to you. You need to know the core properties that they give you so that you can make a better decision. Now, how does this help in designing our system, right? That's where everything boils down to. So while designing a system, always remember, never jump to a particular DB, right? A day, I'll just use this database. I don't want to think of any other data. No, don't be adamant on a certain design decision. Be very open minded. First, what you need to do, you choose a database, you select database the last thing. You understand the properties that you need from the database and then you make a selection that, hey, this is a database that fits it really well."
+    },
+    {
+      "start_seconds": 350,
+      "end_seconds": 410,
+      "start_timestamp": "00:05:50",
+      "end_timestamp": "00:06:50",
+      "text": "First, what you need to do, you choose a database, you select database the last thing. You understand the properties that you need from the database and then you make a selection that, hey, this is a database that fits it really well. I'll use this database. Okay, what are the questions that you would ask? First, understand what data you are actually storing in the database? Is it structured? Is it semi-structured? Is it totally unstructured? What kind of data are you storing? How much of a data are you storing? If it's too much data that one no definitely cannot handle, then you need sharding out of the box. You cannot spend time sharding things, right? If the data is too less, if the data is too less, you can just store it on one machine then why do you need sharding? Why do you pick data that gives you sharding? Right? Don't, like your answer should not be just in case. If your data can never grow 1GB, 1 grow beyond 1GB, why would you even think about that? Understand how you would be accessing the data, what is your access pattern, how are you querying the data, do you want complex queries or not? And then any special feature that only a certain database gives you, for example, expirations,"
+    },
+    {
+      "start_seconds": 400,
+      "end_seconds": 460,
+      "start_timestamp": "00:06:40",
+      "end_timestamp": "00:07:40",
+      "text": "Understand how you would be accessing the data, what is your access pattern, how are you querying the data, do you want complex queries or not? And then any special feature that only a certain database gives you, for example, expirations, for example, bloom filters, for example, hyperlog law. Depending on those, you would pick a right database. Now, let me walk you through on different situations and then which database would we pick? It would clarify the entire picture. First, if the data can fit in a single load, right? If a data can fit in the single load and you need strong consistency and data correctness is super important, right? You need strong consistency of data and you need data correctness of it. For the payment system is a classic example of that, right? You go for relational DB. Gratial data is a suit this use case perfectly well, where you need very strong consistency of data, no matter what happens, the data should never go in an inconsistent state and your data should always be correct. Relational data versus fit is really well. So if your data can fit in, if your data can fit in one load, you need strong consistency,"
+    },
+    {
+      "start_seconds": 450,
+      "end_seconds": 510,
+      "start_timestamp": "00:07:30",
+      "end_timestamp": "00:08:30",
+      "text": "of data, no matter what happens, the data should never go in an inconsistent state and your data should always be correct. Relational data versus fit is really well. So if your data can fit in, if your data can fit in one load, you need strong consistency, you need correctness, you go for relational database, right? Second, if a data can fit in one load and you need complex queries, like aggregations, complex queries, that you're firing, you need views, tot functions and something like that, right? But your data can fit in one load, relational databases is your go-to option because it solves a lot of problems for you. You pick any other database, it would not have those rich features because relational databases over this 50 years, they have grown into such battle tested product 50 years ago, they've grown into such battle tested beast that can solve literally any problem out there, right? Okay. Now if let's say your data can fit on one load and you want key value based access and you want it to be really fast, right? So when you know that you want it to be really fast, then you cannot do disk IO which means"
+    },
+    {
+      "start_seconds": 500,
+      "end_seconds": 560,
+      "start_timestamp": "00:08:20",
+      "end_timestamp": "00:09:20",
+      "text": "Okay. Now if let's say your data can fit on one load and you want key value based access and you want it to be really fast, right? So when you know that you want it to be really fast, then you cannot do disk IO which means data needs to be there in memory given its key value is key value in memory database, redis. You go for redis, either database. Now for example, if you need advanced data structures that because very few databases actually offer that in today's day and age, so you go for redis because redis gives you those things. So typically when you need an advanced data structure that becomes like a must have for a database. So you typically go for data with that gives you that so redis is the way to go. Now for example, if a data does not fit in one node, which means that the amount of data that you are storing is huge enough that you cannot fit in one node. Then let's say you don't have expertise in SQL and sorry, you have expertise in SQL and you can do manual charting. When you go for relational DB by dropping the constants, like you say I'll not have foreign"
+    },
+    {
+      "start_seconds": 550,
+      "end_seconds": 610,
+      "start_timestamp": "00:09:10",
+      "end_timestamp": "00:10:10",
+      "text": "that you are storing is huge enough that you cannot fit in one node. Then let's say you don't have expertise in SQL and sorry, you have expertise in SQL and you can do manual charting. When you go for relational DB by dropping the constants, like you say I'll not have foreign kichakes, I'll not have anything. I'll share my relational database on I'll do manual charting. So my APS would know which data is to connect to. So I can but my me and my team have expertise in SQL. So you'll go for relational DB's. So this is where I'm seeing I'm fitting in relational DB's where even one node is not able to handle the data. Right? This is a classic place where you may think I'll go for non-relational DB's, but I'm still choosing relational DB's because me and my team have expertise in SQL. So I don't want to spend time learning a new database. I can just leverage the existing database, the existing expertise that I have and just use relational databases for my purpose and a lot of companies actually do that. Now for example, if your data cannot fit in one node, but you have simple key value at based access, right? Data cannot fit on one node."
+    },
+    {
+      "start_seconds": 600,
+      "end_seconds": 660,
+      "start_timestamp": "00:10:00",
+      "end_timestamp": "00:11:00",
+      "text": "use relational databases for my purpose and a lot of companies actually do that. Now for example, if your data cannot fit in one node, but you have simple key value at based access, right? Data cannot fit on one node. You have simple key value based access. You go for dynamic mode. You're MongoDB, but you said my MongoDB document. You don't use document based things, right? Just to normal value in that JSON thing, problem solved. Right? Here you see how I'm piggybacking one database, one class of database into another. This is what I wanted you to think about. That it's not a very strict line that is being drawn. You have simple key value based access. One node cannot hold the data. So anything that is sharded and persistent, you go for the DB, MongoDB pick your favorite. Right? Now let's say if you don't, if you require very sophisticated graph algorithms, you have no other option but to go for a graph database. So Neo4jD graph pick your favorite. If you have nothing specific, no specific requirement, but you don't know what lies in the future, but you may think I might need it in the future, but it's definite that I would, I don't"
+    },
+    {
+      "start_seconds": 650,
+      "end_seconds": 710,
+      "start_timestamp": "00:10:50",
+      "end_timestamp": "00:11:50",
+      "text": "If you have nothing specific, no specific requirement, but you don't know what lies in the future, but you may think I might need it in the future, but it's definite that I would, I don't want to use SQL because it's rather I have very deep SQL expertise, but it just that I know my data needs, my data is huge. It definitely needs to be sharded so I need shouting out of the box, but I don't have any specific requirements. But I just want to be future proof. You go for document based databases like MongoDB. This is very high level idea or how we're picking the event basically by the way, this is how I operate. I've seen people operate exactly this way, right? Because it's not that difficult when you know how a database actually works. You don't know need to know exact core, eternal software, but even a rough idea gives you this very nice framework to think about. So I just leave you all with this thing that don't draw, don't pick a site, don't pick a fight with a particular DB, every DB special, every DB has a peculiar set of properties"
+    },
+    {
+      "start_seconds": 700,
+      "end_seconds": 739,
+      "start_timestamp": "00:11:40",
+      "end_timestamp": "00:12:19",
+      "text": "this very nice framework to think about. So I just leave you all with this thing that don't draw, don't pick a site, don't pick a fight with a particular DB, every DB special, every DB has a peculiar set of properties that it adheres to and you just want to know how to leverage it, right? So what I would recommend is pick up every databases, play around with them, see how you can fit one type of database into another type of database. It's very far exercise, be creative, be explorative, be very curious on what you're playing on and you'll for sure have a time of your life, right? And yeah, this is all what I wanted to cover and this one I hope you found it interesting, hope you found it amusing. I'll see you in the next one. Thanks a ton."
+    }
+  ]
+}

@@ -1,0 +1,259 @@
+{
+  "source_file": "31. Desigining Twitter Trends.json",
+  "window_seconds": 60,
+  "overlap_seconds": 10,
+  "chunks": [
+    {
+      "start_seconds": 0,
+      "end_seconds": 60,
+      "start_timestamp": "00:00:00",
+      "end_timestamp": "00:01:00",
+      "text": "So in this one, let's design Twitter trend space not trending hashtags, but Twitter trend space now What is this trend space all about when you click when you see the trends on the right side of Twitter on the web page when you click on one of the trends What you get you get a representative image of the top trend that are there and then you get all the trends listed one after another It may be hashtag. It may be entities. It's not necessarily just a hashtag Twitter revamped it a long time back So here you might see few hashtags some topics some entities now Let me give an example of what an entity could be for example if a person is spending let's say Barack Obama is Is trending so instead of using hashtag Barack Obama you would see barracks space Obama is an entity clicking on which you would see the details of that right? So this is that particular trend space So what we need to render on the trend space is for a particular top trend And I want to show a representative image a top article from From an authenticated source from a from a correct source"
+    },
+    {
+      "start_seconds": 50,
+      "end_seconds": 110,
+      "start_timestamp": "00:00:50",
+      "end_timestamp": "00:01:50",
+      "text": "So what we need to render on the trend space is for a particular top trend And I want to show a representative image a top article from From an authenticated source from a from a correct source We would want to show that and other trends go after that right? So this is what we are trying to do it the motive of this system the motive of me picking this system is that we need to Understand that how a very simple looking quote unquote feature is so difficult and so complex to bit and So many components come together to give you that very nice user experience, right? So for us to break down the system Let's start from left to right. Let's see what would be the input to our system Given that we are operating in the space of Twitter all the tweets that are happening in almost real time They become input to our system now if you think carefully the amount of tweets that are published are roughly 350,000 per minute Which is a significant volume of tweets that are coming in now?"
+    },
+    {
+      "start_seconds": 100,
+      "end_seconds": 160,
+      "start_timestamp": "00:01:40",
+      "end_timestamp": "00:02:40",
+      "text": "Given that we are operating in the space of Twitter all the tweets that are happening in almost real time They become input to our system now if you think carefully the amount of tweets that are published are roughly 350,000 per minute Which is a significant volume of tweets that are coming in now? How would that tweet reach us? What would be the input to our system? So it's pretty evident that the input to our system should be a synchronous in nature Why because imagine when someone tweeting it that sending it like that input coming to a single S is that would overwhelm us. So what we would typically do is whenever someone tweet something We store the tweet in the tweets database and send an event to Kafka Kafka why are we picking Kafka because Kafka can handle very high right throughput 350,000 tweets per minute is nothing for Kafka can very easily handle it and plus we want durability We want the day in case if my Kafka cluster goes down It does not mean that that should be data loss So that's when because we want durability we want very high right throughput over here"
+    },
+    {
+      "start_seconds": 150,
+      "end_seconds": 210,
+      "start_timestamp": "00:02:30",
+      "end_timestamp": "00:03:30",
+      "text": "350,000 tweets per minute is nothing for Kafka can very easily handle it and plus we want durability We want the day in case if my Kafka cluster goes down It does not mean that that should be data loss So that's when because we want durability we want very high right throughput over here We are we would be dumping events coming from a password as soon as someone tweets something Once the a password updates the database it would push an event to Kafka and this would be our input This Kafka string will be our input where we are getting all the tweets that are coming in right just a point That the tweets database that we are storing over here a little out of scope of this system But the tweets database that we would store it would typically be sharded by user ID Which means all the tweets of a particular user will go to a particular database and a database can handle multiple such users This way when you're getting the timeline of a particular user all the data would be presented this one database So you don't need to make any cross database queries like always whenever you are shouting something always keep these things in mind that"
+    },
+    {
+      "start_seconds": 200,
+      "end_seconds": 260,
+      "start_timestamp": "00:03:20",
+      "end_timestamp": "00:04:20",
+      "text": "Which means all the tweets of a particular user will go to a particular database and a database can handle multiple such users This way when you're getting the timeline of a particular user all the data would be presented this one database So you don't need to make any cross database queries like always whenever you are shouting something always keep these things in mind that You would try to minimize the number of cross-shard queries that you are fighting always Right okay now coming back. So now we have all the tweets all literally every single tweet that is being made is being pushed onto this Kafka This becomes our input now the first thing that we need to do is we need to because what we are showing is We are showing the top article not just hashtag. We are not just computing hashtag. We would want to Show the context of why is this thing even trending? So what we would want is we would want to get this representative image Automatically we want to get the top articles that talk about this particular trend Right so now the next step for us is to group"
+    },
+    {
+      "start_seconds": 250,
+      "end_seconds": 310,
+      "start_timestamp": "00:04:10",
+      "end_timestamp": "00:05:10",
+      "text": "So what we would want is we would want to get this representative image Automatically we want to get the top articles that talk about this particular trend Right so now the next step for us is to group Whatever we have as an information into clusters Which would help us know or which would help us identify? That hey, these are the things or these are the articles or these are the tweets that are closely related to each other And most probably are part of the same event which is where we need a clustering mechanism over share So what we do the idea of clustering thing is we assume that we already have a predefined hierarchy every company has this on this hierarchy Is of a particular set of topics that you would have not the events but the topic for example sports politics Current affairs what not right sports politics science maths history astronomy These would be topics within sports you might have football cricket hockey and whatnot within cricket you might have something something something"
+    },
+    {
+      "start_seconds": 300,
+      "end_seconds": 360,
+      "start_timestamp": "00:05:00",
+      "end_timestamp": "00:06:00",
+      "text": "Is of a particular set of topics that you would have not the events but the topic for example sports politics Current affairs what not right sports politics science maths history astronomy These would be topics within sports you might have football cricket hockey and whatnot within cricket you might have something something something Right so at a very high level stage you would have this predefined hierarchy You would not have those granular events that are happening which is what your job is for example The border gravers girl trophy that is happening at the moment when when I'm recording this video this Event is very new you might see other matches coming up that might not be part of your hierarchy But this is what you would be so beyond this beyond this is what you would have predefined hierarchy of the taxonomy of things that you have After which is what your clustering algorithm would take care of Right, so these are the clusters that you would want to form you need to know where they would link in the actual hierarchy that you have Right, okay So what we want to do is We because we would want to find the top article for this the key reason like the things that we need to do is"
+    },
+    {
+      "start_seconds": 350,
+      "end_seconds": 410,
+      "start_timestamp": "00:05:50",
+      "end_timestamp": "00:06:50",
+      "text": "Right, so these are the clusters that you would want to form you need to know where they would link in the actual hierarchy that you have Right, okay So what we want to do is We because we would want to find the top article for this the key reason like the things that we need to do is We need to form all the tweets that are being happening from Known sources or known domains whenever someone shares a particular link for example link to a news article Let's say types of India New York Times these publication houses tweet something we captured that User tweeting or user read waiting that article with some comments. We captured that user Replying to those tweets we capture that right so what we want is we want all the quote unquote relevant news stories For a for the event that are happening because this is what rent space is all about it is more about getting those events And getting information about the events that are happening in real world"
+    },
+    {
+      "start_seconds": 400,
+      "end_seconds": 460,
+      "start_timestamp": "00:06:40",
+      "end_timestamp": "00:07:40",
+      "text": "relevant news stories For a for the event that are happening because this is what rent space is all about it is more about getting those events And getting information about the events that are happening in real world So from all the tweets that are coming in in our Kafka We would first have to filter out the tweets that contains News articles from the sources that we allow Because we cannot just allow every tweet to it because we want rich information so that we can do a very nice clustering of it We don't want to cluster everything because our motive here is to get the top articles Like top five or six articles for a particular event, right? Okay, so we filter and extract URLs from news from the tweets and we push it into another Kafka now from this But each of the links that are shared in those tweets We would go and fetch the information about it basically the HTML body of it and store that thing in a database"
+    },
+    {
+      "start_seconds": 450,
+      "end_seconds": 510,
+      "start_timestamp": "00:07:30",
+      "end_timestamp": "00:08:30",
+      "text": "But each of the links that are shared in those tweets We would go and fetch the information about it basically the HTML body of it and store that thing in a database So in this database what we would have is we would store each URL the tweets that Contains that and for each URL the metadata of it meta-tizen the content the HTML content of it so that we can Extract the information out of it like title image and whatnot and we would use it to render Right, so this is what we have done up until now So all the tweets coming on to Kafka we are filtering out the tweets that we need the tweets that we need are from Reliable sources new sources publication house, right people tweeting about them We capture all of them and then enrich the information using a URL feature It's basically making a call to that to that webpage and getting the webpage extracting title Body image tags and whatnot and storing it in this simple key value database that we have so for each URL"
+    },
+    {
+      "start_seconds": 500,
+      "end_seconds": 560,
+      "start_timestamp": "00:08:20",
+      "end_timestamp": "00:09:20",
+      "text": "We capture all of them and then enrich the information using a URL feature It's basically making a call to that to that webpage and getting the webpage extracting title Body image tags and whatnot and storing it in this simple key value database that we have so for each URL We would have not all but few set of tweets that are quote unquote rich enough and Metadata that we are storing and okay Let's go deeper into process of clustering and how would we store that so up until now what we have is We have all the URLs or all the tweets URLs and metadata about all the events that are happening captured by popular or reliable sources Right, they're stored in the simple key value database The next step is we need to cluster them now here you can use any clustering mechanism any supervised or unsupervised Came in clustering using pf ID vector those are different part that comes under data science a little out of scope Persist of design but apply any clustering algorithm that you find suitable and you cluster them"
+    },
+    {
+      "start_seconds": 550,
+      "end_seconds": 610,
+      "start_timestamp": "00:09:10",
+      "end_timestamp": "00:10:10",
+      "text": "The next step is we need to cluster them now here you can use any clustering mechanism any supervised or unsupervised Came in clustering using pf ID vector those are different part that comes under data science a little out of scope Persist of design but apply any clustering algorithm that you find suitable and you cluster them But now what do you mean when you cluster them because if you go with supervised or unsupervised or semi-supervised way to cluster it What that algorithm would spit out is it would spit out Clusters like this which tells you that hey, these are the articles that form one cluster It would not know what a cluster means but it would mean and it would have that hey These are all similar articles similar to it similar URLs and whatnot and it would have all of these clusters in place But now where are these clusters? We need to query these clusters for example, I need to be able to give on a search query Let's say cricket I need to find out all the clusters that are relevant to cricket So that I can then use that information to render to get the top and render it on the UI"
+    },
+    {
+      "start_seconds": 600,
+      "end_seconds": 660,
+      "start_timestamp": "00:10:00",
+      "end_timestamp": "00:11:00",
+      "text": "We need to query these clusters for example, I need to be able to give on a search query Let's say cricket I need to find out all the clusters that are relevant to cricket So that I can then use that information to render to get the top and render it on the UI So which means we need to have we need to store the clusters in a database that allows us to fire natural language queries We go with elastic search because elastic search gives us an ability because it's like it's a search engine You can write an actual language query it would go on that Fetch the information send it out. That's exactly what we don't want to render very structured query over here We want to write a query which is very natural languages and obviously we can change it But we can definitely store this information in elastic search Right, so now what we have is our process of clustering spit out multiple clusters now We have clusters stored in elastic search Right on which we can query but now what exactly are we storing an elastic search?"
+    },
+    {
+      "start_seconds": 650,
+      "end_seconds": 710,
+      "start_timestamp": "00:10:50",
+      "end_timestamp": "00:11:50",
+      "text": "But we can definitely store this information in elastic search Right, so now what we have is our process of clustering spit out multiple clusters now We have clusters stored in elastic search Right on which we can query but now what exactly are we storing an elastic search? So what we would store is for each cluster We would have top n articles for that. Let's say one of my cluster is for border-gawarsker trophy I would have top n articles for that. I would have a reference image I would have keywords that have extracted that I can use to search. I'll have link of four or five tweets Which are top in that these is one meta data about a particular cluster and there might be n clusters such that Right like this and so this is what we are preparing our data so that we can render this particular page for a particular trend Right, okay, so this is how your process of clustering looks like now one key factor is the clusters that we create"
+    },
+    {
+      "start_seconds": 700,
+      "end_seconds": 760,
+      "start_timestamp": "00:11:40",
+      "end_timestamp": "00:12:40",
+      "text": "Right like this and so this is what we are preparing our data so that we can render this particular page for a particular trend Right, okay, so this is how your process of clustering looks like now one key factor is the clusters that we create Will always be ranked by recent CN size because when we think about Twitter the more recent the event is The more important the event is for the platform. So we would have the ranking of clusters Will not be just on the size of hey how big the cluster is But it would be more about how recent the events are or how recent the tweets are being made for that for that particular event And this way we form all the clusters and each clusters has representative top articles and top and one or two reference image that you can render it on the platform Right, so this is what your process of clustering looks like so now what we had is up until now we Processed all the tweets Filter out the tweets that we don't need we picked the tweets that contains"
+    },
+    {
+      "start_seconds": 750,
+      "end_seconds": 810,
+      "start_timestamp": "00:12:30",
+      "end_timestamp": "00:13:30",
+      "text": "Right, so this is what your process of clustering looks like so now what we had is up until now we Processed all the tweets Filter out the tweets that we don't need we picked the tweets that contains Links from the known reliable sources or media houses We fetch the actual HTML information from that process that information a bit and Put them in a simple key value database for each URL We would have the tweets that are linked to it and for each URL. We would have the meta data about it And then from this database we ran a clustering algorithm that reads input from these database and creates clusters out of it And when we are creating the cluster we are thinking of Not just the size of the cluster, but the recent effect that hey more recent event is more similar to event is put them Basically cluster them in one shot And for each cluster we are now extracting the top articles reference images keywords that we would want to render it on the front end And this information is stored in elastic search because we would want to very"
+    },
+    {
+      "start_seconds": 800,
+      "end_seconds": 860,
+      "start_timestamp": "00:13:20",
+      "end_timestamp": "00:14:20",
+      "text": "Basically cluster them in one shot And for each cluster we are now extracting the top articles reference images keywords that we would want to render it on the front end And this information is stored in elastic search because we would want to very Proactively query that elastic search for a particular user query because user would be typing on Twitter search bar To search for something and we need to get this information So somehow we need almost natural language based query mechanism on the database, which is why we picked elastic search Right, okay, so now we have the data prepared and stored in elastic search now the next step is we want to expose a Fronted or rather we want to expose an API to fire query on elastic search and get the details out of it Right okay, so The cluster along with the metadata like top articles images and keywords and what are stored in Elastic search so for each cluster I would have the metadata stored now this cluster is an id with some Reference links and all you just fire a simple query on that, right?"
+    },
+    {
+      "start_seconds": 850,
+      "end_seconds": 910,
+      "start_timestamp": "00:14:10",
+      "end_timestamp": "00:15:10",
+      "text": "The cluster along with the metadata like top articles images and keywords and what are stored in Elastic search so for each cluster I would have the metadata stored now this cluster is an id with some Reference links and all you just fire a simple query on that, right? Okay, now let's call that services news clustering service whose job is to provide you those API interfaces that talks to elastic search get all for a given query It finds me the matching clusters for example if I search for cricket. I just don't want border gravis cutoff I want women IPL as well, right? I want New Zealand versus Sri Lanka as well So women IPL would be one cluster border gravis cutoff. You would be one cluster New Zealand versus Sri Lanka would be another cluster so when I search for cricket I want all these three clusters as my output because that's what I would be rendering over there Correct So this is how with this is what a news clustering service would do It would make a call to elastic search AP or to elastic search get those details out for every query that we are firing It would be extracting all the relevant clusters out of it and then you pick and chose how it want to render that"
+    },
+    {
+      "start_seconds": 900,
+      "end_seconds": 960,
+      "start_timestamp": "00:15:00",
+      "end_timestamp": "00:16:00",
+      "text": "It would make a call to elastic search AP or to elastic search get those details out for every query that we are firing It would be extracting all the relevant clusters out of it and then you pick and chose how it want to render that Right okay when we are fetching clusters we would also get in that document itself We would have the reference image the tags and whatnot we can use it to render the corresponding page Okay, so this is what your query part would look like now let's five pick around because now that we have prepared our database We have prepared our data sets so that If we know something is if we like for a given query we would be getting all the clusters of relevant articles keywords events and whatnot there Now for now the next part is we want to find out what's trending right Or pantilum we were just figuring out the details that we need to render over here Now we need to find out exactly what is trending that's the next step right now to figure out what is trending"
+    },
+    {
+      "start_seconds": 950,
+      "end_seconds": 1010,
+      "start_timestamp": "00:15:50",
+      "end_timestamp": "00:16:50",
+      "text": "Now for now the next part is we want to find out what's trending right Or pantilum we were just figuring out the details that we need to render over here Now we need to find out exactly what is trending that's the next step right now to figure out what is trending There is a huge recency bias and here one key thing is that when Twitter started They were all on hashtag. They used to tell kei these are the trending hashtags But now Twitter has changed dramatically and now they are focusing on trending entities and not just hashtag For example that there might be 10 or 15 hashtag with barric Obama But you cannot consolidate it in an entity called barric Obama Which means that hey this entity barric Obama refers to this person and these are all the trending hashtags within that And these are all the trends and top articles and whatnot Right So this is what your Trending like to in order to find what's trending instead of just focusing on hashtag because there's this way old way to do it"
+    },
+    {
+      "start_seconds": 1000,
+      "end_seconds": 1060,
+      "start_timestamp": "00:16:40",
+      "end_timestamp": "00:17:40",
+      "text": "And these are all the trends and top articles and whatnot Right So this is what your Trending like to in order to find what's trending instead of just focusing on hashtag because there's this way old way to do it It's more about finding out which entities are trending Right okay now for us to do that what we already do We want to prepare the data the idea always remains the same prepare the data extract entities out of it Aggregate it score and rank it right so what we need to do is first of all have all the data like hey Capture all the tweets that are relevant to you tag them with those entities Figure out which one are like a rather aggregated to know the counts of it in a particular time in though and they rank it We'll go through each one of them step by step This is a real classic way to build any System like this. So what we do is now our input to is because now we want to find out what's trending For us to find out what's trending We would have to process all the tweets that are being made at the moment"
+    },
+    {
+      "start_seconds": 1050,
+      "end_seconds": 1110,
+      "start_timestamp": "00:17:30",
+      "end_timestamp": "00:18:30",
+      "text": "System like this. So what we do is now our input to is because now we want to find out what's trending For us to find out what's trending We would have to process all the tweets that are being made at the moment So what we do is we now have another listener Another consumer on the first Kafka that we discussed where all the tweets are being made from the API server All the tweets are pushed that on which we put in another consumer That consumer's job would be to filter out the tweets which are low quality because you don't want to process every single tweet Right because that's not quote unquote clean for you Because for you to find out what's trending You it should not be easy to game your system for example if one user chooses to spam like writes us writes a script that continuously sends a ton of tweets on the back end It becomes really easy to game your system. You don't want that to happen So what you do is you need to filter out the tweets that are"
+    },
+    {
+      "start_seconds": 1100,
+      "end_seconds": 1160,
+      "start_timestamp": "00:18:20",
+      "end_timestamp": "00:19:20",
+      "text": "writes a script that continuously sends a ton of tweets on the back end It becomes really easy to game your system. You don't want that to happen So what you do is you need to filter out the tweets that are Just replies to something or a very low quality tweets or tweets that contain sensitive content or tweets or multiple tweets on the same topic made by that same person All of those are filtered out over here Right and once that filtered out there we've pushed on to this another Kafka This Kafka topic contains very clean data that we can now use to find out what's trending and what's not Just a caveat Here I have drawn to Kafka it is very much possible that you on physical infrastructure This might be just one Kafka with two topics. You don't need two different Kafka clusters all together And understand it's just a logical way to say that from one Kafka you are filtering it out and putting it into another Kafka This could be physically the same Kafka with two topics, right?"
+    },
+    {
+      "start_seconds": 1150,
+      "end_seconds": 1210,
+      "start_timestamp": "00:19:10",
+      "end_timestamp": "00:20:10",
+      "text": "This might be just one Kafka with two topics. You don't need two different Kafka clusters all together And understand it's just a logical way to say that from one Kafka you are filtering it out and putting it into another Kafka This could be physically the same Kafka with two topics, right? Okay Now that you have Clean data over here Basically these are tweets that are rich in quality and would help you identify what's trending really well What you do you take each tweet and try to extract the domain and entity out of it What is a domain for example? Domain is sports slash cricket Entity is let's say Virat Kohli and domain might be cricket and entity is border-cavazka trophy And domain is politics Entity is Barack Obama for example Right, so you get all of this for each tweet you tag it with hey this tweet belongs to a particular domain And these are the entities in that and then you put this data into a database for aggregation"
+    },
+    {
+      "start_seconds": 1200,
+      "end_seconds": 1260,
+      "start_timestamp": "00:20:00",
+      "end_timestamp": "00:21:00",
+      "text": "Right, so you get all of this for each tweet you tag it with hey this tweet belongs to a particular domain And these are the entities in that and then you put this data into a database for aggregation Now this database could be very simple that for each time window you are aggregating the count of the entities that are being shown up So this is where your named entity recognition comes in It's a domain entity tagging is how your department will just will just talk about it in two minutes But let me just talk about it right top, right? So how do you extract domain entity from a particular tweet? So In natural language processing. There is something called this named entity recognition It's a very common way to To understand or first of all identify the entities from a particular sentence and then using wordnet Wordnet is a very popular open source Network of words which are linked which has entire detection on your phone most everything that we know"
+    },
+    {
+      "start_seconds": 1250,
+      "end_seconds": 1310,
+      "start_timestamp": "00:20:50",
+      "end_timestamp": "00:21:50",
+      "text": "To understand or first of all identify the entities from a particular sentence and then using wordnet Wordnet is a very popular open source Network of words which are linked which has entire detection on your phone most everything that we know It just links it So what it would do is named entity recognition when you pass in a text it would tell you hey This is place. This is name. This is person Right and then using wordnet you can map it to actual name person and whatnot Right combination of these two would help you do the domain entity tagging for each tweet And then you store this information in a simple key value store in which what you are storing is for a particular Np for a particular entity This is the counter for this time period right because Recipes is very important you need to know that how many times a particular entity was referenced and in what time period right so let's say from From a 1301 to 1302. This is how many times barricoba movers reference in tweets"
+    },
+    {
+      "start_seconds": 1300,
+      "end_seconds": 1360,
+      "start_timestamp": "00:21:40",
+      "end_timestamp": "00:22:40",
+      "text": "Recipes is very important you need to know that how many times a particular entity was referenced and in what time period right so let's say from From a 1301 to 1302. This is how many times barricoba movers reference in tweets These are not just hashtags. These are actual entities. So we apply national named entity recognition Along with mapping on wordnet to figure this thing out right once we put this information in this database What we would want to do is we would want to score them because not every entity is Like is equally popular right we want to continuously score them into saying that hey These are the entities which are quote unquote trending or are popular Let me give them a quantifiable score and there might be a possibility But you might need to merge to entities for example a lot of people are tweeting with barric barric barric And so we were treating with barricoba ma barricoba ma right so but these two mean the exact same thing all of this thing is done by this"
+    },
+    {
+      "start_seconds": 1350,
+      "end_seconds": 1410,
+      "start_timestamp": "00:22:30",
+      "end_timestamp": "00:23:30",
+      "text": "But you might need to merge to entities for example a lot of people are tweeting with barric barric barric And so we were treating with barricoba ma barricoba ma right so but these two mean the exact same thing all of this thing is done by this Component it continuously keeps on Polling this database and in processing this information to merge entities if required right to merge the aggregation to merge the statistics and what not It would just continuously be doing that all along the way right it would rank those entities by popularity and whatnot Depending on what it has seen And now this candidate entities become our input to figure out what's trending right this list of Carried it that we have which are not continuously scored and updated in this database itself would become our input to Render what's trending and so what we would do We would want to serve it and this is what your high level part would look like It's a bit so much. Okay, so here the candidate database that we have"
+    },
+    {
+      "start_seconds": 1400,
+      "end_seconds": 1460,
+      "start_timestamp": "00:23:20",
+      "end_timestamp": "00:24:20",
+      "text": "Render what's trending and so what we would do We would want to serve it and this is what your high level part would look like It's a bit so much. Okay, so here the candidate database that we have this would be This is continuously being updated by scorer and ranker and entities are being pushed over here This becomes our input this candidate entities is now periodically scanned and then top ones are picked because what we want Okay, let me take a step back So let's say we log into Twitter the first thing that we want what to do is or when the page loads We would want to see on the right side what's trending which means your front end would be making a call to some backend API server to get that information Now let's say it makes a call to a trend's microservice now trends microservice will need to fetch what's trending from the database Which means it needs to have those data stored in a very particular format in these database making it easier for you to fetch These are the five things which are trending instead of doing computation on the fly"
+    },
+    {
+      "start_seconds": 1450,
+      "end_seconds": 1510,
+      "start_timestamp": "00:24:10",
+      "end_timestamp": "00:25:10",
+      "text": "Now let's say it makes a call to a trend's microservice now trends microservice will need to fetch what's trending from the database Which means it needs to have those data stored in a very particular format in these database making it easier for you to fetch These are the five things which are trending instead of doing computation on the fly You'd want to keep it pre computed what's trending? So this is what we are storing over here, right now Someone needs to populate this database who would populate that in the trends database what we are actually storing is we are storing Hey, these are the things that are trending at the moment These are the entities when you click on it. These are the details of the trend reference image What are trainings and whatnot like those things are stored so someone needs to fetch that information and store it Right, so if you think of building system from input to output becomes very easy to build So what we do is From all the candidate entities that we have we would be picking top periodically Let's say a job runs every five minutes or ten minutes and it's because of hey, what's new trending or what's trending right now"
+    },
+    {
+      "start_seconds": 1500,
+      "end_seconds": 1560,
+      "start_timestamp": "00:25:00",
+      "end_timestamp": "00:26:00",
+      "text": "From all the candidate entities that we have we would be picking top periodically Let's say a job runs every five minutes or ten minutes and it's because of hey, what's new trending or what's trending right now What's trending right now? It's come it continues because this entities are scored over here There's code and stored are continuously scanned periodically Then they're enriched which means for particular things that are trending at the moment Let me go to news clustering service and get the metadata out of it as in reference image relevant type relevant articles and whatnot and then store this entire information in this trend database So for your end user query it just needs to call this database to render the data Right, and then a gigantic background job is taking care of updating this database Right, this is typically how most systems are built where your read path is very heavily optimized For your end user consumption while a humongous backend system is keeping track of putting the data and keeping the main database updated"
+    },
+    {
+      "start_seconds": 1550,
+      "end_seconds": 1610,
+      "start_timestamp": "00:25:50",
+      "end_timestamp": "00:26:50",
+      "text": "Right, this is typically how most systems are built where your read path is very heavily optimized For your end user consumption while a humongous backend system is keeping track of putting the data and keeping the main database updated Right, so in your trends database you would have everything that you need to serve the information as is to the user Okay, while the other components are taking care of putting the data in this database Right, so just to reiterate this once again From the candidate entities We run a periodic job that scans this database and figures out hey what's trending at the moment It goes to for an enrichment in this case of enrichment what it would do is it would talk to news clustering service Which in turn would talk to your cluster metadata with your elastic search database Get that information and for everything that is trending it would get that rich information that it would need to render And store this in this database which is served by this API consumed by this end user Right, so this is how your flow would look like now if you look carefully"
+    },
+    {
+      "start_seconds": 1600,
+      "end_seconds": 1660,
+      "start_timestamp": "00:26:40",
+      "end_timestamp": "00:27:40",
+      "text": "Get that information and for everything that is trending it would get that rich information that it would need to render And store this in this database which is served by this API consumed by this end user Right, so this is how your flow would look like now if you look carefully This is a big system and what we did is instead of looking at one gigantic diagram to understand what's happening We broke it down into pieces and sought one small problem at a time and we see how one component ties together For example here we see that candidate events is are in public this database is what we are started to process But now how is that getting processed it's over here. So you can combine this into a huge enough diagram if you want to But what I believe is for us to understand any system better You pick one component and go in depth of it to build an understanding and see how it links into the end-ad picture And you would see how we build this system such that we went step by step instead of taking a very big picture We went step by step figuring one thing at a time out and then combining it to build this big enough system"
+    },
+    {
+      "start_seconds": 1650,
+      "end_seconds": 1710,
+      "start_timestamp": "00:27:30",
+      "end_timestamp": "00:28:30",
+      "text": "You pick one component and go in depth of it to build an understanding and see how it links into the end-ad picture And you would see how we build this system such that we went step by step instead of taking a very big picture We went step by step figuring one thing at a time out and then combining it to build this big enough system And okay, so this is all what I wanted to cover few things that I want you all to do And this is a big system that we designed contain a lot of components a lot of granular implementation details I laid out while explaining what I want all of you to do is implement those things to get a deeper understanding First of all the entire diagram because this is the first big system that we covered What I would like all of you to do is on a piece of paper Draw this entire diagram that we did right from consumption of tweet processing Clustering trending Serving all of those in one diagram and see how complicated things become And but then you would have a very detail but then the way we approached it was very natural"
+    },
+    {
+      "start_seconds": 1700,
+      "end_seconds": 1760,
+      "start_timestamp": "00:28:20",
+      "end_timestamp": "00:29:20",
+      "text": "Clustering trending Serving all of those in one diagram and see how complicated things become And but then you would have a very detail but then the way we approached it was very natural Solving one small problem at a time rather than holding this huge chunk in one shot right so do that second Is explore clustering algorithms? We spoke about news clustering right so pick a particular problem on Kaggle around news clustering and try to solve it Understand what clustering is in case you are unaware because knowing those low-level implementation details is more important in building system Because that's what you need in real world So understand what clustering algorithms are Implement them and then try to solve one simple clustering problem on Kaggle That would be a very nice understanding of how clustering works Everything else is still okay because you would be doing those part in other systems But this is something new which is specific to the system So I want all of you to focus on this as part of exercise for this system because putting on elastic search Query and all you would be seeing on other systems as it right so focus on things that are new to this"
+    },
+    {
+      "start_seconds": 1750,
+      "end_seconds": 1783,
+      "start_timestamp": "00:29:10",
+      "end_timestamp": "00:29:43",
+      "text": "Everything else is still okay because you would be doing those part in other systems But this is something new which is specific to the system So I want all of you to focus on this as part of exercise for this system because putting on elastic search Query and all you would be seeing on other systems as it right so focus on things that are new to this Which is what part of the exercise is all about right so once again This was a big system that we covered We see how a very simple looking screen is built going step by step to solve it right and yeah This is all what I wanted to cover. I hope you found it interesting. Hope you found it amazing This all want to try wanted to cover this one. I'll see you in the next one. Thanks for that"
+    }
+  ]
+}

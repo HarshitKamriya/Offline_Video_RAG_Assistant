@@ -1,0 +1,168 @@
+{
+  "source_file": "13. Caching at different levels.json",
+  "window_seconds": 60,
+  "overlap_seconds": 10,
+  "chunks": [
+    {
+      "start_seconds": 0,
+      "end_seconds": 60,
+      "start_timestamp": "00:00:00",
+      "end_timestamp": "00:01:00",
+      "text": "So, in this one let us talk about various places where you can cache things. We understand that he caching massively improves the performance. It comes with a cost of stillness, but it massively improves the performance of your system. So, it is very tempting to cache at every single place that we can. So, in this one let us talk about different places in your architecture where you can cache things out. The most common cache we saw was redis. Almost everyone uses it. It is almost the de facto standard, but no biases towards it, but you should definitely know redis. It has some amazing properties out there. Right? But redis stores data in memory, but that is not the only place where you can cache. Redis is not the only place where you can cache things out. Now here in this one I'd like to probe you all into thinking on different pieces of your infrastructure where you are caching something. Right? So, first of all warning that although caching is good,"
+    },
+    {
+      "start_seconds": 50,
+      "end_seconds": 110,
+      "start_timestamp": "00:00:50",
+      "end_timestamp": "00:01:50",
+      "text": "Now here in this one I'd like to probe you all into thinking on different pieces of your infrastructure where you are caching something. Right? So, first of all warning that although caching is good, it comes with its own massive disadvantage of stillness and invalidation. So, what happens is when you are caching something. So, unless that key expires you are serving the still data. Right? Because in your actual data base the value would have changed, but you are okay serving the still data. So, still data is a problem. In case you want always the most consistent, accurate recent data, then you cannot cache things out. Give you a practical example. Bank account details or other bank account, your financial summary. Right? If you are current account balance, if they used to render it from the cache, let's say your friend said, hey, I made you a transaction. It's there in your account and you open it. And because it is coming from cache, you see it always."
+    },
+    {
+      "start_seconds": 100,
+      "end_seconds": 160,
+      "start_timestamp": "00:01:40",
+      "end_timestamp": "00:02:40",
+      "text": "if they used to render it from the cache, let's say your friend said, hey, I made you a transaction. It's there in your account and you open it. And because it is coming from cache, you see it always. It no, no, no, you did not send me any money. Right? There are some things that you cannot serve from cache, no matter what because there the recency is very important. You need the most consistent information, especially it comes to financial application. You need the most consistent information out there. So there you cannot work with it. So caching those things is not good, but you can still cache phone numbers and user details and basic other information, but some things you still cannot cache. Right? Other thing is invalidation. As we saw that when you store something in cache, you can store with an expiry once the key expires, once the key expires, it gets auto deleted. When it gets auto deleted for the next request, it would be filled up again, right? But now for example, what if you want to proactively, you want to proactively populate or update the cache,"
+    },
+    {
+      "start_seconds": 150,
+      "end_seconds": 210,
+      "start_timestamp": "00:02:30",
+      "end_timestamp": "00:03:30",
+      "text": "once the key expires, it gets auto deleted. When it gets auto deleted for the next request, it would be filled up again, right? But now for example, what if you want to proactively, you want to proactively populate or update the cache, like what we did with cricket school. If you want to proactively updated, it's called invalidation. You are marking that cache has invalidated. You are invalidating the cache, which means you're either deleting the key or you're updating the key with your new content. Now both of them are challenged because you possibly can do both and none. It is very use case specific. At some use cases, you can go ahead and populate a cache right away. In some cases, you would explicitly ask it to delete the key, right? For example, if you cache something on a particular place and you know that that record is updated, you can make a call to cache and ask it to delete that particular key, right? That is invalidation. But stillness is a problem. So if you want fresh data, you cannot cache it. If you are okay with still data, then you can cache it. So long as data is frequently accessed, right?"
+    },
+    {
+      "start_seconds": 200,
+      "end_seconds": 260,
+      "start_timestamp": "00:03:20",
+      "end_timestamp": "00:04:20",
+      "text": "But stillness is a problem. So if you want fresh data, you cannot cache it. If you are okay with still data, then you can cache it. So long as data is frequently accessed, right? So let's talk about different layers in your infrastructure where you can cache things out. So first is client side caching. Client side caching is what your client holds. Client is connecting to your system, typically from a browser or a mobile device. So what if you use the browser to cache something? What if you use mobile device to cache something? For example, what you can cache on the browser side is something which is near constant data. Like images when you load images in your browser, the browser typically caches the images. For example, logo of a particular website, your browser automatically caches the images that are requested. Next time when you open the page, it does not have to make a network call to load the image. It can there. It can right away enter that image because your browser is caching it, right? So images is one. Js files the the JavaScript bundles that you have. Why to fix them over the network again and again?"
+    },
+    {
+      "start_seconds": 250,
+      "end_seconds": 310,
+      "start_timestamp": "00:04:10",
+      "end_timestamp": "00:05:10",
+      "text": "It can there. It can right away enter that image because your browser is caching it, right? So images is one. Js files the the JavaScript bundles that you have. Why to fix them over the network again and again? Just cache it on your browser so that when you load the website, it is immediately loaded rather than making a network call and reading that file and then applying it to directly run that JavaScript. Like your browser automatically caches that helping you save that expensive network. I have right user information. You may cache it some basic information profile. Most recent post and whatnot. You can choose to cache that part Amazon prime video. Caches what you saw most recently in your browser cache. This way when you open Amazon prime on your browser, you start from the point where you left off, right? So if you are watching in two different devices, you would see that difference that if you're watching another device, they would see hey, you're watching this, but when you watch that other thing on your browser, you see some other thing, right? That's the problem, right? You don't get consistency because you are caching on the client side,"
+    },
+    {
+      "start_seconds": 300,
+      "end_seconds": 360,
+      "start_timestamp": "00:05:00",
+      "end_timestamp": "00:06:00",
+      "text": "you would see that difference that if you're watching another device, they would see hey, you're watching this, but when you watch that other thing on your browser, you see some other thing, right? That's the problem, right? You don't get consistency because you are caching on the client side, but it gives you better experience. Right? So you go for so long as you are okay with serving a bit of state. Data it's fine. You can cache it wherever you want, especially client side gives you massive, massive massive performance boost, right? Because you're not even making a request coming to your infraw. You are just literally serving it right there and then. So for these things which are near static. Some attack information you can typically choose to cache it on the client side. Right? After the client what comes in there comes CDN. So let's spend some time understanding what CDN is, how it caches and the kind of benefited points. So CDN are one of the most interesting places to cache things out. So CDN is a call is stands for content delivery network. Now these are set of servers which are distributed across the world."
+    },
+    {
+      "start_seconds": 350,
+      "end_seconds": 410,
+      "start_timestamp": "00:05:50",
+      "end_timestamp": "00:06:50",
+      "text": "So CDN are one of the most interesting places to cache things out. So CDN is a call is stands for content delivery network. Now these are set of servers which are distributed across the world. It's not something it is just one region. CDNs are distributed across the world and the idea is the idea is very interesting. That if a user from a particular geography makes a request. This request should go to a nearest CDN server. Simple. For example, I'll give an example. Let's say US folks are getting images from US server is much faster than fetching it from India. Basically if let's say I am someone who is hosting a platform and it's a hosted at platform in India. Right? I have bunch of files, bunch of content and what not at I'm serving. If someone from the US is accessing what I have built. If my servers are in India, the request from US needs to travel to India and then response is sent back."
+    },
+    {
+      "start_seconds": 400,
+      "end_seconds": 460,
+      "start_timestamp": "00:06:40",
+      "end_timestamp": "00:07:40",
+      "text": "I have bunch of files, bunch of content and what not at I'm serving. If someone from the US is accessing what I have built. If my servers are in India, the request from US needs to travel to India and then response is sent back. Right? Now this huge transatlantic ocean sort of communication is very time consuming. Right? It needs to travel through massive distance to get it answered. Right? What if I cache the information that is not really changing on CDN server which is closer to US? So when the request is made from the US, it gets to the CDN of US and immediately served from there. It's not business logic. It's against static files, images, images, JS bundles and what not. It's at same static content but in order to even get a static content, why do you even come to India? What if it gets some right there and then from US? This is the idea of CDN. Right? CDN stands on this principle where a user, when it makes a request, it gets served for the static and it gets served from the nearest location and not from the long for quote unquote origin server."
+    },
+    {
+      "start_seconds": 450,
+      "end_seconds": 510,
+      "start_timestamp": "00:07:30",
+      "end_timestamp": "00:08:30",
+      "text": "What if it gets some right there and then from US? This is the idea of CDN. Right? CDN stands on this principle where a user, when it makes a request, it gets served for the static and it gets served from the nearest location and not from the long for quote unquote origin server. Now let's talk about origin server. So when you configure a CDN, what you have is you say that hey, this is my origin server. Origin server is where if your CDN does not have the data, where should CDN make the request to? That is a origin server. But here what happens is user makes a call to CDN. If CDN has the data, it serves it back brilliant. When I say CDN, it goes to the nearest CDN server and that's the magic of CDN and how they route it. But user makes a call, it goes to the nearest CDN server. If it has the data, it serves it. If CDN does not have the data, CDN calls the origin server that you configure on the CDN. So when you configure a CDN, you specify that hey, this is my origin server. So if you have, if you don't find anything, talk to this origin server, it would give you the data."
+    },
+    {
+      "start_seconds": 500,
+      "end_seconds": 560,
+      "start_timestamp": "00:08:20",
+      "end_timestamp": "00:09:20",
+      "text": "If CDN does not have the data, CDN calls the origin server that you configure on the CDN. So when you configure a CDN, you specify that hey, this is my origin server. So if you have, if you don't find anything, talk to this origin server, it would give you the data. Right? For example, I'm loading an image. I gave the path of CDN, the request came to CDN. If CDN has the data, CDN serves it. If it does not have the data, CDN makes the same request to the origin server. Origin server sends the data. It caches it over here and sends a response back to the user. This is how it works. And you could very clearly see how CDN is doing lazy cache population. You are not eagerly pushing data to CDN. You can, but in most cases, the most basic configuration of CDN is always lazy population. Where what you are doing is you are lazily populating the data in the CDN. So your request comes to CDN. CDN does not have it. It makes call to API API sends the data. CDN caches it and then sends back to the user. Subsequent request are all served from CDN."
+    },
+    {
+      "start_seconds": 550,
+      "end_seconds": 610,
+      "start_timestamp": "00:09:10",
+      "end_timestamp": "00:10:10",
+      "text": "Where what you are doing is you are lazily populating the data in the CDN. So your request comes to CDN. CDN does not have it. It makes call to API API sends the data. CDN caches it and then sends back to the user. Subsequent request are all served from CDN. And like a normal cache server, CDN when you store cache something on CDN, there is an expiration set to that. After that expiration, the data is deleted automatically. The next request that comes in has to go to database. Comes back to CDN and does that. So the call that comes when there is a cache miss on CDN is done by the CDN. You don't have to do anything. CDN transparently makes that call to the origin server. Right. So now a simple example to conclude what CDN is all about is where let's say if I'm hosting my server in Australia. Let's say sitting. Right. And I've configured a CDN to in front of my infrastructure. Right. So this is where my hosting is in front of my infrastructure configured as CDN. So CDN examples are cloud flare. Akamai. These are very popular CDNs out there."
+    },
+    {
+      "start_seconds": 600,
+      "end_seconds": 660,
+      "start_timestamp": "00:10:00",
+      "end_timestamp": "00:11:00",
+      "text": "And I've configured a CDN to in front of my infrastructure. Right. So this is where my hosting is in front of my infrastructure configured as CDN. So CDN examples are cloud flare. Akamai. These are very popular CDNs out there. So let's say I've configured cloud flare over here in cloud flare. What I've configured is I configured this server as my origin server. Right. Now someone from India is accessing my product which is hosted in sitting. Now what would happen? The request from user which is sitting in India comes to Mumbai's CDN server automatically. Now that's the magic of CDN. How it gets the request to the nearest server is the magic of CDN. The request comes to Mumbai if it has the data good enough it's outside back. If it does not have the data it goes to origin where's the origin Sydney. It goes to Sydney fires the same request gets the response, caches it and sends back to the user. Here you see the request from user did go to Sydney but we are CDN because it went via CDN."
+    },
+    {
+      "start_seconds": 650,
+      "end_seconds": 710,
+      "start_timestamp": "00:10:50",
+      "end_timestamp": "00:11:50",
+      "text": "It goes to Sydney fires the same request gets the response, caches it and sends back to the user. Here you see the request from user did go to Sydney but we are CDN because it went via CDN. The CDN was able to cache the response that it got. Now subsequent request coming from anyone from India to this Mumbai server would not have to go to Sydney but it would be directly served from the Mumbai server. Minimizing the latency to the maximum. It's very close to anyone in India very low latency you get the best experience outside. Always remember this. So CDN is just a geographically distributed cache which is lazily populated. You can still push it out of CDN but it's a very different way to do it. We'll go into those details but understand this. The most common configuration that everyone configures CDN 99.99% of CDN is lazy population exactly how it is created. So what I would want you all to do is spend some time go through cloud flare and akamai"
+    },
+    {
+      "start_seconds": 700,
+      "end_seconds": 760,
+      "start_timestamp": "00:11:40",
+      "end_timestamp": "00:12:40",
+      "text": "The most common configuration that everyone configures CDN 99.99% of CDN is lazy population exactly how it is created. So what I would want you all to do is spend some time go through cloud flare and akamai documentation. Try to configure a cloud flare. You can create free account or akamai cloud flare go there play around with it. See what I was talking about. Try to configure a CDN go through YouTube tutorials on how to exactly navigate on their console and play around with it. Instead of just building theoretical understanding of it just play around with cloud flare akamai. Pick your favorite pick one at random start with that. You would have a time of your life exploring CDN console seeing those different configurations and you'll become better in generate. You'd actually understand how to leverage CDN for a certain use case. That's a one. Number two go through the YouTube channels go through people talking about CDN and how they have leverage or just google search away on how they actually configure a particular"
+    },
+    {
+      "start_seconds": 750,
+      "end_seconds": 810,
+      "start_timestamp": "00:12:30",
+      "end_timestamp": "00:13:30",
+      "text": "You'd actually understand how to leverage CDN for a certain use case. That's a one. Number two go through the YouTube channels go through people talking about CDN and how they have leverage or just google search away on how they actually configure a particular use case on those CDN. You'll learn a lot by actually doing it. So that two thing you should definitely try out when you're exploring CDNs. Now the next one is remote cache. This is where we spent a lot of time in previous videos are talking about reddys. This is a actual remote cache. Remote cache which means any cache that is remotely accessible. Centralize but remotely accessible by anyone within your infrastructure. That's typical here remote cache. So whatever we studied in a normal cache discussion in the previous things is exactly what this remote cache is all about. So a cache which is accessible by everyone in your private infrastructure over network is a remote cache. So the cache is not distributed. It's not decentralized. It is centralized but remote which is accessible over network."
+    },
+    {
+      "start_seconds": 800,
+      "end_seconds": 860,
+      "start_timestamp": "00:13:20",
+      "end_timestamp": "00:14:20",
+      "text": "So a cache which is accessible by everyone in your private infrastructure over network is a remote cache. So the cache is not distributed. It's not decentralized. It is centralized but remote which is accessible over network. Now here always remember in almost all the cache or in all the cache's whenever you're caching something you should always have some expirations sent to it. Otherwise it's a classic case of memory link. The size of cache is very small as compared to size of database which means you possibly cannot cache the entire database in a cache which means you have to be very frugal into what you're caching, how you're caching and having an expiration on top of it. Okay. And finally they got what to talk about is using database as a cache. A normal relational database will take us an example. Now this is slightly out of the box but very fun example. So in a blogging application user can publish multiple blogs. Now let's say in the profile information of that user I want to showcase the total number"
+    },
+    {
+      "start_seconds": 850,
+      "end_seconds": 910,
+      "start_timestamp": "00:14:10",
+      "end_timestamp": "00:15:10",
+      "text": "Now this is slightly out of the box but very fun example. So in a blogging application user can publish multiple blogs. Now let's say in the profile information of that user I want to showcase the total number of blogs that that particular person has written. Now a way to do this is for every time I'm rendering the profile of that person I make one query to database to get the information of the user and another query to go to post and count the number of posts made by that particular user. Now counting the number of posts made by particular user every time is an expensive query every time is an expensive query. Now what I can do to speed things up I can actually in my user stable itself when I'm storing ID name and other field I can create a column called total post. In total post I'm storing the actual count of the post. This is caching I'm saving an expensive computation of my database by storing it in a pre-computed"
+    },
+    {
+      "start_seconds": 900,
+      "end_seconds": 960,
+      "start_timestamp": "00:15:00",
+      "end_timestamp": "00:16:00",
+      "text": "storing ID name and other field I can create a column called total post. In total post I'm storing the actual count of the post. This is caching I'm saving an expensive computation of my database by storing it in a pre-computed way. Now what I want to do is whenever a post is published I would eagerly go and do countless plus over here. This is an eager poplars of whenever I publish a post in that same database transaction I would do update users said total post equal to total post plus one where user ID equal to 1 to 3. With this eager population and doing it in a transaction I'm able to save an expensive query which is fired from the database. Here I don't need to set any expression but this is how I leveraged I just made this thing redundant by creating a copy of this data. I'm not storing the actual post multiple times but I'm just storing pre-computing the account and keeping it updated whenever the post is published."
+    },
+    {
+      "start_seconds": 950,
+      "end_seconds": 1010,
+      "start_timestamp": "00:15:50",
+      "end_timestamp": "00:16:50",
+      "text": "thing redundant by creating a copy of this data. I'm not storing the actual post multiple times but I'm just storing pre-computing the account and keeping it updated whenever the post is published. This way I save an expensive query that I was firing. This is also an example of caching I'm caching the data sometime I'm saving an expensive computation by storing the data pre-computed in my database. And leveraging database transaction to keep them in sync. What I'm doing is whenever post is published I'm also updating this count to the total post equal to total post plus one. And this is one more example where you can use database as your cache. You are actually caching this information over there. You are not deleting anything but you are saving an expensive computation. Now there are other places whichever component that you see in any system that we design literally every single place that you'll see you can think of putting or storing some data in there which could be cached."
+    },
+    {
+      "start_seconds": 1000,
+      "end_seconds": 1060,
+      "start_timestamp": "00:16:40",
+      "end_timestamp": "00:17:40",
+      "text": "Now there are other places whichever component that you see in any system that we design literally every single place that you'll see you can think of putting or storing some data in there which could be cached. But for example one more example is load balancer you can cache things on load balancer because we did not touch upon load balancer so I refrain from talking about it. But literally every single component that you see in any system it has memory it has disk which means you can cache something into it. But does not mean that you should you can cache it but does not mean you should because the more layers of caching you add the more staleness you are adding to your data why because now you have to go and invalidate every single one of them and then only your data would be fresh. For example if you cache something on your database and your centralized cache and your load balancer and your CDN and your client side. So now when something gets updated in the database what you have to do you would have to go"
+    },
+    {
+      "start_seconds": 1050,
+      "end_seconds": 1110,
+      "start_timestamp": "00:17:30",
+      "end_timestamp": "00:18:30",
+      "text": "For example if you cache something on your database and your centralized cache and your load balancer and your CDN and your client side. So now when something gets updated in the database what you have to do you would have to go and invalidate a database cache then your remote cache then your load balancer, your API server then maybe your CDN invalidation and then your client side cache it becomes very lengthy and you mean every one might not give you APIs to do that which means that pick your battles because over caching things at every single layer is a pitfall it's an anti practice you should never do that. If you do it you be aware that you would have a massive staleness in your data you have to take care of massive invalidation as well however invalidating things here and there you have to take care of that and that is a huge pain right. So always remember just because you can does not mean you should pick your battles see where is the best place where you should cache it and just cache at that place only."
+    },
+    {
+      "start_seconds": 1100,
+      "end_seconds": 1139,
+      "start_timestamp": "00:18:20",
+      "end_timestamp": "00:18:59",
+      "text": "you have to take care of that and that is a huge pain right. So always remember just because you can does not mean you should pick your battles see where is the best place where you should cache it and just cache at that place only. Don't unnecessarily cache at every single layer it's few time but you should know where you can cache it literally every single place where you have some RAM and some disk think of it as a cache for yourself because then you are saving an expensive downstream calls that you are making you would save all of them right and that's all that's all what I wanted to cover and this one thank you so much for watching I hope you found it interesting hope you found it amusing that's it for this one I'll see you in the next one thanks"
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "source_file": "20. Leader Election for auto-recovery.json",
+  "window_seconds": 60,
+  "overlap_seconds": 10,
+  "chunks": [
+    {
+      "start_seconds": 0,
+      "end_seconds": 60,
+      "start_timestamp": "00:00:00",
+      "end_timestamp": "00:01:00",
+      "text": "So, one of the most interesting concepts around automatic recovery is doing automatic recovery with leader election. Now, the way I put it is leader election is the base condition of your recursion. Let me talk about it. Hypothetical. Let's say you have a bunch of servers, NetAvServic, STDP request. And now if one of the server goes down, another server comes back up. But who does that? Let's say there is a component called orchestrator. Right? Orchestrator's job is to do that, hey, if one of the server goes down, I'll spill up a new machine and put it behind a load balancer, which is what? This orchestrator is doing. Right? So, this orchestrator is keeping an eye on all the three servers that are behind a load balancer. If one of the server goes down, this orchestrator spends up a new machine and puts it behind a load balancer. Right? Okay. The orchestrator is the one which is keeping an eye on the server. Right? But who's keeping an eye on orchestrator?"
+    },
+    {
+      "start_seconds": 50,
+      "end_seconds": 110,
+      "start_timestamp": "00:00:50",
+      "end_timestamp": "00:01:50",
+      "text": "If one of the server goes down, this orchestrator spends up a new machine and puts it behind a load balancer. Right? Okay. The orchestrator is the one which is keeping an eye on the server. Right? But who's keeping an eye on orchestrator? So you need an orchestrator for the orchestrator. But then who's keeping an eye on that orchestrator? You need another orchestrator for that. So where does it stop? This is where leader election comes in. Leader election is a way for you to auto recover from failures. You need almost zero human intervention. You need zero human intervention to recover from failures like this. This is importance of leader election for automatic recovery. Right? Okay. Let's take an example to understand it really well. So, in a leader fallover setup, instead of having one orchestrator, we would have an orchestrator leader and an orchestrator worker. Right? So we have an orchestrator leader. We have another which is orchestrator worker."
+    },
+    {
+      "start_seconds": 100,
+      "end_seconds": 160,
+      "start_timestamp": "00:01:40",
+      "end_timestamp": "00:02:40",
+      "text": "So, in a leader fallover setup, instead of having one orchestrator, we would have an orchestrator leader and an orchestrator worker. Right? So we have an orchestrator leader. We have another which is orchestrator worker. An orchestrator worker is the one that is keeping an eye on the servers. Right? If one of them goes down, orchestrator worker is the one that would spin up one and put it behind the load balancer. An orchestrator leader is the one that is keeping an eye on orchestrator workers. In case one of the worker goes down, leader spins up a new worker and makes up a new worker and makes it do the work that an orchestrator worker is supposed to do, which is keeping an eye on this thing. Right? So this is how you are ensuring if this goes down, taken care of, if one of the orchestrator workers goes down, orchestrator leader takes care of. But now, what happens when leader goes down? When leader goes down, which is where all the existing orchestrator workers, they would do leader election and make one of them the leader."
+    },
+    {
+      "start_seconds": 150,
+      "end_seconds": 210,
+      "start_timestamp": "00:02:30",
+      "end_timestamp": "00:03:30",
+      "text": "workers goes down, orchestrator leader takes care of. But now, what happens when leader goes down? When leader goes down, which is where all the existing orchestrator workers, they would do leader election and make one of them the leader. And your system automatically recovers. Why? Because now, because you didn't have leader, there was no one to monitor it. Now, one of the workers promoted itself to be the leader, which is where leader election algorithms kick in and distribute systems that is concept of leader election algorithms, just to Google search away, pick your favorite leader election algorithm and make your orchestrator, leaders and workers follow that leader election algorithm. So when any of the workers figures out that a leader does not exist anymore, there would be a leader election algorithm kicked in amongst the workers, electing one of them to be the new leader. And the system again restores because now your system is auto recoverable. Because if one of the back ends up a goes down, orchestrator worker would spin back up."
+    },
+    {
+      "start_seconds": 200,
+      "end_seconds": 260,
+      "start_timestamp": "00:03:20",
+      "end_timestamp": "00:04:20",
+      "text": "be a leader election algorithm kicked in amongst the workers, electing one of them to be the new leader. And the system again restores because now your system is auto recoverable. Because if one of the back ends up a goes down, orchestrator worker would spin back up. If one of the orchestrator workers, orchestrator worker goes down, orchestrator leader is doing that. And when orchestrator leader goes down, workers run a leader election algorithm and make one of them as the new leader. So here with zero human intervention, you are ensuring very high availability of your system. This is the beauty of leader election. This is where leader election actually comes in and now you understand why I said what I said that leader election is the base condition of recursion because you would have a component to monitor something, but who monitors the one who monitors you need another one, then who does that? Then who does that? Right? Which is where at one point in time you stop and apply leader election. That's the job of leader election. When you configure those systems such that where your system is auto recoverable from"
+    },
+    {
+      "start_seconds": 250,
+      "end_seconds": 310,
+      "start_timestamp": "00:04:10",
+      "end_timestamp": "00:05:10",
+      "text": "Right? Which is where at one point in time you stop and apply leader election. That's the job of leader election. When you configure those systems such that where your system is auto recoverable from a node failure, that's where is the base condition of your recursion. That is exactly where you stop. And now your entire system is basically auto recoverable. You don't need any human intervention whatsoever whatsoever. And your system is just highly recoverable from any sort of failures. And this is where you use leader election for auto recovery from failures. This is a very generic concept. Leader election over there. So what I would encourage you to do is read about leader election. And now you can relate what you're reading about leader election in this context. Why do you need leader election? This is why you need leader election because leader is keeping an eye on worker."
+    },
+    {
+      "start_seconds": 300,
+      "end_seconds": 360,
+      "start_timestamp": "00:05:00",
+      "end_timestamp": "00:06:00",
+      "text": "And now you can relate what you're reading about leader election in this context. Why do you need leader election? This is why you need leader election because leader is keeping an eye on worker. Worker is doing the grant work. This is what leader election is all about. This is exactly how you work at your job. You have a manager. You have a bunch of teammates. Manager typically takes care of standup. But if the day manager is absent, one of the employees, one of the team member becomes quote unquote manager and drives the standup. So no matter what happens, your standup never fails to happen. There is always someone stepping up temporarily to become the leader and does that job. If a leader is offered a month, that person will continue to do that. If leader comes back up, he or she can take its place back otherwise it would continue to function. Let this be covered. This person take care of standup. That's exactly how this is modeled. And now you know why you need leader election and where you can put it handy."
+    },
+    {
+      "start_seconds": 350,
+      "end_seconds": 410,
+      "start_timestamp": "00:05:50",
+      "end_timestamp": "00:06:50",
+      "text": "If leader comes back up, he or she can take its place back otherwise it would continue to function. Let this be covered. This person take care of standup. That's exactly how this is modeled. And now you know why you need leader election and where you can put it handy. But where it actually comes in handy. To make your system auto recover from failures is the key job of leader election in general when you put in any distributed system. So read about leader election. Read about leader election algorithm. There are many out there bullies the best one, the most simplest one out there. Read about them. You will have quite a good time doing it. If possible, if possible, it's a stretch. Implement one. It's not really difficult to implement one but try implementing one just for fun. And you don't need distributed systems for that. Just a hack for it. And I also edit in this note. Just a hack for it. That the workers that you would spin up create multiple threads instead of multiple machines."
+    },
+    {
+      "start_seconds": 400,
+      "end_seconds": 460,
+      "start_timestamp": "00:06:40",
+      "end_timestamp": "00:07:40",
+      "text": "And you don't need distributed systems for that. Just a hack for it. And I also edit in this note. Just a hack for it. That the workers that you would spin up create multiple threads instead of multiple machines. Let each worker be a thread and let one of the thread kill itself. And then with, sorry, not one of the, but let the master thread kill itself or the leader thread kill itself. And then you would see the leader election happening between other threads and one of them becoming the leader. And you can simulate it without having a need of multiple machine and doing distributed system between that. Just use threads to mimic leader election. You'd know how that tick functions and how your system is auto recovering from failure. You'll have very nice time implementing it. Right? And yeah, this is what I wanted to cover about leader election for auto recovery. You see how you need zero human intervention to recover from failures. Yeah. And that's all what I wanted to cover in this one. I hope you found it interesting. I'll see you in the next one."
+    },
+    {
+      "start_seconds": 450,
+      "end_seconds": 460,
+      "start_timestamp": "00:07:30",
+      "end_timestamp": "00:07:40",
+      "text": "You see how you need zero human intervention to recover from failures. Yeah. And that's all what I wanted to cover in this one. I hope you found it interesting. I'll see you in the next one. Thanks a lot."
+    }
+  ]
+}

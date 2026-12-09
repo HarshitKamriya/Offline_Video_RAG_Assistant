@@ -1,0 +1,140 @@
+{
+  "source_file": "8. Sharding and Partitioning.json",
+  "window_seconds": 60,
+  "overlap_seconds": 10,
+  "chunks": [
+    {
+      "start_seconds": 0,
+      "end_seconds": 60,
+      "start_timestamp": "00:00:00",
+      "end_timestamp": "00:01:00",
+      "text": "So, two of the most commonly used terms when it comes to scaling databases is sharding and partitioning. Let's spend some time understanding what each of them are and how you use them to scale your database, right? So, to be honest, people use sharding and partitioning interchangeably, but the standard definition to that is sharding is a way to distribute the data across multiple machines and partitioning is when you are subsitting the data within the same instance. It's very like it's very superficial to be honest, but you'll understand when we go deeper into it where you shards, where you use partition. So, typically partition is about data, shard is about database, right? When you have multiple databases, it's sharding, otherwise when you are splitting the data, it's partitioning, right? Okay, now let's talk about how databases is scaled so that we understand where sharding comes in with partitioning comes in. So, a database is nothing but a simple MySQL process, let's"
+    },
+    {
+      "start_seconds": 50,
+      "end_seconds": 110,
+      "start_timestamp": "00:00:50",
+      "end_timestamp": "00:01:50",
+      "text": "databases, it's sharding, otherwise when you are splitting the data, it's partitioning, right? Okay, now let's talk about how databases is scaled so that we understand where sharding comes in with partitioning comes in. So, a database is nothing but a simple MySQL process, let's I'm taking a couple of MySQL over here, a simple MySQL process running within an EC2 machine with an exposed port of 3306. Anyone who wants to talk to it talks to this port, the request is formatted like request is handled by your MySQL process, it gets things done and sends it back, right? Over this network. This is just a single EC2 machine that we are talking about within which the MySQL process is running, right? So, this is what your database is. Now, every database has a limit, the number of requests that it can handle. Let's say we have a teeny tiny database to start with, and this database handles a request of 100 writes per second. It's good enough load, but your database is fast enough that it is able to handle that much of load. But now,"
+    },
+    {
+      "start_seconds": 100,
+      "end_seconds": 160,
+      "start_timestamp": "00:01:40",
+      "end_timestamp": "00:02:40",
+      "text": "limit, the number of requests that it can handle. Let's say we have a teeny tiny database to start with, and this database handles a request of 100 writes per second. It's good enough load, but your database is fast enough that it is able to handle that much of load. But now, let's say you've got a little more users, right? I've got little more users, so now what would you do? Little more users? Now, you'd want to handle it, let's say 200 writes per second. Now, the first thing what you do is you would scale up your database, right? You would scale up your database, that is your database was teeny tiny. Let me scale up, right? We're not at complexities of having another database at this stage. We would keep things very simple. We would just give more CPU, more RAM, more disk to our existing database, so as so that it can handle 200 writes per second. We are happy, right? Now, what happened is our product went viral. When I product went viral, we are unable to handle the load because now we are getting requests of 1000 writes per second."
+    },
+    {
+      "start_seconds": 150,
+      "end_seconds": 210,
+      "start_timestamp": "00:02:30",
+      "end_timestamp": "00:03:30",
+      "text": "more RAM, more disk to our existing database, so as so that it can handle 200 writes per second. We are happy, right? Now, what happened is our product went viral. When I product went viral, we are unable to handle the load because now we are getting requests of 1000 writes per second. We said, hey, don't worry, we are on AWS, Azure, GZB, whichever. Two clicks, our database is up, right? We upgraded our database to very huge size. It's the maximum that they had to offer, and now we can handle 1000 writes per second. Very happy, right? Our product went viral, we are making revenue, what not, right? Okay, now what? Now you get even more traffic. And you get even more traffic. And you say, oh, AWS or your cloud provider does not have an option to go beyond it. Now what would you do? Vertical scaling has a limit. That's where you scale horizontally. So now what would you do? You say, hey, I still have one database, which is able to handle 1000 requests per second or 1000 writes per second. Now what is happening? I'm getting more than that."
+    },
+    {
+      "start_seconds": 200,
+      "end_seconds": 260,
+      "start_timestamp": "00:03:20",
+      "end_timestamp": "00:04:20",
+      "text": "beyond it. Now what would you do? Vertical scaling has a limit. That's where you scale horizontally. So now what would you do? You say, hey, I still have one database, which is able to handle 1000 requests per second or 1000 writes per second. Now what is happening? I'm getting more than that. Now the problem here is that if I put all my data in one database and then if that database, it still needs to handle everything. It's a problem. So what if I distribute the data across two databases? Let's say I take 50% data, put it in one database, take rest 50% data, put it in other database. So now instead of one database, I'm having two database each I have 50-50% of the data. Now what would happen? That same instance that was handling 1000 requests per second will now get, because of 50% data, it will now get 750, let's say my, the number of requests that I'm getting is 1500. Now I have to handle 1500 writes per second. So I split the data into two. So the database has limit of 1000 writes per second. But now because the request that I'm getting is 1500 writes per second,"
+    },
+    {
+      "start_seconds": 250,
+      "end_seconds": 310,
+      "start_timestamp": "00:04:10",
+      "end_timestamp": "00:05:10",
+      "text": "is 1500. Now I have to handle 1500 writes per second. So I split the data into two. So the database has limit of 1000 writes per second. But now because the request that I'm getting is 1500 writes per second, 50% data split implies that first database can and like would get 750 writes per second, second database could handle could get 750 writes per second. But their capacity is 1000, 1000. You are very happy with it. So you are able to handle with horizontal scaling, you are now able to handle the number of requests which are more than what you could handle with vertical scaling. With vertical scaling you could handle at a max 1000. But now because you split the data to a you are now able to handle 1500 and it can go beyond, it can go till 2000 because each database is limit of 1000 writes per second. You have two database. So the total number of requests you can handle is 2000 writes per second. So 1500 writes per second is nothing because your limit is 2000. So you"
+    },
+    {
+      "start_seconds": 300,
+      "end_seconds": 360,
+      "start_timestamp": "00:05:00",
+      "end_timestamp": "00:06:00",
+      "text": "handle 1500 and it can go beyond, it can go till 2000 because each database is limit of 1000 writes per second. You have two database. So the total number of requests you can handle is 2000 writes per second. So 1500 writes per second is nothing because your limit is 2000. So you are able to handle the load that's the beauty of horizontal scaling. And this is what you do to horizontally scale your database. Now this is what we call sharding and partitioning. Here what we did is we partitioned the data, split it 50% put it on two different shards. So each database server where a partition of data or a partition data is served is called a shard. And the data is quote unquote partition. It's a very oversimplification if I may put it but you get the idea that a data is partitioned multiple data servers or multiple database servers is a shard. So overall you can think of it like that that a database is sharded while the data is partitioned. So when you say I have"
+    },
+    {
+      "start_seconds": 350,
+      "end_seconds": 410,
+      "start_timestamp": "00:05:50",
+      "end_timestamp": "00:06:50",
+      "text": "partitioned multiple data servers or multiple database servers is a shard. So overall you can think of it like that that a database is sharded while the data is partitioned. So when you say I have multiple shards implies I have multiple database servers. And when someone says I have my data partitioned it means the data is split maybe stored in the same server maybe stored in different servers that's it's just more about data being partitioned. It doesn't say anything about where it is served. Right. Okay. Now let's go deeper into partitioning. Now let's say I have 100 GB of data which I'm partitioning in size partitions. Right. Some strategy are played and I want to partition it in five partition. First partition is 30 GB. Second partition is 10 GB. Third partition is 30 GB than 20 GB. Then 10 GB. Now these are five mutually exclusive partitions of my 100 GB data. Now what I can do is I can choose to store this partitions across two shards. And I can say hey A and C partition"
+    },
+    {
+      "start_seconds": 400,
+      "end_seconds": 460,
+      "start_timestamp": "00:06:40",
+      "end_timestamp": "00:07:40",
+      "text": "than 20 GB. Then 10 GB. Now these are five mutually exclusive partitions of my 100 GB data. Now what I can do is I can choose to store this partitions across two shards. And I can say hey A and C partition will live on shard one while B, D and E will live on shard two. It's my logic. And I can keep the partition wherever I want in whichever shard I want. So long as my API server knows that if I'm getting request for this key or this data which is part of this partition which means it would be part of this shard. So long as my API server knows how to route the request to the corresponding shard I'm all good. Right. Which is what your logic with the API server should be. In the previous video we saw that example. Right. And I hope you implemented the exercise that I said that's exactly what we are trying to do over here. So you had we partitioned with the data and we are now splitting it or distributing it across multiple shards. Right. Now how we distributed it's just like I just took"
+    },
+    {
+      "start_seconds": 450,
+      "end_seconds": 510,
+      "start_timestamp": "00:07:30",
+      "end_timestamp": "00:08:30",
+      "text": "we saw that example. Right. And I hope you implemented the exercise that I said that's exactly what we are trying to do over here. So you had we partitioned with the data and we are now splitting it or distributing it across multiple shards. Right. Now how we distributed it's just like I just took a random example to distribute it here. I tried to distribute it almost evenly with respect to load but there is nothing specific. Now for example if one of the shards gets hard I can just take that partition and move to other shard that's load balancing that we're talking about. Right. But this is the idea. This is the idea of sharding multiple databases and partitioning splitting the data into mutually exclusive subsets. Okay. Now how do you partition the data? Partitioning of data can be done in two ways. Vertical partitioning, horizontal partitioning. Vertical partitioning or sorry let's say horizontal partitioning is the most common way to do it. Horizontal partitioning says that hey within one table or within one document or sorry within one collection within one table I can pick"
+    },
+    {
+      "start_seconds": 500,
+      "end_seconds": 560,
+      "start_timestamp": "00:08:20",
+      "end_timestamp": "00:09:20",
+      "text": "in two ways. Vertical partitioning, horizontal partitioning. Vertical partitioning or sorry let's say horizontal partitioning is the most common way to do it. Horizontal partitioning says that hey within one table or within one document or sorry within one collection within one table I can pick some rows put into one database pick other rows put it to other database. So that is horizontal partitioning. You are not splitting between or you are not splitting the data like you are not splitting the row. You are rather taking a bunch of rows moving to one database taking other rows moving to other database. This is horizontal partition you are slicing it horizontally. Right. Then example of vertical partitioning is where you say that hey I want to have these tables in one database and these other tables in other database. This is example of vertical partitioning. You are not slicing it horizontally but vertically. You may choose that hey this three tables goes to first first DB this other three tables goes to second DB. So you are partitioning it vertically."
+    },
+    {
+      "start_seconds": 550,
+      "end_seconds": 610,
+      "start_timestamp": "00:09:10",
+      "end_timestamp": "00:10:10",
+      "text": "You are not slicing it horizontally but vertically. You may choose that hey this three tables goes to first first DB this other three tables goes to second DB. So you are partitioning it vertically. There is and depending on use case you would pick one over other horizontal partitioning to be honest is very common. Vertical partitioning is an example of monolith to microservices. If they are bus words take some time you don't need to know about it right away just make a note of it by the end of this course you would have an idea on what I am talking about right but just absorb those things at the moment right. This is about partitioning vertical partitioning horizontal partitioning. Now let's look at all possible cases right. What happens when you partition the date when let's say I what I did is I just took like no like ingenious stuff right so 00111011 well I think I did. So let's say I have partitioning on this axis no yes I have sharding on I have sharding on this axis no yes. So when I am not partitioning I am not partitioning and not"
+    },
+    {
+      "start_seconds": 600,
+      "end_seconds": 660,
+      "start_timestamp": "00:10:00",
+      "end_timestamp": "00:11:00",
+      "text": "well I think I did. So let's say I have partitioning on this axis no yes I have sharding on I have sharding on this axis no yes. So when I am not partitioning I am not partitioning and not sharding the data it means that I just have one database server in which I am having one data it's like your standard monolith everything is there in one database you are not doing anything with it every request goes to that so you are neither partitioning nor sharding the data it means it's your monolith everything goes to that one thing to get handed right. Now let's say you are not sharding but you are partitioning the data which means what you are doing is your data within that database you are creating two databases like within that one database server you are creating two databases to have each individual partition of data for example why you do that let me start with that. So let's say you have your MySQL server you did a create database let's say you are running two microservices first is authentication second is profile right. So what you did you did a create"
+    },
+    {
+      "start_seconds": 650,
+      "end_seconds": 710,
+      "start_timestamp": "00:10:50",
+      "end_timestamp": "00:11:50",
+      "text": "to have each individual partition of data for example why you do that let me start with that. So let's say you have your MySQL server you did a create database let's say you are running two microservices first is authentication second is profile right. So what you did you did a create database authentication create database profile this authentication database that you created is one partition and the profile database you created within that same MySQL server is other partition that is not sharding but you are partitioning and so both of the in both exclusive subsets of data are still lying within the same database server that is no part that is no sharding but partition data okay now let's talk about when you have sharded and partitioned the data which means what you are doing is you are now having to the authentication and profile that we talked about now imagine you took that authentication database and move it into different database server well profile database"
+    },
+    {
+      "start_seconds": 700,
+      "end_seconds": 760,
+      "start_timestamp": "00:11:40",
+      "end_timestamp": "00:12:40",
+      "text": "okay now let's talk about when you have sharded and partitioned the data which means what you are doing is you are now having to the authentication and profile that we talked about now imagine you took that authentication database and move it into different database server well profile database is another database server you have partitioned the data and put into two different databases this is like classic microservice you have authentication microservice you have profile microservice now you would say keep it but we just put it in the same database earlier you didn't have enough traffic but you still wanted to be future proof so that's why you created two different databases within the same database server serving that same request right but now you have money right let's say you got funding you have money you can spin up another database you keep authentication over here and part and profile over here and now it would be able to handle good enough skill each one of them independently now so for scaling when you have money you to this part right so partitioning and sharding both guesses this now one case one very interesting case that pending that is pending is what if you don't"
+    },
+    {
+      "start_seconds": 750,
+      "end_seconds": 810,
+      "start_timestamp": "00:12:30",
+      "end_timestamp": "00:13:30",
+      "text": "profile over here and now it would be able to handle good enough skill each one of them independently now so for scaling when you have money you to this part right so partitioning and sharding both guesses this now one case one very interesting case that pending that is pending is what if you don't partition the data but you shard it so which means that you are not splitting the data either horizontally or vertically but you are using multiple database servers where would you need it read replica so you have the same data a present across two databases this is like a classic read replica this is how you scale reads right so no partitioning but sharding is an example of read replica right so this is what partitioning and sharding is all about now let's end is with understanding the advantages and disadvantages of sharding so advantages of sharding is you handle large reads and rights we saw that right vertical scaling handle limit we could only handle 1000 writes per second but because we sharded we could now handle 2000 writes per second but our limit was 1000 and we were good enough to handle that much of load second we increase the overall storage capacity"
+    },
+    {
+      "start_seconds": 800,
+      "end_seconds": 860,
+      "start_timestamp": "00:13:20",
+      "end_timestamp": "00:14:20",
+      "text": "we saw that right vertical scaling handle limit we could only handle 1000 writes per second but because we sharded we could now handle 2000 writes per second but our limit was 1000 and we were good enough to handle that much of load second we increase the overall storage capacity right and we have very high availability because if one of them goes down as steam is at least our system is at this partially functional right but this advantage is you see how operationally complex it got having multiple shards having the routing logic to where to go to now you cannot make cross short queries because cross short queries are very expensive imagine you writing a database transition spanning these two totally different databases that would slow things down you would not have consistency it's becomes very messy you need to go to distributed transactions and whatnot people typically refrain unless there is a very high need of having cross shard queries then like people try to minimize doing cross shard queries they have shards but in most cases the way data is sharded or rather the way data is partitioned is such that they would never have to make"
+    },
+    {
+      "start_seconds": 850,
+      "end_seconds": 909,
+      "start_timestamp": "00:14:10",
+      "end_timestamp": "00:15:09",
+      "text": "like people try to minimize doing cross shard queries they have shards but in most cases the way data is sharded or rather the way data is partitioned is such that they would never have to make cross shard queries this is how typically senior engineers decide on what parameter should be shard the database or should be partition the data we try to minimize cross shard queries that's the heart and soul of any distributed database design as soon as you want to do cross shard queries you will definitely see a huge drop in performance you would see distributed transaction messiness your code would become ugly your system would be prone to so many failures which is why when you shard the database you would always try to minimize the amount of queries you would have to make cross shard right this is the high level overview of sharding and partitioning so yeah I hope you found it interesting hope you found it amazing that's it for this one I'll see in the next one thanks a ton"
+    },
+    {
+      "start_seconds": 900,
+      "end_seconds": 909,
+      "start_timestamp": "00:15:00",
+      "end_timestamp": "00:15:09",
+      "text": "to make cross shard right this is the high level overview of sharding and partitioning so yeah I hope you found it interesting hope you found it amazing that's it for this one I'll see in the next one thanks a ton"
+    }
+  ]
+}

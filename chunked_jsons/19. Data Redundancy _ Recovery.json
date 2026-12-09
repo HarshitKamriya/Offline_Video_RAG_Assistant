@@ -1,0 +1,84 @@
+{
+  "source_file": "19. Data Redundancy _ Recovery.json",
+  "window_seconds": 60,
+  "overlap_seconds": 10,
+  "chunks": [
+    {
+      "start_seconds": 0,
+      "end_seconds": 60,
+      "start_timestamp": "00:00:00",
+      "end_timestamp": "00:01:00",
+      "text": "So, when it comes to resiliency, one of the most important things to worry about is data redundancy and recovery. So, in most cases, API servers are stateless, which means that a lot of API servers are put behind a load balancer, request can go to any one of them, right? And even if one of the API servers goes down, it's fine. Other API servers can handle the request. Only the request that are in transit are affected, right? So, this is very simple when it comes to stateless API servers. But what about databases? Databases are state full because they hold the data. If the database goes down, in most cases, it is a complete outage. The worst thing that would happen is if your database crashes, such that you are discratched and you have loss of data. A good system, whenever you design, always takes care of this catastrophic situation that you have, that hey, I don't have data anymore."
+    },
+    {
+      "start_seconds": 50,
+      "end_seconds": 110,
+      "start_timestamp": "00:00:50",
+      "end_timestamp": "00:01:50",
+      "text": "The worst thing that would happen is if your database crashes, such that you are discratched and you have loss of data. A good system, whenever you design, always takes care of this catastrophic situation that you have, that hey, I don't have data anymore. What do you do with that? So, you just cannot say, oh my god, my data is crashed. I don't have any data back up with me. So, there are ways to solve it. Always remember, whenever it's about data, like whenever you'd want to make your data side of things resilient, first thing that should come to your mind is redundancy. Can I make my data redundant? When you make your data redundant, basically creating multiple copies of your data. Once you make your data redundant or create multiple copies of your data, it helps you recover your database to last known good point. Right? And that's really important. And this one will talk about data redundancy and multiple ways to achieve that. First thing, redundancy can be implemented. So, here when I say redundancy, it is redundancy of data. Now, redundancy can be implemented at multiple levels."
+    },
+    {
+      "start_seconds": 100,
+      "end_seconds": 160,
+      "start_timestamp": "00:01:40",
+      "end_timestamp": "00:02:40",
+      "text": "And this one will talk about data redundancy and multiple ways to achieve that. First thing, redundancy can be implemented. So, here when I say redundancy, it is redundancy of data. Now, redundancy can be implemented at multiple levels. For example, role level or document level. So, if you're having my SQL DB, you can replicate rows across databases. Right? Or you can say, I'll replicate tables like you dump the table and create different tables. Right? You dump the database, create other database. Right? So, redundancy, it's up to you at what level you'd want to create. Right? We'll start with simple and then make things complicated. So, let's start with the first one. Back up and restore. Right? This is the first way to prepare yourself for an outage or for a massive catastrophic situation. Right? So, what you do? You do daily incremental backup of data. For example, you do a complete backup once and whatever changes have been made in one day, you dump it. You dump it. And for every day, you repeat this."
+    },
+    {
+      "start_seconds": 150,
+      "end_seconds": 210,
+      "start_timestamp": "00:02:30",
+      "end_timestamp": "00:03:30",
+      "text": "You do daily incremental backup of data. For example, you do a complete backup once and whatever changes have been made in one day, you dump it. You dump it. And for every day, you repeat this. Right? This is your daily backup of data, which means in case there is a catastrophic situation, today, you would have your data up until yesterday. It's better to have some data rather than nothing. Right? So, you can restore it to your yesterday's point and you still have something around your business or your product up and running. Second, is you do weekly complete backups of your database. So, every week, let's say every Sunday, you run a complete backup of your database no matter what. Right? So, even if some of your incremental things are incorrect, inconsistent, what not, a complete backup would ensure that you have some good point to go to. Right? You can restore that point and have your business up and running. Third, is more important, where you store one copy across region for disaster recovery."
+    },
+    {
+      "start_seconds": 200,
+      "end_seconds": 260,
+      "start_timestamp": "00:03:20",
+      "end_timestamp": "00:04:20",
+      "text": "backup would ensure that you have some good point to go to. Right? You can restore that point and have your business up and running. Third, is more important, where you store one copy across region for disaster recovery. Now, national calamities happen. What is the worst thing that would happen? Let's say an entire data center submerged under water and everything is gone. There is a major disaster that has happened where your data center was posted. You cannot say, hey, my business cannot function. Right? Which is where you store one copy of your data across data center. It's your responsibility to do, let's say, weekly copy of that data. Because you have data across data center, even if one data center is complete down, you have your data at other place and now you can serve it. Because that's what I say. Data is stateful. APIs are worse at typically. Stateless. So, you can spin up APIs as easily, but data is the oil. Right? You don't want to lose that. Right? When everything goes wrong, you can always resort to the last backup and just get things up"
+    },
+    {
+      "start_seconds": 250,
+      "end_seconds": 310,
+      "start_timestamp": "00:04:10",
+      "end_timestamp": "00:05:10",
+      "text": "So, you can spin up APIs as easily, but data is the oil. Right? You don't want to lose that. Right? When everything goes wrong, you can always resort to the last backup and just get things up and running. It's one of the easiest way to get things done. Right? Now, this was one time kind of backup. Right? But there is another concept called continuous redundancy. So, here what you do is you don't just do backups, like complete backups of database or daily backups of database. Here you are actively maintaining two copies of your data. You'll say, but how do I maintain it? A way to do it, setup the replica of your database. Right? So, you have your master node. You have your replica node. If master node goes down, data disk crashes, you have your replica there that can serve it. I'm not talking about normal outages. I'm talking about database crash. I'm talking about disk crashing. Right? You cannot just say, I don't have any data backup per se. Right? So, in case of continuous redundancy, what you are doing is you are ensuring that your"
+    },
+    {
+      "start_seconds": 300,
+      "end_seconds": 360,
+      "start_timestamp": "00:05:00",
+      "end_timestamp": "00:06:00",
+      "text": "I'm talking about disk crashing. Right? You cannot just say, I don't have any data backup per se. Right? So, in case of continuous redundancy, what you are doing is you are ensuring that your data is continuously getting duplicated in another database. Right? It's still not preventing from disaster. Disaster recovery we talked about last point. This is about continuous redundancy that if your database crashes, the disk of this database crashes, you have other database to resort to. Right? You can just quickly spin up, like make this replica the master and start serving the data. Right? So, you have to ensure continuous redundancy. But now how does this data or how the data goes to replica? Two ways to do it. Either you do it asynchronously where your replication is set up between your database and it is asynchronously copied. Or you can have rights going to two databases. One to main, one to replica."
+    },
+    {
+      "start_seconds": 350,
+      "end_seconds": 410,
+      "start_timestamp": "00:05:50",
+      "end_timestamp": "00:06:50",
+      "text": "Either you do it asynchronously where your replication is set up between your database and it is asynchronously copied. Or you can have rights going to two databases. One to main, one to replica. Either way, the idea is to have real-time duplicate copies of your data. So, you don't miss out on anything. Right? And this depends. One data is more critical than other. So, more critical data is typically done continuous redundancy. Less critical data is typically packed up periodically. Right? And this is how you think of redundancy. Just one point to cover on that. The replica that we think of over here is a stand-by machine. It may not be serving any user and traffic. All it is doing is it is just one standalone copy of your data, which is continuously in sync with the master. That's it. It is not serving any read request, any write request, nothing. All it's job is to ensure that there is another copy of data somewhere."
+    },
+    {
+      "start_seconds": 400,
+      "end_seconds": 460,
+      "start_timestamp": "00:06:40",
+      "end_timestamp": "00:07:40",
+      "text": "All it is doing is it is just one standalone copy of your data, which is continuously in sync with the master. That's it. It is not serving any read request, any write request, nothing. All it's job is to ensure that there is another copy of data somewhere. Right? So, in case this goes down, this can take a place. When I say go down, it's complete crash. So, you don't lose lose out on anything. And your business continues to function. Right? Okay. Now, as part of exercise, what I want all of you to do is set up replication between two my SQL servers. That's it. You need to know how to configure, how to spin up one database, pin up another database, make another database, follow the first database. You make the right, you see the right happening on another database automatically. Do that. Set up the asynchronous replication. Second, see how you can back up a MySQL DP. Third, from that backup, see how you can restore the database. When you do this practically, when you do these things hands on, you would know much deeper on what are the challenges that would come in. You would know exactly what you need to do when you're setting up disaster recovery for"
+    },
+    {
+      "start_seconds": 450,
+      "end_seconds": 506,
+      "start_timestamp": "00:07:30",
+      "end_timestamp": "00:08:26",
+      "text": "Third, from that backup, see how you can restore the database. When you do this practically, when you do these things hands on, you would know much deeper on what are the challenges that would come in. You would know exactly what you need to do when you're setting up disaster recovery for your organization. When you're building actual practical production grade system, these are really the things that you should be looking out for. Because this is what it's ensuring that your business continues no matter what. Right? So, please get this thing done. Implement is have fun while implementing it. You'll have literally not even saying it, not even exaggerating it. The first time when I did it, I was so happy to understand how replication works, kind of command that I would have to fire, how to backup DP, how to restore to the last checkpoint and whatnot. I really had quite some fun doing it. I highly recommend you to do that. Right? That's all what I wanted to cover in this one. I hope you found it interesting. Hope you found it amazing. I'll see you in the next one. Thanks for time."
+    },
+    {
+      "start_seconds": 500,
+      "end_seconds": 506,
+      "start_timestamp": "00:08:20",
+      "end_timestamp": "00:08:26",
+      "text": "Right? That's all what I wanted to cover in this one. I hope you found it interesting. Hope you found it amazing. I'll see you in the next one. Thanks for time."
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "source_file": "12. Populating and scaling a cache.json",
+  "window_seconds": 60,
+  "overlap_seconds": 10,
+  "chunks": [
+    {
+      "start_seconds": 0,
+      "end_seconds": 60,
+      "start_timestamp": "00:00:00",
+      "end_timestamp": "00:01:00",
+      "text": "So now that we understand what caching is, let's understand how to populate a cache. So cache typically sits between your API and your database. There is no hard and fast rule per say, but cache typically sits there logically. Physically it may be anywhere, but logically that's where it sits. Now when you have an API server and a database and a cache, the flow goes like this. User makes a call to APIs server. API server checks the cache. If it has the data, it sends back. If not, your API server talks to database, gets the data, pushes it into the cache, then returns to the user. This is one most popular way of populating the cache. It's called lazy population. So we are not eagerly putting data into the cache. Instead, we are letting a request come, it having a cache miss, which means I could not"
+    },
+    {
+      "start_seconds": 50,
+      "end_seconds": 110,
+      "start_timestamp": "00:00:50",
+      "end_timestamp": "00:01:50",
+      "text": "It's called lazy population. So we are not eagerly putting data into the cache. Instead, we are letting a request come, it having a cache miss, which means I could not find it in the cache, then we are going to database and populating the cache. This is lazy population. That's the idea behind lazy. And it is most common way of doing it because here, it's called lazy because you are not proactively pushing data into the cache. You are only, so your cache will only contain the data for which any request came in. I will say, oh, but if I get requests for everything, will my cache contain all the data? Not really, because whenever you set something into the cache, you would always set an expiry to it. Let's say five minutes, 10 minutes, 20 minutes depending on the use case that you have. But what is expiry ensures is when that time comes in. So if let's say you set a particular key, with expiration of five minutes, once that five minutes ends, that key is automatically deleted from the cache, which means that you would"
+    },
+    {
+      "start_seconds": 100,
+      "end_seconds": 160,
+      "start_timestamp": "00:01:40",
+      "end_timestamp": "00:02:40",
+      "text": "But what is expiry ensures is when that time comes in. So if let's say you set a particular key, with expiration of five minutes, once that five minutes ends, that key is automatically deleted from the cache, which means that you would not have entering the cache that is never hit again. It would eventually be automatically deleted from the cache, reducing the memory footprint of your cache. This is really important because if you set something into the cache with no expiry at all, that key that data would be lying there forever. And you don't want that. So that's a classic example of memory leak, right? Because your RAM of your machine is bounded, which means that because it is bounded, you feel that up. You would not be able to accommodate more data into it. So that is where it is always better that whenever you set something into the cache, in respect of how you're publishing it, you always set some expiry to it, right? Okay, a practical example of lazy population, caching the blogs."
+    },
+    {
+      "start_seconds": 150,
+      "end_seconds": 210,
+      "start_timestamp": "00:02:30",
+      "end_timestamp": "00:03:30",
+      "text": "So that is where it is always better that whenever you set something into the cache, in respect of how you're publishing it, you always set some expiry to it, right? Okay, a practical example of lazy population, caching the blogs. So let's say you're building a blogging application. In order to fetch a blog detail, what you need is you would be joining three or four tables, blogs, tables, author table, tags, table and whatnot. So for a given blog ID, when I'm creating this blog object, this is an expensive process, right? You have to join four or five tables, which is expensive thing. You do a disk I or read this and send it back to the user, right? But when you're compiling this JSON, what if you store the JSON that you just created in the cache as a blog details? So blog ID, in detail, you send, you store the actual JSON thing. Now what happens? The subsequent request that comes in goes to the cache, finds the exact same JSON object that you have to return and you just return it to the user. There is no need of expensive DB computation at all. So caching blog is a really common place, a really good place where you do lazy population."
+    },
+    {
+      "start_seconds": 200,
+      "end_seconds": 260,
+      "start_timestamp": "00:03:20",
+      "end_timestamp": "00:04:20",
+      "text": "The subsequent request that comes in goes to the cache, finds the exact same JSON object that you have to return and you just return it to the user. There is no need of expensive DB computation at all. So caching blog is a really common place, a really good place where you do lazy population. And you store data into the cache, which is pre-computer. Now your request comes in, goes to cache, gets it back, sets it back to the user. It's very simple, right? Now contrary to this lazy population, and it is the most popular way to populate a cache, other way to do it is eager population. Now eager population is where you are proactively trying to push into the cache. Now there are two ways to do eager population. First is when you are getting a right for your database or for your system, you are not just writing to your database. You are making two rights. One to the database, one to the cache. You are proactively pushing it into the cache. Now why, now where would you need it? Let's take a very practical example. Let's say you are building a cricket score website, something like Crick-in-for-crick-bus."
+    },
+    {
+      "start_seconds": 250,
+      "end_seconds": 310,
+      "start_timestamp": "00:04:10",
+      "end_timestamp": "00:05:10",
+      "text": "You are proactively pushing it into the cache. Now why, now where would you need it? Let's take a very practical example. Let's say you are building a cricket score website, something like Crick-in-for-crick-bus. When cricket matches happening live, there are thousands of users reading that cricket commentary. When they are reading that cricket commentary, what would happen is you need to sustain a high amount of read load. So what you do, you put a cache in between and you let this cache serve all the reads. Now what happens is when the score gets updated, when commentator updates the score, you typically think of updating it in the database. Let's say you only update it in my sequence. That's your private database, you update it. And now what you are doing is you are relying on this eviction to happen or expiration to happen in the cache. Then only it would have a cache miss, go to the database, fetch the credit score and send it to the cache. This is where the problem is. Because now it would happen is the score got updated, but you are waiting for the key to"
+    },
+    {
+      "start_seconds": 300,
+      "end_seconds": 360,
+      "start_timestamp": "00:05:00",
+      "end_timestamp": "00:06:00",
+      "text": "happen in the cache. Then only it would have a cache miss, go to the database, fetch the credit score and send it to the cache. This is where the problem is. Because now it would happen is the score got updated, but you are waiting for the key to expire, then only you would update the score. But a better experience would be that when you are writing to the database, you proactively write to cache as well. So that the people who are watching the cricket commentary or the reading the cricket commentary gets the updated score right away. You are not waiting for key to expire, you are proactively updating the cache. So next read request comes in, your cache already has a data because an API server is actually writing at both places at the same time. This is eager population, one way of doing it, where your API server itself is proactively writing to database as well as cache. Second way is where you proactively push the data into the cache. It may not be that your API server itself is writing at two places, but it's more about"
+    },
+    {
+      "start_seconds": 350,
+      "end_seconds": 410,
+      "start_timestamp": "00:05:50",
+      "end_timestamp": "00:06:50",
+      "text": "writing to database as well as cache. Second way is where you proactively push the data into the cache. It may not be that your API server itself is writing at two places, but it's more about the day. If a tweet is made by a very popular person, let me proactively push the data into the cache. It's not that your API server is writing things in one shot at two places, but more about let's say a synchronous way of doing it. Let's say you know that a popular person tweeted about something, now that tweet is definitely going to go viral. So you are proactively put a get into the cache, not everything, but something that you need you are proactively pushing it into the cache. You saw trend of a video or one more example, let me give you one more example to understand it better. Let's say you are YouTube and you have a trending page right now. When you have a trending page, you know or other let's say you have a recommendation thing. So when you do when you open you see a bunch of recommended videos correct."
+    },
+    {
+      "start_seconds": 400,
+      "end_seconds": 460,
+      "start_timestamp": "00:06:40",
+      "end_timestamp": "00:07:40",
+      "text": "Let's say you are YouTube and you have a trending page right now. When you have a trending page, you know or other let's say you have a recommendation thing. So when you do when you open you see a bunch of recommended videos correct. For recommended videos that you see, the video which is being thrown at people in the recommendation feed are very likely to be accessed because you're showing it as the first thing on YouTube. Right? So people will click on it. So now when you know that you are pushing this thing to everyone in recommendation feed of a lot of people, you can prove it is not a recently published video. It is an old video. It's a two year old video, but right now your recommendation engine is pushing it into other people's feed. So now what you do is you proactively cache the video metadata in your cache. This way what happens is you would not have cache misses and all. You know that this is something that I am pushing and everyone would be reading it. You proactively push it to the cache. It's not something that is done immediately, which is why in this approach where you're"
+    },
+    {
+      "start_seconds": 450,
+      "end_seconds": 510,
+      "start_timestamp": "00:07:30",
+      "end_timestamp": "00:08:30",
+      "text": "This way what happens is you would not have cache misses and all. You know that this is something that I am pushing and everyone would be reading it. You proactively push it to the cache. It's not something that is done immediately, which is why in this approach where you're talking about life score, your rights are happening at two places in a day, we are not a cache. In the second one, you know that this is going to be accessed very frequently in the coming time. You are proactively pushing it. It may be something which was published a long time back. But then you are still caching it because now you know that because you would be putting this video in recommendation feed of a lot of users, it is very likely to be accessed. That's why you are proactively pushing data into the cache. So these are two ways to do eager population. So we saw lazy population, the most popular way. Eager population we saw two approaches where your EPSR rights are two places and another one where you are proactively pushing data into the cache because you know that this is something that would be going to be accessed frequently in the near time. Okay."
+    },
+    {
+      "start_seconds": 500,
+      "end_seconds": 560,
+      "start_timestamp": "00:08:20",
+      "end_timestamp": "00:09:20",
+      "text": "Eager population we saw two approaches where your EPSR rights are two places and another one where you are proactively pushing data into the cache because you know that this is something that would be going to be accessed frequently in the near time. Okay. Now let's that was all about populating the cache. Now let's talk about how to scale a cache. Cache is very similar to a normal database. So the scaling technique of a cache is very similar to scaling technique of a database. So we start with what? Vertical scaling? That hey, if I want to cache more data, let me put more RAM, more disk, more CPU into my cache. So you vertically scale a database similar to how we scale normal databases. Persistence database, same thing goes over here. Second is read replicas. Exactly how read replicas work in databases. Same thing or cache. No difference. That when your cache is read heavy where you are making a lot of read requests, one node is not enough to do it. You have a master replica setup, right? And API server knows the address of both. So API server depending on the request can send it to the replica or can send it to master."
+    },
+    {
+      "start_seconds": 550,
+      "end_seconds": 610,
+      "start_timestamp": "00:09:10",
+      "end_timestamp": "00:10:10",
+      "text": "That when your cache is read heavy where you are making a lot of read requests, one node is not enough to do it. You have a master replica setup, right? And API server knows the address of both. So API server depending on the request can send it to the replica or can send it to master. Right? The data is replicated across multiple nodes. And third, when this goes beyond that, that you have huge amount of data to cache. That's where you go for distributed cache or you go for sharding where what we do is instead of having one cache, we have multiple caches each handling mutually exclusive subset of data. Right? And the way your sharded databases work, exactly the same way your sharded cache work. Your API server knows the address of all three. It has some logic through which it is routing the request to the corresponding chart. Maybe hash based routing, maybe range based routing and it would just populate the data or access the data from that particular shard. And each shard may inter have replicas, right? Similar to how your database works. And so whatever we looked into talking about scaling a database holds true for scaling a"
+    },
+    {
+      "start_seconds": 600,
+      "end_seconds": 630,
+      "start_timestamp": "00:10:00",
+      "end_timestamp": "00:10:30",
+      "text": "or access the data from that particular shard. And each shard may inter have replicas, right? Similar to how your database works. And so whatever we looked into talking about scaling a database holds true for scaling a cache because caches and databases are not very different. Caches are just faster databases if I have put it there. Right? And that's all. That's all what I wanted to cover about populating and scaling a cache. So I hope you found it interesting. Hope you found it amusing. I'll see you in the next one. Thanks a lot."
+    }
+  ]
+}

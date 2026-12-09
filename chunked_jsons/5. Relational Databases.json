@@ -1,0 +1,175 @@
+{
+  "source_file": "5. Relational Databases.json",
+  "window_seconds": 60,
+  "overlap_seconds": 10,
+  "chunks": [
+    {
+      "start_seconds": 0,
+      "end_seconds": 60,
+      "start_timestamp": "00:00:00",
+      "end_timestamp": "00:01:00",
+      "text": "So in this one, let's talk about relational databases. Now databases in general are most critical component of any system. The way I put it is I always say database is the most brittle component of any architecture. If you know your database will have more than half the battle is one because most response buying most latencies most things that if it goes down it takes everybody with it its database. If you solve your database problem really well your system will be very stable no matter what right. So in this one let's go deeper into relational databases. Future videos will cover non relational databases and other aspects of it but today like in this one I like to spend a lot of time around relational databases and more importantly as it properties. Okay, so in relational databases data is stored and represented in rows and columns everyone"
+    },
+    {
+      "start_seconds": 50,
+      "end_seconds": 110,
+      "start_timestamp": "00:00:50",
+      "end_timestamp": "00:01:50",
+      "text": "Future videos will cover non relational databases and other aspects of it but today like in this one I like to spend a lot of time around relational databases and more importantly as it properties. Okay, so in relational databases data is stored and represented in rows and columns everyone knows it but now let me tell you a very interesting story. So always remember this whenever something new comes up something revolutionary comes up. It always finds its first set of application in the financial domain. So when computers were invented the first set of programs that were written were all accounting programs right. So what happened earlier people used to do accounting on sheets of papers which were literally arranged in rows and columns exactly how our Microsoft Excel or Google spreadsheet looks like exactly the same right people used to do accounting on that. So when computers came in the first set of programs that were written sold ledgers for them ledgers basically excellent spreadsheet right."
+    },
+    {
+      "start_seconds": 100,
+      "end_seconds": 160,
+      "start_timestamp": "00:01:40",
+      "end_timestamp": "00:02:40",
+      "text": "looks like exactly the same right people used to do accounting on that. So when computers came in the first set of programs that were written sold ledgers for them ledgers basically excellent spreadsheet right. So you would always find this whenever something revolutionary comes up it always finds its application in the financial domain. Let's start with that when computers came up financial problem internet came up payment systems were the were the first ones that were built bank went on banks went online the first thing databases were built to cater to those needs when blockchain came in the first set of applications were cryptocurrency doing money transfer. So you see something revolutionary comes up it would always find its first set of applications in the financial domain. So which means that when databases were first created they were created to solve the problems of financial systems. So which is where you see the way ledgers were drawn on sheet of paper were exactly how"
+    },
+    {
+      "start_seconds": 150,
+      "end_seconds": 210,
+      "start_timestamp": "00:02:30",
+      "end_timestamp": "00:03:30",
+      "text": "So which means that when databases were first created they were created to solve the problems of financial systems. So which is where you see the way ledgers were drawn on sheet of paper were exactly how our databases were modeled in rows and columns right. And given that now the information was digitized earlier it was sheets of papers that people used to do accounting in those rows and columns are now in computers in databases not get connected to internet per se right right now when the computers first came up there was no internet still isolated setup of computers had those small databases where people connected and get it done like so small networks were created not massive internet per se right. So which is where the first set of databases that were created were created for the sake of financial systems. So which is where because the hundred financial data the kind of properties also that the databases provide were related to enter that financial systems were just fine."
+    },
+    {
+      "start_seconds": 200,
+      "end_seconds": 260,
+      "start_timestamp": "00:03:20",
+      "end_timestamp": "00:04:20",
+      "text": "of financial systems. So which is where because the hundred financial data the kind of properties also that the databases provide were related to enter that financial systems were just fine. Which is where you see the day they needed data to be consistent they needed data to be durable they needed high integrity between it will cover all of them in detail right they needed constraints to ensure that they needed everything to be in one place. Which is why you see these are like very common traits of relational databases right. So we'll go into acid properties that relational databases provide and how and what each of those guarantees right and this is the heart and soul of why most people pick relational databases whenever they need quote unquote transactions right. So let me talk about it. So in relational databases we have something called as transactions transactions are atomic unit of work will cover acid in very detail in the coming sections."
+    },
+    {
+      "start_seconds": 250,
+      "end_seconds": 310,
+      "start_timestamp": "00:04:10",
+      "end_timestamp": "00:05:10",
+      "text": "So in relational databases we have something called as transactions transactions are atomic unit of work will cover acid in very detail in the coming sections. But the transactions are something that helps us build systems which are correct. They help us build applications logic which is correct no matter what the reason relational databases are famous is because they give us acid guarantees. Now names aren't fancy but that's what it says A for atomicity C for consistency I for isolation B for durability. Now let's talk about each one of them in depth. First is atomicity atomicity implies that all the statements within a transaction takes effect or none of them takes effect. So the idea is let's say in my financial system in my financial system if I were to insert data in two different tables I can wrap it in a transaction such that either both of them"
+    },
+    {
+      "start_seconds": 300,
+      "end_seconds": 360,
+      "start_timestamp": "00:05:00",
+      "end_timestamp": "00:06:00",
+      "text": "or none of them takes effect. So the idea is let's say in my financial system in my financial system if I were to insert data in two different tables I can wrap it in a transaction such that either both of them happens or none of them happens. It would never happen that I made entry in one data in one table but before I was able to write in another my system crash and I am now having an inconsistent state. This is what atomicity is all about that no matter how many statements I run in my transaction either all of them would be executed or none of them would be executed. This is atomicity and this is one of the most important features of relational databases. Even not it does not mean that non-radational databases do not provide that they are just talking about relational databases at the moment. So atomicity is one of the most critical properties of any relational databases that is out there."
+    },
+    {
+      "start_seconds": 350,
+      "end_seconds": 410,
+      "start_timestamp": "00:05:50",
+      "end_timestamp": "00:06:50",
+      "text": "Even not it does not mean that non-radational databases do not provide that they are just talking about relational databases at the moment. So atomicity is one of the most critical properties of any relational databases that is out there. Now I will give an example from a non-financial domain to make a very clear understanding of it. So let's say if I am building a social network and in social network what I want to do is I would want to whenever a user publishes a post I want to create an entry in the post table and in the statistics table I have total post I want to into a count plus plus of that for that specific user. Now I have two updates. First is insert which is changing something in the database inserting the row in the post table. Second is update where I am updating the total post of the user. Now what happens if I do not trap this in a transaction. So let's say my first statement ran and before it could execute second statement my machine"
+    },
+    {
+      "start_seconds": 400,
+      "end_seconds": 460,
+      "start_timestamp": "00:06:40",
+      "end_timestamp": "00:07:40",
+      "text": "Second is update where I am updating the total post of the user. Now what happens if I do not trap this in a transaction. So let's say my first statement ran and before it could execute second statement my machine crashed. What would happen? I would have an entry in my post table but my counts would not have been updated which means that it would say that actually this user has let's say five post but my count still says four post. So when someone goes to the profile they would say oh total four post but with scrolls would fight five post. This is inconsistency. We don't want that. We want strong consistency of data. We want atomicity that if it happens both of the statements execute either none of them does. This is what relational databases provide out of the box. You just have to wrap your statements within the transaction. So you say transaction start and then you write your statement and then you say commit. When you say commit both of them would take its effect otherwise none of them would."
+    },
+    {
+      "start_seconds": 450,
+      "end_seconds": 510,
+      "start_timestamp": "00:07:30",
+      "end_timestamp": "00:08:30",
+      "text": "You just have to wrap your statements within the transaction. So you say transaction start and then you write your statement and then you say commit. When you say commit both of them would take its effect otherwise none of them would. This is atomicity. No matter how many statements you provide either all of them take its effect or none of them take its effect. This ensures that it would never happen that one of them took effect while others did not even get chance to execute. This is a brilliant property specially for financial systems and obviously by financial systems needed because assume that you are moving or you are transferring data from A's account to B's account and amount divided from A but before it got traded to be my system crashed what would happen money just to vanished right that cannot happen that's why atomicity is very important property and relational databases through the RSA transactions provide that. Second is consistency. Now in financial system it is very important to have your data in a very consistent state which means that for example I should not be allowed to transfer money from one account"
+    },
+    {
+      "start_seconds": 500,
+      "end_seconds": 560,
+      "start_timestamp": "00:08:20",
+      "end_timestamp": "00:09:20",
+      "text": "is very important property and relational databases through the RSA transactions provide that. Second is consistency. Now in financial system it is very important to have your data in a very consistent state which means that for example I should not be allowed to transfer money from one account to another in a situation where let's say I only have 100 dollars in my account I should not be able to I should not be allowed to transfer 200 dollars to the users right to another user. Now this is consistency no matter what happens my database always moves from one consistent state to another consistent state. The way relational databases give you this is through constraints. You can define constraints on relational databases some are called check constraints some are called foreign key constraints and whatnot. So these there are many depending on your favorite database my SQL postgres or I go through the documentation and see the different kinds of constraints they provide and when you use"
+    },
+    {
+      "start_seconds": 550,
+      "end_seconds": 610,
+      "start_timestamp": "00:09:10",
+      "end_timestamp": "00:10:10",
+      "text": "called foreign key constraints and whatnot. So these there are many depending on your favorite database my SQL postgres or I go through the documentation and see the different kinds of constraints they provide and when you use them you ensure that no matter what happens your data will never go in an inconsistent state. Some examples constraints cascades and triggers. Now I'll just brief you about what cascades is so cascades are very interesting cascades suggest that if you delete a particular row you want to delete everything associated with it. For example let's say I have a foreign key relationship between two tables one is parent another is child right. If my parent got deleted let's say let me be little more specific. Let's say my parent table is user stable child table is post table right. So whenever I post this created the post is created for a particular user that this user"
+    },
+    {
+      "start_seconds": 600,
+      "end_seconds": 660,
+      "start_timestamp": "00:10:00",
+      "end_timestamp": "00:11:00",
+      "text": "If my parent got deleted let's say let me be little more specific. Let's say my parent table is user stable child table is post table right. So whenever I post this created the post is created for a particular user that this user published a post. Now if I delete my users entry one of the user's entry then all of this post for that were written by that user are now orphaned. So cascades what they do is if your parent gets deleted all the children gets automatically deleted. You don't have to write explicit delete for that but if you'd want to you can just define a cascade on cascade delete which would delete the other stuff the child when the parent gets deleted the child automatically ties off or they're deleted there. This is such a beautiful feature because what it would ensure is you don't have to make your application logic complicated you can just rely on your database because your database would do it within a transaction without you having to worry about anything right. So if you want to do something like triggers what they do is when you use specify a trigger"
+    },
+    {
+      "start_seconds": 650,
+      "end_seconds": 710,
+      "start_timestamp": "00:10:50",
+      "end_timestamp": "00:11:50",
+      "text": "your application logic complicated you can just rely on your database because your database would do it within a transaction without you having to worry about anything right. So if you want to do something like triggers what they do is when you use specify a trigger that on update trigger this and on trigger specify what you need to do when something else happens you can invoke a function you can write a sequence statement at a when a particular entry gets updated update this particular part I'll give an example live example on that. Then whenever I create an entry in the post table I want to do countless plus you can also implement this with triggers you can also wrap it in a transaction with typically prefer wrapping it in a transaction because it's your business logic you have under control otherwise when you write triggers it's very much specific to databases right. So people typically prefer writing transactions and putting those business logic there rather than triggers but you should know what constraints are what cascades are and what triggers are in case you are unaware just go ahead and implement prototype it you'll have much deeper understanding but this is exactly what I've explained and this is what happens behind the scenes"
+    },
+    {
+      "start_seconds": 700,
+      "end_seconds": 760,
+      "start_timestamp": "00:11:40",
+      "end_timestamp": "00:12:40",
+      "text": "than triggers but you should know what constraints are what cascades are and what triggers are in case you are unaware just go ahead and implement prototype it you'll have much deeper understanding but this is exactly what I've explained and this is what happens behind the scenes okay now here is this is what consistency was all about now next is durability imagine in financial system you cannot just say hey my data just finished you cannot do that right because this is where when you say that hey this transaction is coated committed no matter what happens no matter if your machine crashes so long as your disk is there your data should be durable your data should not get deleted or sorry your data should not just vanish out of the blue right your transaction when your transaction commits your changes should outlive the outage durability is one of the most important feature of almost any database because they give you that guarantee especially"
+    },
+    {
+      "start_seconds": 750,
+      "end_seconds": 810,
+      "start_timestamp": "00:12:30",
+      "end_timestamp": "00:13:30",
+      "text": "transaction when your transaction commits your changes should outlive the outage durability is one of the most important feature of almost any database because they give you that guarantee especially when I talk about a relational database they give you this guarantee that when you commit a transaction that commit is actually being written on the disk no matter now what happens except someone just drills the hole through the disk your data would still be there this is what your abilities all about and the final one which is the most important was most interesting one is isolation so we learned about transactions right transactions you can specify multiple statements now when your relational database is running it's not that at one time only one transaction is happening at one time multiple transactions can run now when multiple transactions are executing at the same time how much of transparency of one transaction should be visible to other is defined by isolation now the"
+    },
+    {
+      "start_seconds": 800,
+      "end_seconds": 860,
+      "start_timestamp": "00:13:20",
+      "end_timestamp": "00:14:20",
+      "text": "time multiple transactions can run now when multiple transactions are executing at the same time how much of transparency of one transaction should be visible to other is defined by isolation now the worst case you will say hey when one transaction is running I should not be running any other transaction this is what serializable isolation level is all about there are three other isolation levels it's little out of scope but more than but would recommend you to just go through it just you're just to google such away but just understand this part on what isolation is all about when I say isolation it implies that how much of details of one transaction is available to other transaction right so for example if my one transition have was running this one two three four five statements my second transaction was running this three statement let's see these two are at happening at the exact same time should the changes happening in this three statement be visible in this transaction or not"
+    },
+    {
+      "start_seconds": 850,
+      "end_seconds": 910,
+      "start_timestamp": "00:14:10",
+      "end_timestamp": "00:15:10",
+      "text": "example if my one transition have was running this one two three four five statements my second transaction was running this three statement let's see these two are at happening at the exact same time should the changes happening in this three statement be visible in this transaction or not this is what isolation is all about depending on there are four isolation levels each one of them makes it more stricter than other some says it's totally there some says it's after commuter some says it's not at all and what not little out of scope little specific to database but you'll get a idea the idea of isolation level over here is purely purely how much of transparency from these statements of this one transaction be there on this other transaction right this is isolation so when multiple transactions run at the exact same time now how much of data of one is available to other I'll give an example just to clarify that if let's say my transaction one wrote a data"
+    },
+    {
+      "start_seconds": 900,
+      "end_seconds": 960,
+      "start_timestamp": "00:15:00",
+      "end_timestamp": "00:16:00",
+      "text": "when multiple transactions run at the exact same time now how much of data of one is available to other I'll give an example just to clarify that if let's say my transaction one wrote a data into a particular table let's say there was a table in which there was a column whose value was updated to 10 but transaction has not yet committed now the value that was updated was through this update statement now when transaction to ran and it read the value should transaction to read 10 but if transaction one is not yet committed and transaction to read 10 that transaction to becomes inconsistent right so you can configure this I these are isolation levels F I I these are isolation levels and how much of isolation you want transaction one to be from transaction to right so should you allow this 10 to be read by transaction to or not this is what our isolation level defines this is how your database arranges the transaction such that it maintains that isolation between them so"
+    },
+    {
+      "start_seconds": 950,
+      "end_seconds": 1010,
+      "start_timestamp": "00:15:50",
+      "end_timestamp": "00:16:50",
+      "text": "allow this 10 to be read by transaction to or not this is what our isolation level defines this is how your database arranges the transaction such that it maintains that isolation between them so there are four very common isolation levels but databases can choose to implement others just Google search of it just Google search isolation level in relational databases you'll find a bunch of you'll find four of them four most common other databases choose to implement few here and then but I would recommend you to play around with it and see how it behaves right okay this is about isolation in most cases let me talk a little more practical in most cases you don't tune the isolation level most cases you go with something called as repeatable read which is fairly almost standard practice when you start your my sequels are what that is the default one that it starts with and in most cases you don't have to change it most cases right in some high throughput application"
+    },
+    {
+      "start_seconds": 1000,
+      "end_seconds": 1060,
+      "start_timestamp": "00:16:40",
+      "end_timestamp": "00:17:40",
+      "text": "practice when you start your my sequels are what that is the default one that it starts with and in most cases you don't have to change it most cases right in some high throughput application in some use cases you do change it but it's not so critical about it right you should definitely be aware of what isolation levels are just Google search away right okay so relational databases are there to answer these or are there to provide you with this four amazing guarantees atomicity consistency isolation durability right now you get this four thing when you get this four thing you choose when you pick a relational database you pick one because you want acid because that's the highlight of it right so you need to have a very detailed understanding of what acid is all about right so what I would recommend is do this exercise because theoretical knowledge"
+    },
+    {
+      "start_seconds": 1050,
+      "end_seconds": 1110,
+      "start_timestamp": "00:17:30",
+      "end_timestamp": "00:18:30",
+      "text": "because that's the highlight of it right so you need to have a very detailed understanding of what acid is all about right so what I would recommend is do this exercise because theoretical knowledge it's okay but having that hands on experience makes a lot of difference so what I would recommend is do this very three simple thing first set up a sequel database beat my sequel post where pick your favorite right create a schema for a social network like user post profile photos following stats and whatnot go in the complexities that you would want to dive deep into right and try to model relationship between them try to model constraints within them right once you do that so this would help you build an understanding on how relational databases are modeled go through Google search it you'll find some schemas you'll find something but explore it on your right go through that struggle go through that grind and understand it in depth and once you do this once you have this schema at least have your users and profile tables and users is your authentication users table and"
+    },
+    {
+      "start_seconds": 1100,
+      "end_seconds": 1160,
+      "start_timestamp": "00:18:20",
+      "end_timestamp": "00:19:20",
+      "text": "search it you'll find some schemas you'll find something but explore it on your right go through that struggle go through that grind and understand it in depth and once you do this once you have this schema at least have your users and profile tables and users is your authentication users table and profile is your detailed profile that we that we typically have now what you do to understand transactions what I would recommend is you insert the data in users and profile in one transaction and see what happens right and when you do it just when you write that transaction kill your process in between and see how your data is reacts to it right it's very fun when you do it you just have to log it to my sequel console and fire those statements start transaction insert this and then you kill your database and then see how your database reacts has like do like is any inconsistent senior data or not if there is why there is an inconsistent in data if not then you understand how transactions are working right highly highly highly highly recommend you to go through this you'll have wide effort to when you go into those implementation details of it right so yeah that is all what"
+    },
+    {
+      "start_seconds": 1150,
+      "end_seconds": 1170,
+      "start_timestamp": "00:19:10",
+      "end_timestamp": "00:19:30",
+      "text": "senior data or not if there is why there is an inconsistent in data if not then you understand how transactions are working right highly highly highly highly recommend you to go through this you'll have wide effort to when you go into those implementation details of it right so yeah that is all what I wanted to cover about relational databases and I hope you found it interesting hope you found it amazing that's it for this one I'll see in the next one thanks a"
+    }
+  ]
+}

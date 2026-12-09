@@ -1,0 +1,287 @@
+{
+  "source_file": "30. Designing Tinder Feed.json",
+  "window_seconds": 60,
+  "overlap_seconds": 10,
+  "chunks": [
+    {
+      "start_seconds": 0,
+      "end_seconds": 60,
+      "start_timestamp": "00:00:00",
+      "end_timestamp": "00:01:00",
+      "text": "So in this one, let's talk about designing Tinder feed. So for folks who don't know, Tinder is an application where you can see people around you. You can swipe left to say no and swipe right to say yes, something around that. But I guess it's very gamified way of saying that hey, I like this person. I dislike this person based on their profile. And if that other person also shows interest in you, you have a match and then you can chat and whatnot, right? Okay, while we are designing this, this is exactly what we would design. Now the motive of this system is that we would know how to play with location based data. First of all, second of all, we would learn how to keep things really efficient at scale. Right? Okay. Now the problem is it may be simple that we have to design a feed for Tinder than feature and a feature to do swipe left and swipe right. Now to give a great user experience, we need to ensure that a profile that a person has already swiped either left or right is not shown to that person again."
+    },
+    {
+      "start_seconds": 50,
+      "end_seconds": 110,
+      "start_timestamp": "00:00:50",
+      "end_timestamp": "00:01:50",
+      "text": "Now the problem is it may be simple that we have to design a feed for Tinder than feature and a feature to do swipe left and swipe right. Now to give a great user experience, we need to ensure that a profile that a person has already swiped either left or right is not shown to that person again. Because you have already said no to that person. Why do you want to show it again? Right? So these are the things that we need. Right? Okay. Now the things that like the list of profiles that we would see is the feed of Tinder. Quote unquote feed where you are seeing feed of people there and then you are doing swipe left and swipe right. Okay. So the criteria of the feed that we would go with. Now if you think about it, that the best way to build a feed in this application is because people nearby to you, you are very likely to want to meet a person who is nearest to you. Right? So the criteria of quote unquote people being in your feed should be number one proximity. The person you are trying to like the person in the feed of yours should be someone who"
+    },
+    {
+      "start_seconds": 100,
+      "end_seconds": 160,
+      "start_timestamp": "00:01:40",
+      "end_timestamp": "00:02:40",
+      "text": "people nearby to you, you are very likely to want to meet a person who is nearest to you. Right? So the criteria of quote unquote people being in your feed should be number one proximity. The person you are trying to like the person in the feed of yours should be someone who is very close to you with respect to distance. Second is you should have something in common. If there is nothing in common, there is highly unlikely, it would be highly likely that you would be swiping left to that person saying no. Right? So for Tinder business to do well, it needs more people to get matched. Right? Okay. So let's tackle each one of them one by one. First one, how do you capture proximity? How do you capture location of the users? So what we want is we want users device, basically the Tinder app to continuously emit the location data. Basically latitude and longitude for using the GPS coordinate of the device, we want it to continuously emit the latitude and longitude of the device to our backend store and we want"
+    },
+    {
+      "start_seconds": 150,
+      "end_seconds": 210,
+      "start_timestamp": "00:02:30",
+      "end_timestamp": "00:03:30",
+      "text": "So what we want is we want users device, basically the Tinder app to continuously emit the location data. Basically latitude and longitude for using the GPS coordinate of the device, we want it to continuously emit the latitude and longitude of the device to our backend store and we want to store that in the database, which means the database should support geospatial queries because that's how you would be generating the feed. Okay, these are all the people in K kilometer radius from me. These is geospatial queries that you are firing. So what you need is in order for you to fire geospatial queries, you need your database to support that kind of thing. Right? So you need a database that supports geoguaries. Case number one. Second, the database needs to be horizontally scalable. Right? But if you think it's too much data, every device emitting location every five seconds are too much data. Think about it. For a particular user, you are not tracing all the location of the user and like, hey, where this user have been. You don't want history. You want the current location of that user."
+    },
+    {
+      "start_seconds": 200,
+      "end_seconds": 260,
+      "start_timestamp": "00:03:20",
+      "end_timestamp": "00:04:20",
+      "text": "too much data. Think about it. For a particular user, you are not tracing all the location of the user and like, hey, where this user have been. You don't want history. You want the current location of that user. So what you are storing is your storing latitude and longitude, which is 32 bit and 32 bit 64 bit, which is 8 bytes. And what you're doing is you are storing that much of information for almost each user. Right? And then you're storing it in a database. So in case you have, let's say, 50 million users, it's not three bytes. It's three, four, four, three, four, that 12, 12, five, that's 60. So it would become 600. So the total size of data would be 600. Because now what you have is you have your storing latitude, which is four byte, longitude, which is four byte and a user ID, four byte, four plus four plus four 12 bytes. Let's say you have 50 million users. Right? 60, 600 MB of data."
+    },
+    {
+      "start_seconds": 250,
+      "end_seconds": 310,
+      "start_timestamp": "00:04:10",
+      "end_timestamp": "00:05:10",
+      "text": "which is four byte and a user ID, four byte, four plus four plus four 12 bytes. Let's say you have 50 million users. Right? 60, 600 MB of data. That's it. Data is not a problem. This clearly shows that data is not the problem, but you continuously firing that query, continuously date, continuously updates coming in would become the problem, which is why we need a way to shard the database. Because one node will not be, one node will be able to handle the data, but not the load that is coming in. So data is not the problem. Query load is the problem. Right? Data is that supports your special queries. We need database that can accept rights quickly. We need database that is easily shardable. We go with reddit. Reddit supports all three. Right? So which is why reddit is one of the most go to databases for almost all things your special nowadays. Right? It does this brilliant support it has. Right? Okay. So we convert on the database. So now, but now what we want is we want to accept the location from user devices."
+    },
+    {
+      "start_seconds": 300,
+      "end_seconds": 360,
+      "start_timestamp": "00:05:00",
+      "end_timestamp": "00:06:00",
+      "text": "So which is why reddit is one of the most go to databases for almost all things your special nowadays. Right? It does this brilliant support it has. Right? Okay. So we convert on the database. So now, but now what we want is we want to accept the location from user devices. So periodically user devices are emitting location. When you say emitting location, what do you mean? Or when you say emitting location? Simple periodically user makes an HTTP request in payload. It sends latitude and longitude authentication token is in header. You know which device or which user sent it. What's the latitude and longitude? You go to the database and update the entry against that user. So your key is user ID in red is what you'll have is you'll have key as user ID and value as location. Simple. Right? Okay. So every time you get periodic things about location, you go and update that corresponding entry. So the number of entries would be number of users that you have."
+    },
+    {
+      "start_seconds": 350,
+      "end_seconds": 410,
+      "start_timestamp": "00:05:50",
+      "end_timestamp": "00:06:50",
+      "text": "Simple. Right? Okay. So every time you get periodic things about location, you go and update that corresponding entry. So the number of entries would be number of users that you have. And the data that you would sort against that is equal to the location data that you will have the latitude and longitude. So 4 plus 4, 8 plus 4, 12 into 50 million users equal to 600 MB of data. Again, data is not a problem. Query load is the problem. But now you have captured proximity information that you need to generate the feed. The second thing that we need to generate the feed is common interest. Oh God. How do you find common interest of people? Simple. Authentication. Authentication. Authentication. Asking user to do social login. Sign in with waiters, I didn't with Facebook, I didn't with. Phalan and I'm gonna whatever that is. You have something. You ask for signing with something. Once you have that, you scrape the data of that user. You are requesting the permission. You are authorizing like the user will authorize you to read the profile data, which is what"
+    },
+    {
+      "start_seconds": 400,
+      "end_seconds": 460,
+      "start_timestamp": "00:06:40",
+      "end_timestamp": "00:07:40",
+      "text": "Phalan and I'm gonna whatever that is. You have something. You ask for signing with something. Once you have that, you scrape the data of that user. You are requesting the permission. You are authorizing like the user will authorize you to read the profile data, which is what happens. And you get that information. You store it in your database. That profile database that you will have. First. Second, is it Tinder? Tinder people write their own interest. They write bio, they write first name, last name and whatnot. You have that. So combine all this becomes your interest data. Or rather your profile database. So the flow would look something like this. And this is standard authentication flow where you're trying to get profile information of users as well. So what happens is user logs into the system using authentication service. The authentication DB is the one where your user name password and all these details are stored. When user authorizes you are sciences with Twitter, sciences with Facebook and whatnot. What you do is you typically take that concept, take that token, temporary token and push"
+    },
+    {
+      "start_seconds": 450,
+      "end_seconds": 510,
+      "start_timestamp": "00:07:30",
+      "end_timestamp": "00:08:30",
+      "text": "When user authorizes you are sciences with Twitter, sciences with Facebook and whatnot. What you do is you typically take that concept, take that token, temporary token and push a message to Kafka, SQS Kafka, whatever you are going to do. It doesn't matter in this case anyway because login is very infrequent activity. And then you invoke something called as end reaches. End reaches is what are services. So end reacher is the set of workers whose job is to make calls to Facebook API, Google API, Twitter API and whatnot to fetch information using the token that the user has provided. When they are authorizing. So for example, if user clicked on sign in with Facebook, you get a temporary Facebook token. You pass that token, pass that user ID to an end reacher. End reacher knows that he has got to script Facebook information about this user. It has the token. It makes API call to Facebook gets the data puts it into profile DB. This way in this profile DB, you have for each user, you have the profile information that is updated on tether."
+    },
+    {
+      "start_seconds": 500,
+      "end_seconds": 560,
+      "start_timestamp": "00:08:20",
+      "end_timestamp": "00:09:20",
+      "text": "It makes API call to Facebook gets the data puts it into profile DB. This way in this profile DB, you have for each user, you have the profile information that is updated on tether. You have Facebook scraped groups, groups, interest, movies, TV shows and whatnot, that sort of information from Google, you grab some information from Twitter, you grab some information and you're storing everything in this profile database. Now what kind of database would you choose? Let's start with that. But typically authentication you go with mySQL or Postgres, keep it really standard. But profile information because this is huge amount of data, you're storing documents and documents, it makes sense. And the access pattern is anyway key value based per se. For every user, give me the profile. You're not going to make cross-shard queries or cross-document queries per se, per that for that matter. It's mostly for this user ID, give me the profile information. That's all. So any database that you can shard in case data explodes, go ahead and use it."
+    },
+    {
+      "start_seconds": 550,
+      "end_seconds": 610,
+      "start_timestamp": "00:09:10",
+      "end_timestamp": "00:10:10",
+      "text": "for that matter. It's mostly for this user ID, give me the profile information. That's all. So any database that you can shard in case data explodes, go ahead and use it. Longer DB, TANM, any thing would work. It's not that big of a decision because it's not that huge of a data anyway. But having a debility to shard your data is good enough. And because why are we going with no SQL over here? Because the data is unstructured. Because you don't know what Twitter would send you. There is no structure, there is no unified structure for Facebook data and Twitter data that you can store it in relational DB. You may get anything. So literally when your end-reature is making API call from Facebook, whatever it got in the response, it would just store it. And then you do some processing on that to make it a little bit much standardized for your generating the feed and all. But the idea is you keep it simple. End-reature just makes a call to Facebook. Whatever it got in the response, just stores it in the profile DB. Because the data is semi-structured, kind of semi-structured, you would be requiring a"
+    },
+    {
+      "start_seconds": 600,
+      "end_seconds": 660,
+      "start_timestamp": "00:10:00",
+      "end_timestamp": "00:11:00",
+      "text": "And then you do some processing on that to make it a little bit much standardized for your generating the feed and all. But the idea is you keep it simple. End-reature just makes a call to Facebook. Whatever it got in the response, just stores it in the profile DB. Because the data is semi-structured, kind of semi-structured, you would be requiring a non-relational database like MongoDB and DynamoDB that does not enforce a schema on you. And they give you a sharding. That's why your profile DB, because it is semi-structured, you go for non-relational database. This is where you make that same decision of going for a non-relational database. We didn't go for it because of scale. We went there because of unstructuredness of data. We made a good decision. We just didn't go for it because we wanted to. We have a proper justification for that. Okay. Next step. Now that we have profile information, now that we have interest information, now that we have location information, now it's time for you to know to generate the feed. But in order for you to generate the feed, you need to know, hey, when should I generate"
+    },
+    {
+      "start_seconds": 650,
+      "end_seconds": 710,
+      "start_timestamp": "00:10:50",
+      "end_timestamp": "00:11:50",
+      "text": "Now that we have profile information, now that we have interest information, now that we have location information, now it's time for you to know to generate the feed. But in order for you to generate the feed, you need to know, hey, when should I generate the feed? Obviously, when your feed is about to exhaust. Who would know that the feed is about to exhaust? Your device would know because on device, let's say you are iterating 10 at a time, when you are about to hit that 8, your front end can make a call to your back end asking, hey, now my feed is about to exhaust, give me the data, give me text and next 10 profiles. So either your front end can do it. Otherwise you may say, oh no, let me maintain a counter on back end. Okay, I have sent this much and I'll iterate. But that is more expensive because now for every call, you have to check how many have you seen and then you pick the next 10. So it's always better. Keep things simple. It's always better that your front end application, when the feed on the device is about to exhaust, that's where it makes a call and fetches the next 10 profile."
+    },
+    {
+      "start_seconds": 700,
+      "end_seconds": 760,
+      "start_timestamp": "00:11:40",
+      "end_timestamp": "00:12:40",
+      "text": "you seen and then you pick the next 10. So it's always better. Keep things simple. It's always better that your front end application, when the feed on the device is about to exhaust, that's where it makes a call and fetches the next 10 profile. Simple, really simple. Don't over obligate. System design is simple. Trust me on that. You just need very high level of clarity where you are designing it. Right? So here what we go with, we go with your front end making an API call when the feed is about to exhaust problem solved. So now we know when we would want to make a call to the back end asking for a give me next end profile. Right? Okay. So now obviously you would have APIs, I was not giving you that, but where are the giving it to you from? From a feed database. Now feed database is where you would be having those candidate items that your feed generator generates. This is where your feed is stored. Right? Okay. If you think carefully, feed database has a potential to explode. Why? Because every person can potentially get every other person."
+    },
+    {
+      "start_seconds": 750,
+      "end_seconds": 810,
+      "start_timestamp": "00:12:30",
+      "end_timestamp": "00:13:30",
+      "text": "This is where your feed is stored. Right? Okay. If you think carefully, feed database has a potential to explode. Why? Because every person can potentially get every other person. So the worst case for every person, you have every other person, the total number of entry signal databases n cross n, which means that if you have 50 million people, 5 into 10 is to power 6. The maximum feed size, the maximum size of the day will be 5 into 10 is to power 6 into 5 to 10 is to power 6, which is 25 to 10 is to power 12. Huge number. So this has a potential to explode. So we need decent enough storage. This is where your data is can go out of hand. You will not use relational database for this. You need a database that is very heavily shardable because it is very heavily shardable. This way, even if your data grows down to be really huge, that's not a problem. You have sharded your database. And again, your access is per user. For this user, give me feed. For this user, insert this feed."
+    },
+    {
+      "start_seconds": 800,
+      "end_seconds": 860,
+      "start_timestamp": "00:13:20",
+      "end_timestamp": "00:14:20",
+      "text": "This way, even if your data grows down to be really huge, that's not a problem. You have sharded your database. And again, your access is per user. For this user, give me feed. For this user, insert this feed. You can very easily shard this database. You want this database to be shardable because your access battery is key when you paste. So first approach of storing this in the feed database, each entry, you may think of, what I can do is I can store this user, this candidate and was created at this time. This is the feed of the user. So this is the feed. I'll store a tuple, which is look something like this. Let's say we store a document based DB. Let's say MongoDBB pick. So in MongoDB, we would have three things. This is the user ID. This is the candidate user ID, which is part of your feed. And this is created ID, or sorry, created at, you will order it by creating it in descending order and start sending it to the user. Got it? Pretty straight forward feed. This is one way to do it. But now, because you're storing candidate user ID over here, a challenge is that when"
+    },
+    {
+      "start_seconds": 850,
+      "end_seconds": 910,
+      "start_timestamp": "00:14:10",
+      "end_timestamp": "00:15:10",
+      "text": "And this is created ID, or sorry, created at, you will order it by creating it in descending order and start sending it to the user. Got it? Pretty straight forward feed. This is one way to do it. But now, because you're storing candidate user ID over here, a challenge is that when you send the information on the front end, you just don't want ID, you want profile data, which means that wherever you are serving the feed to the user, every time you have to make a call to the profile service or the profile DB in real time to get the profile details about it. Now, here what you're doing is you're, although you're reducing the storage requirement of this DB, but it is requiring you to make a net of a call to storage to profile service and get the profile detail of the user and then send it on the feed side. Because when you're serving feed to the user, you want to show photo, name and other details of the candidate user. Here, you only have user ID. So someone has to go to profile service, get the data and then serve it. Right? That is an additional network call that you're making."
+    },
+    {
+      "start_seconds": 900,
+      "end_seconds": 960,
+      "start_timestamp": "00:15:00",
+      "end_timestamp": "00:16:00",
+      "text": "Here, you only have user ID. So someone has to go to profile service, get the data and then serve it. Right? That is an additional network call that you're making. Approach to is instead of storing ID, what if you store the actual candidate profile in the feed database itself here? So you store user ID that this item is for this user. And this is the actual profile. This is created at your actual storing the profile of the candidate user there in the feed database. It's then the profile DB there, but you are create your redundant. You are making data duplicate and storing over here. The problem is what if that user changes the profile, you serve still profile over here. But more importantly, it blots up the storage. Now you need much larger disk to store that same information. So it's a trade off that you are making. Either you store candidate user ID over here or you store actual candidate profile over here. Pick your pick your battle. Either you go for expensive storage or you avoid an audio mega network call in real"
+    },
+    {
+      "start_seconds": 950,
+      "end_seconds": 1010,
+      "start_timestamp": "00:15:50",
+      "end_timestamp": "00:16:50",
+      "text": "Either you store candidate user ID over here or you store actual candidate profile over here. Pick your pick your battle. Either you go for expensive storage or you avoid an audio mega network call in real time up to you, right? But these are two ways to store it. But you would say, hey, are you in MongoDB, I have list data type. Wouldn't that work? Because then I can just have a user against which in that document, I'm actually storing the list of candidate profile, maybe entire profile over here. Now when you do that, the problem is your feed is ever increasing. Now how many entries would you have? Let's say you swipe 10,000 times. You'll have 10,000 entries in your list in that one document. So it would blow up your single document size when you're storing it in one document. Like for example, what I'm talking about over here is storing the feed of entire feed of"
+    },
+    {
+      "start_seconds": 1000,
+      "end_seconds": 1060,
+      "start_timestamp": "00:16:40",
+      "end_timestamp": "00:17:40",
+      "text": "So it would blow up your single document size when you're storing it in one document. Like for example, what I'm talking about over here is storing the feed of entire feed of the user in a single MongoDB document. That is huge because this is unbounded that list would be huge. Your document size would blow up and everything has a limit. Even MongoDB document size has a limit. You cannot go beyond that, right? Which means you should not store the list, like you should not store feed of an item as a list for a particular user, something like this. You would never do this. You should never, never, never do this unless your list is bounded. Here your list is unbounded because you keep on adding items in the feed of the user, right? So then see, the reason, the reason becomes really expensive, I just shouldn't become difficult, right? So you would never go for an approach like this. You should always think of keeping things sensible."
+    },
+    {
+      "start_seconds": 1050,
+      "end_seconds": 1110,
+      "start_timestamp": "00:17:30",
+      "end_timestamp": "00:18:30",
+      "text": "right? So then see, the reason, the reason becomes really expensive, I just shouldn't become difficult, right? So you would never go for an approach like this. You should always think of keeping things sensible. So what we do is we go for a storage structure like this where each document, each document on this database, let's say we converge on MongoDB. Each document or other, let's say, dynamic or even dynamic DB works over here, right? So if you are using dynamic DB over here, this becomes your hash key and then this becomes your range key or sort key. This is what your structure would look like and this would be list of entries that you're making in your database. Simple. This way your dynamic DB has, if my, of a user's feed, if let's say our pitch speed has 10 items, there would be 10 documents in dynamic DB. Simple, right? And now you can iterate on that. The data will be partitioned by user ID. You obviously, that's how the query goes and it will be ordered by created at."
+    },
+    {
+      "start_seconds": 1100,
+      "end_seconds": 1160,
+      "start_timestamp": "00:18:20",
+      "end_timestamp": "00:19:20",
+      "text": "This way your dynamic DB has, if my, of a user's feed, if let's say our pitch speed has 10 items, there would be 10 documents in dynamic DB. Simple, right? And now you can iterate on that. The data will be partitioned by user ID. You obviously, that's how the query goes and it will be ordered by created at. So your iterations become really simple. You start with the most recent profile first and you start serving it to the user, right? So this is the approach that we converge on. We are taking the trade off, right? You can either go with this or you go with this. The choice is yours, right? One way you have to make extra network call in this approach, in the second approach, you don't have to make that network call but you are bloating up the story, whichever works for you pick one again. There is no one right answer ever. Everything is a trade off. Here you are trading off something whichever works, whichever works for your use case, pick that one, right? But again, there would not be one right answer any time for any system ever, right? Okay. Now that we have stored a data, now it's time to generate the feed. The way we are generating the feed is using a service called feed generator."
+    },
+    {
+      "start_seconds": 1150,
+      "end_seconds": 1210,
+      "start_timestamp": "00:19:10",
+      "end_timestamp": "00:20:10",
+      "text": "But again, there would not be one right answer any time for any system ever, right? Okay. Now that we have stored a data, now it's time to generate the feed. The way we are generating the feed is using a service called feed generator. What do we want it would do? So we know that the location data is stored in red. We know that profile data which is stored in MongoDB has entire profile information with interest and all. We write some business logic that hey, whenever I need a feed, who will tell us frontend? So whenever frontend exhausts the feed, it makes an API call. Feed API pushes a message into the queue. Each queue thing is accepted by this feed generator service. Feed generator service takes that message, goes to your location database and finds the nearest profile. Goes to profile database gets detailed information about them and then it generates, it creates it to a feed item and pushes it into the feed database."
+    },
+    {
+      "start_seconds": 1200,
+      "end_seconds": 1260,
+      "start_timestamp": "00:20:00",
+      "end_timestamp": "00:21:00",
+      "text": "profile. Goes to profile database gets detailed information about them and then it generates, it creates it to a feed item and pushes it into the feed database. This way what happens is it is done asynchronously, but now you need to enjoy the dessert scaled up. You cannot just take it, it will take time. This needs to be very quickly cleared up, but this generator service would be having to make calls to one to red is to get the near profiles, the folks one year to your user and the from the profile database get detailed information see how good they match. So let's say you fetch 50 profiles and you get the best 10 out of it and then you add them to your feed over here. So this is how your feed would be generated. Right? Okay. Now comes the swiping part. Then user swipes that is also an API call you swipe left to say no swipe right to say yes. In that case what you do is you make an API call from your user and it goes and updates a feed database."
+    },
+    {
+      "start_seconds": 1250,
+      "end_seconds": 1310,
+      "start_timestamp": "00:20:50",
+      "end_timestamp": "00:21:50",
+      "text": "Then user swipes that is also an API call you swipe left to say no swipe right to say yes. In that case what you do is you make an API call from your user and it goes and updates a feed database. Feed database. Do you not want a database for swipes? Again, as I always say, you don't need a separate component for everything. Do things that make sense. For example, how will you store a swipe? Let's start with that. A swipe is nothing but I showed profile B to profile A and now A has swiped right to it. So I want to just mark is interested. This is actually part of feed, isn't it? So because unless you show that other profile in this user, so you unless you show B's profile in A's feed, it would not be able to mark that. So you can actually in the feed database itself mark have a column, have an attribute that says is interested. Just mark it as true or false."
+    },
+    {
+      "start_seconds": 1300,
+      "end_seconds": 1360,
+      "start_timestamp": "00:21:40",
+      "end_timestamp": "00:22:40",
+      "text": "in A's feed, it would not be able to mark that. So you can actually in the feed database itself mark have a column, have an attribute that says is interested. Just mark it as true or false. Right? My default it would be false. You don't even have a default value would be null. Then a swipe left for the false otherwise you swipe right for true. The default value should be null by the way, right? Okay. Simple enough. Right? This way what you do is you just leverage your feed database. You don't need to create a new database. You just leverage your feed database to store this. Right? So when a swipes B right what you do you mark is interested in that corresponding feed item. But it does not mean when a swiped B right which means a likes B. This does not mean that B likes it. B also needs to mark that thing, right? So now what you do is when a swip is B first thing you mark is interested in the feed item. A marks B. So A B is interested. You already have that feed item. You just add it over here."
+    },
+    {
+      "start_seconds": 1350,
+      "end_seconds": 1410,
+      "start_timestamp": "00:22:30",
+      "end_timestamp": "00:23:30",
+      "text": "B also needs to mark that thing, right? So now what you do is when a swip is B first thing you mark is interested in the feed item. A marks B. So A B is interested. You already have that feed item. You just add it over here. So here you already have the feed item. You add is interested over here, right? Nothing fancy over there. You just add it's interested over here after created at, right? Okay. Then you go and check if B A in the entry B A is interested is true or false. It is possible that entry does not exist because B did not maybe B did not log in or B speed did not have a is entry yet. And B would be would exhaust the list and if it is near to it then it would get that entry otherwise it would not have that entry correct. So if the entry does not exist for B A A B exists because A swiped B the right right. So for A speed B's entry exist but it does not mean in B's feed A entry exist right. So it is possible that in B's feed A does not exist or if it exists then B said no to"
+    },
+    {
+      "start_seconds": 1400,
+      "end_seconds": 1460,
+      "start_timestamp": "00:23:20",
+      "end_timestamp": "00:24:20",
+      "text": "So for A speed B's entry exist but it does not mean in B's feed A entry exist right. So it is possible that in B's feed A does not exist or if it exists then B said no to that in that case we do nothing. Otherwise if entry exists and they have and B also showed the same interest then you create a match. Now you create a match is a big thing because you need to have a way to understand it. Hey this is a match or not. You need to store this explicit information. This is where you store it in a match database something a really simple database in which you are storing a user A and user B are match and this is a unique ID for that but could be UID could be anything. This is what your match database looks like. Simple key value pair where you are storing for a this is these are the users whom with whom he or she has a match. This is your match database. The match ID that you generate might be a you might be a random ID that you are generating"
+    },
+    {
+      "start_seconds": 1450,
+      "end_seconds": 1510,
+      "start_timestamp": "00:24:10",
+      "end_timestamp": "00:25:10",
+      "text": "Simple key value pair where you are storing for a this is these are the users whom with whom he or she has a match. This is your match database. The match ID that you generate might be a you might be a random ID that you are generating is the one that can be used by messaging service to establish the channel and bet the two users talk to each other. This match ID is a unique identification that A is matched with B. Anything that you want to do like super like emojis and chat messages and whatnot all goes into that database. So match is the one that is storing that A and B are a match. Now it can be used by messaging service. It can be used by any other fancy feature. Since the user matches you might want to set up a date night and whatnot all of that happens there. Correct. This is the match flow. Now what one big thing that we want that we did not talk about yet is we want zero repetition. When we want zero repetition how would we get it?"
+    },
+    {
+      "start_seconds": 1500,
+      "end_seconds": 1560,
+      "start_timestamp": "00:25:00",
+      "end_timestamp": "00:26:00",
+      "text": "Now what one big thing that we want that we did not talk about yet is we want zero repetition. When we want zero repetition how would we get it? Would we need to store that hey every user that saw every other user we are storing it in a database and then getting it there. If you do that and your database blots up. How would you show? I like how would you be so sure that the users that you are getting right there unique that once you have swiped a particular person you are not seeing them again. You might be tempted to say hey I have in my feed database I have user ID and candidate ID. What if I just check that but if you look carefully you do not have an index on that and creating an index on this is futile it would just blow up your data. You do not need it. So what you do you have to go on an efficient route that once and there is a classic case from Bloomfield does to show up right because what you are doing over here is when a swipes"
+    },
+    {
+      "start_seconds": 1550,
+      "end_seconds": 1610,
+      "start_timestamp": "00:25:50",
+      "end_timestamp": "00:26:50",
+      "text": "You do not need it. So what you do you have to go on an efficient route that once and there is a classic case from Bloomfield does to show up right because what you are doing over here is when a swipes b and which means that whenever next time I see like I should never see b again no matter what which means if I have done something I should never see that thing back in my feed which means things I add in my feed should be something that I have definitely not seen before definitely not seen before classic case of Bloomfield. So what you do is you have you use a Bloomfield to store every time a user swipes another user. Every time a user swipes another user you update it in the feed database and update it in the Bloomfilter of that user which database gives us Bloomfilter redis."
+    },
+    {
+      "start_seconds": 1600,
+      "end_seconds": 1660,
+      "start_timestamp": "00:26:40",
+      "end_timestamp": "00:27:40",
+      "text": "So what you do is you have you use a Bloomfield to store every time a user swipes another user. Every time a user swipes another user you update it in the feed database and update it in the Bloomfilter of that user which database gives us Bloomfilter redis. So we use redis in which we store for every user we would have a gigantic Bloomfilter. Giant take us a big one let's say 100kb big Bloomfilter that is a huge number 500kb is actually a huge number. Let's say you go with 10kb Bloomfilter right for each user you would have a 10kb Bloomfilter right good enough to serve huge amount of keys there. So what you are doing is you are storing every time a user swipes you update the feed database with that swipe is interested through and you go and update the Bloomfilter in this redis database again sharded. Simple if you have exploding the data sharded database simple don't over they got that right that's why we're going for redis we want a database that gives to Bloomfilter and is shardable redis fits that use case. And now when your date generator is generating the feed while it is adding the feed to your"
+    },
+    {
+      "start_seconds": 1650,
+      "end_seconds": 1710,
+      "start_timestamp": "00:27:30",
+      "end_timestamp": "00:28:30",
+      "text": "Simple if you have exploding the data sharded database simple don't over they got that right that's why we're going for redis we want a database that gives to Bloomfilter and is shardable redis fits that use case. And now when your date generator is generating the feed while it is adding the feed to your feed it would check the redis first if the entry does not exist for your user that other user the candidate user ID then only it would update it right. So whenever user swipes this is when your Bloomfilter gets updated your generator leverages the Bloomfilter to decide if it should add it to your feed or not. Because if you have not seen before then only you should see that otherwise you should not. So this gives you very high read very space appreciate but again disadvantage is some people that you have not seen or not swipe might Bloomfilter say you have already swiped it but that's okay you miss out on in population of let's say 1 million people if 10 or 15"
+    },
+    {
+      "start_seconds": 1700,
+      "end_seconds": 1760,
+      "start_timestamp": "00:28:20",
+      "end_timestamp": "00:29:20",
+      "text": "So this gives you very high read very space appreciate but again disadvantage is some people that you have not seen or not swipe might Bloomfilter say you have already swiped it but that's okay you miss out on in population of let's say 1 million people if 10 or 15 hours let's say 1000 people you miss out on that's okay right but there is still enough chances for you to go on a date right to get that batch rather date is a far bigger thing to get a match per say right. So this is how you would design tender feed. So just to re-itrate on this part user talks to feed API this is the HTTP interface where user sends the location by the way by the way by the way by the way location database is the one which is storing the location data so all the location data is ingested over here using location tracker that we studied first that entire part is over here and not redrawing that stuff again other this would become too complex right."
+    },
+    {
+      "start_seconds": 1750,
+      "end_seconds": 1810,
+      "start_timestamp": "00:29:10",
+      "end_timestamp": "00:30:10",
+      "text": "here using location tracker that we studied first that entire part is over here and not redrawing that stuff again other this would become too complex right. So location database is over here where all the location data of the users is getting ingested profile data is getting popular from the odd service using n-richer that is updated over here that entire subsystem comes over here right we don't have enough space to do it and again you don't have to draw every single thing out there right. So long as you understand them meaning good enough you have this information right now the feed generator uses these two to generate the feed the feed that generator generates is stored in this feed database which is dynamic DB we discuss the structure over there but before it puts anything into the feed database it checks the bloom filter that if this user has seen that other user or not if that user has already swiped that other user we don't add otherwise we add an entry to this feed database right."
+    },
+    {
+      "start_seconds": 1800,
+      "end_seconds": 1860,
+      "start_timestamp": "00:30:00",
+      "end_timestamp": "00:31:00",
+      "text": "has seen that other user or not if that user has already swiped that other user we don't add otherwise we add an entry to this feed database right. Now when a user swipes someone you go and update the feed database and update the bloom filter over here this is what you do when you are swiping now when the user exhausts the feed it would make an API call to the feed server say hey my feed is exhausted give me generate new feed for me this would put an asynchronous caller a message into this message queue as quick any right and this would be big by generated generate the feed for that specific user if both the user swipes right to each other then it's a new match so whenever"
+    },
+    {
+      "start_seconds": 1850,
+      "end_seconds": 1910,
+      "start_timestamp": "00:30:50",
+      "end_timestamp": "00:31:50",
+      "text": "queue as quick any right and this would be big by generated generate the feed for that specific user if both the user swipes right to each other then it's a new match so whenever user swipes someone you also check if that other user swipe this user or not if that exists then you may take an entry into this match database which then forks out use cases like messaging and what not any other feature that it has right this is what your tender feed looks like it's almost we built almost entire tender except for the messaging part but you get it it's not that difficult right but having that clarity into why we are doing something that we are doing is really essential now what I want you all to do as part of exercise for the statement is explore reddish bloom filters please please please play around with them and build an understanding on about it right so reddish bloom filters is a fascinating feature that reddish for reddish provides some amazing advanced data structures and you would see"
+    },
+    {
+      "start_seconds": 1900,
+      "end_seconds": 1952,
+      "start_timestamp": "00:31:40",
+      "end_timestamp": "00:32:32",
+      "text": "for the statement is explore reddish bloom filters please please please play around with them and build an understanding on about it right so reddish bloom filters is a fascinating feature that reddish for reddish provides some amazing advanced data structures and you would see like we using them quite often and we as it the entire world uses them quite often right so use reddish bloom filters see what they offer see how to use it build some small prototypes and again second thing is explore reddish geospatial queries reddish gives you geospatial queries where you can say hey give me all the users in this 5 kilometer radius and it gives you that so play around with this advanced data structure as part of exercise for this statement you'll have fun doing it right and this is how you would build tender feet so yeah that's all what I wanted to cover in this one I hope you found it interesting hope you found it amazing that's it for this one I'll see in the next one thanks a ton"
+    },
+    {
+      "start_seconds": 1950,
+      "end_seconds": 1952,
+      "start_timestamp": "00:32:30",
+      "end_timestamp": "00:32:32",
+      "text": "hope you found it interesting hope you found it amazing that's it for this one I'll see in the next one thanks a ton"
+    }
+  ]
+}

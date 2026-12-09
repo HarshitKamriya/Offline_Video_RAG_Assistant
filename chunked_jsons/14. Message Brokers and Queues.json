@@ -1,0 +1,140 @@
+{
+  "source_file": "14. Message Brokers and Queues.json",
+  "window_seconds": 60,
+  "overlap_seconds": 10,
+  "chunks": [
+    {
+      "start_seconds": 0,
+      "end_seconds": 60,
+      "start_timestamp": "00:00:00",
+      "end_timestamp": "00:01:00",
+      "text": "So this one let's talk about our synchronous processing. So user center request and you immediately handle it is an example of synchronous programming. So this is what typically happens when you load your Instagram feed, you made a request to the Instagram API. Instagram API went to the database, grabbed the feed and immediately sent you the response. This is synchronous communication happening between you and Instagram back at. Right? When you're logging into a website that is also synchronous given your email and password, your website is logging in that is synchronous payments that you make are synchronous. Among its debited from one created to other example of synchronous system. So most interactions that we do on the web, they are all synchronous in nature. But there are some things that should not be done in a synchronous way. For example, speeding up a virtual machine. Let's say you are spinning up an EC2 server. Let's say hypothetically spinning up an EC2 machine takes 5 minutes."
+    },
+    {
+      "start_seconds": 50,
+      "end_seconds": 110,
+      "start_timestamp": "00:00:50",
+      "end_timestamp": "00:01:50",
+      "text": "But there are some things that should not be done in a synchronous way. For example, speeding up a virtual machine. Let's say you are spinning up an EC2 server. Let's say hypothetically spinning up an EC2 machine takes 5 minutes. Would you just make an HTTP request to EC2 backend? It's spinning up a virtual machine takes up 5 minutes and you are not getting anything in response. That's not good. You should at least see something like this. You made a request. It's a hey, your request is processing. Right? Behind us it can go and create the EC2 machine. So your HTTP is not blocked on it. This is a synchronous communication. And this is where it's really important. When you do a synchronous communication, it gives you a very good user experience for quote unquote long running task. So let's talk about it in bitmortign how it is achieved. So whenever you're writing an asynchronous code, this is what your flow typically looks like."
+    },
+    {
+      "start_seconds": 100,
+      "end_seconds": 160,
+      "start_timestamp": "00:01:40",
+      "end_timestamp": "00:02:40",
+      "text": "quote unquote long running task. So let's talk about it in bitmortign how it is achieved. So whenever you're writing an asynchronous code, this is what your flow typically looks like. So your client makes a request. It comes to API server. API server typically registers something in DB hypothetically or at least pushes a task to a message Q or a message broker and immediately responds back to the user. This is typically happening. So let's say you're spinning up an EC2 machine. You made a request to EC2 backend or the AWS console. AWS console made one basic entry that I want to do this and it created a task and put into the broker. Broke from broker, there are worker nodes who are putting or pulling the task out, doing that massive processing and updating the database when it is done. So this is what happens when you spin up a virtual machine. Users are not waiting on that to happen synchronously, but rather user would get a response that"
+    },
+    {
+      "start_seconds": 150,
+      "end_seconds": 210,
+      "start_timestamp": "00:02:30",
+      "end_timestamp": "00:03:30",
+      "text": "that massive processing and updating the database when it is done. So this is what happens when you spin up a virtual machine. Users are not waiting on that to happen synchronously, but rather user would get a response that hey, request acknowledge. I'm building the EC2 server behind the scenes. You don't have to worry about it. You can go ahead, roam around here or there close the browser. I don't care because when the system is steady, I'll update the status to 10. Right. So what happens is when you get the request, an AWS console makes an entry that hey, I'm spinning up this EC2 machine basic details. It puts and it puts in progress there and it sends a task to broker picked up by workers, then updated same row with from in progress to done. Right. So meanwhile, this is happening. You are not blocked. You can close your browser, you can roam around, you can wait, you can do whatever you want, but you are not waiting for this to be done synchronously. Now, this is the idea of asynchronous programming."
+    },
+    {
+      "start_seconds": 200,
+      "end_seconds": 260,
+      "start_timestamp": "00:03:20",
+      "end_timestamp": "00:04:20",
+      "text": "You are not blocked. You can close your browser, you can roam around, you can wait, you can do whatever you want, but you are not waiting for this to be done synchronously. Now, this is the idea of asynchronous programming. So typically long running task like video encoding, decoding, massive encryption decryption, uploading huge amount of time that typically done in an asynchronous way. Right. Things are when you do things in an asynchronous way, it comes with its own set of challenges that we'll talk about, but a really important component that ensures or that enables you to do asynchronous processing is this broker, is this queue that you have. Right. We'll spend some time in this one talking about message queues, engine or other also called message brokers per se. Right. Okay. So message queues or message brokers weren't the same thing. They help services and applications communicate through messages. They're not synchronous communication. These are asynchronous communication. We just saw how easy to service put a message to be consumed by workers and workers doing"
+    },
+    {
+      "start_seconds": 250,
+      "end_seconds": 310,
+      "start_timestamp": "00:04:10",
+      "end_timestamp": "00:05:10",
+      "text": "So message queues or message brokers weren't the same thing. They help services and applications communicate through messages. They're not synchronous communication. These are asynchronous communication. We just saw how easy to service put a message to be consumed by workers and workers doing their job well. Right. This is asynchronous processing. Right. Okay. Where you do this, where you want to have long running task, speeding up a C2 instance, let's say takes five minutes, synchronous processing, why? Because it is a long running task. You cannot let your HTTP request wait until for the five or 10 or 15 minutes. Right. Trigger dependent task on other machines. Let's say when something is done and you want to trigger something after that is also where you can do message passing. Right. Okay. Let's take an example of video processing to understand it better. So whenever we upload a particular video, the video needs to be converted into various resolutions. So for example, if NKBHD uploaded a video, it's a massive video, 1080p and what are like"
+    },
+    {
+      "start_seconds": 300,
+      "end_seconds": 360,
+      "start_timestamp": "00:05:00",
+      "end_timestamp": "00:06:00",
+      "text": "So whenever we upload a particular video, the video needs to be converted into various resolutions. So for example, if NKBHD uploaded a video, it's a massive video, 1080p and what are like 4K and what not. But now on a cheap device, you cannot watch it because it would consume so much of bandwidth. So that's where you would want to convert that video into 360p, 480p, 720p. So now when your video upload service uploads a video to S3, it pushes a message into a message Q or a message broker. Because SQS, it is AWS offering and rabbit MQ rabbit MQ is a very popular open source message broker example. Right. So when it sends that message to message broker message broker that message is consumed by your video processing service in that message, you send a detail that hey, this was a video uploaded. This is the video ID. This is the one who uploaded a video and what was some basic information that this video processing service would use to process the video and re upload them to S3 in various"
+    },
+    {
+      "start_seconds": 350,
+      "end_seconds": 410,
+      "start_timestamp": "00:05:50",
+      "end_timestamp": "00:06:50",
+      "text": "uploaded. This is the video ID. This is the one who uploaded a video and what was some basic information that this video processing service would use to process the video and re upload them to S3 in various formats. So for example, when that message is received by a video processing thing, the video processing broker, what they would do from that message, they would know the video ID from video ID, they would know which path on S3 that video lies in. It would download at say video from S3 on this machine. It would create multiple versions of it 360p, 480p, 720p and upload them back to S3. This should not be done synchronously. So that is why doing this our synchronously because this can take its own sweet time. One or two hours of processing. You are not blocked on it. MKBHD can just upload 180p and just go away. Right? Browser close, mobile app close, what not. Because behind us in this our synchronous processing is done and is taken care by re uploading the multiple resolutions of video on YouTube. This is a classic example of where a synchronous processing fits into the scheme of things."
+    },
+    {
+      "start_seconds": 400,
+      "end_seconds": 460,
+      "start_timestamp": "00:06:40",
+      "end_timestamp": "00:07:40",
+      "text": "Because behind us in this our synchronous processing is done and is taken care by re uploading the multiple resolutions of video on YouTube. This is a classic example of where a synchronous processing fits into the scheme of things. Now when you use a message broker like SQS or RabbitMQ, it's a like a video. They offer you certain guarantees. Let's talk about it. So message brokers as we said it helps us connect two systems. In the previous example, it helped us connect your video upload service to your video processing service. Video upload service uploaded video in the one format that your creator was uploading while processing service took that video and process it. Here we had to notify the video processing service today. A new video is uploaded, go process it. This notification was done by passing a message through this message broker. Right? One key advantage of using a broker is your broker buffers the message."
+    },
+    {
+      "start_seconds": 450,
+      "end_seconds": 510,
+      "start_timestamp": "00:07:30",
+      "end_timestamp": "00:08:30",
+      "text": "This notification was done by passing a message through this message broker. Right? One key advantage of using a broker is your broker buffers the message. Because now what happens is in this broker that you have, you can put in hundreds of messages. The messages would be lying here. They will not be disappearing. The message would be lying over here. Then someone can pick that up as their own sweet pace and do that processing. Let's take an example. Let's say I have an order service where I want to send emails to everyone who has placed an order on my system. Let's say there is a very high traffic for my order service. A lot of entries got created and I want to send email to every single one of them. So when I got a lot of order service, classic notification use case, I would put messages in this broker. Sorry, I put messages in this broker. The messages are buffered. Now I would have an email sender which is consumer which is pulling the message out from this"
+    },
+    {
+      "start_seconds": 500,
+      "end_seconds": 560,
+      "start_timestamp": "00:08:20",
+      "end_timestamp": "00:09:20",
+      "text": "in this broker. Sorry, I put messages in this broker. The messages are buffered. Now I would have an email sender which is consumer which is pulling the message out from this broker and making call to your email API to send email to users. Right? Now here what can happen is your messages are still lying here without any problem. While our email sender is slowly consuming one at a time and sending the email notification to the users. Right? Now this can put the data and you can continue doing other work. While I am slowly processing all of these messages and sending email to whatever people I want to. Right? This is the idea. Your message brokers can very easily buffer a lot of messages and then your consumers can consume it at their own sweet pace. The next one. How long would a buffer retain the message? It's typically configurable. SQS offers you 14 days of maximum thing."
+    },
+    {
+      "start_seconds": 550,
+      "end_seconds": 610,
+      "start_timestamp": "00:09:10",
+      "end_timestamp": "00:10:10",
+      "text": "can consume it at their own sweet pace. The next one. How long would a buffer retain the message? It's typically configurable. SQS offers you 14 days of maximum thing. I'd have changed because they are also evolving. So they like every broker has some sort of expirations. That I can hold messages for 14 days after that messages would keep on you because it cannot permanently do that. But it would give you a long enough duration to buck for your message over here that hey, any message whatever you get please proceed within 14 days otherwise I'm deleting the message. So that is configurable when you start your rabbit time queue or something will get this as a configuration that hey, this is the retention period that I would want to configure for my messages. The next one is a very interesting feature that your brokers can req the messages if not deleted. So here, think about it. Let's say I wanted to send notification. Email notification. Someone placed an order sent an email. It wanted to send an email notification. So it pushed a message over here which should have been consumed by your email center."
+    },
+    {
+      "start_seconds": 600,
+      "end_seconds": 660,
+      "start_timestamp": "00:10:00",
+      "end_timestamp": "00:11:00",
+      "text": "Let's say I wanted to send notification. Email notification. Someone placed an order sent an email. It wanted to send an email notification. So it pushed a message over here which should have been consumed by your email center. But now what has happened? The message was consumed by email center but before it could make an API call it crashed. Now what happens? The message was consumed but email was not sent. That's wrong. Right? So now what happens is in this case every broker has different ways of handling it. But in a common sense what happens is broker gives you APIs to call to delete a particular message. So what you typically do is when you consume the message you send whatever you want to and then you delete a message. So when someone says that I read the message from a broker does not mean that a message is deleted from the broker. Message is still there. You have to explicitly consume and then delete the message from the broker."
+    },
+    {
+      "start_seconds": 650,
+      "end_seconds": 710,
+      "start_timestamp": "00:10:50",
+      "end_timestamp": "00:11:50",
+      "text": "So when someone says that I read the message from a broker does not mean that a message is deleted from the broker. Message is still there. You have to explicitly consume and then delete the message from the broker. This way what happens is you are ensuring that you have done processing from message and then you are explicitly deleting it. Now what happens when you before deleting you are killing like your job killed. So then what happens is after some point in time after some time period whatever time is like it's configurable the message would reappear at the head of the queue later to be consumed by some other consumer. The idea being that it's never that you because you did not delete the message the message is permanently gone. You did not delete a message so it would show up after some time that is visibility time out. You have to use this property. It has something different but explore them. It will have fun doing it. But this is the beauty of it that because you are requested to delete the message when you are done processing which means that even if before you could process if a process"
+    },
+    {
+      "start_seconds": 700,
+      "end_seconds": 760,
+      "start_timestamp": "00:11:40",
+      "end_timestamp": "00:12:40",
+      "text": "It has something different but explore them. It will have fun doing it. But this is the beauty of it that because you are requested to delete the message when you are done processing which means that even if before you could process if a process crashed the message after some time would reappear at the head and then you can reprocess the message easily. That's the beauty of message brokers. This is where it ensures that you process and delete every single message that you should have consumed and you are the one in control of that. But very interesting side effect that it is possible that you consume the message you made an email API you send the email to the user but before you could delete the message your process crashed. So after some time the message would reappear again because you did you could not delete the last time. So some of your users might get email twice. So whenever you are designing a system with a message broker or a message queue always"
+    },
+    {
+      "start_seconds": 750,
+      "end_seconds": 810,
+      "start_timestamp": "00:12:30",
+      "end_timestamp": "00:13:30",
+      "text": "So after some time the message would reappear again because you did you could not delete the last time. So some of your users might get email twice. So whenever you are designing a system with a message broker or a message queue always or always be very of the fact that some messages might be delivered to you more than once and you should be okay with that. Your logic that business logic your processing logic should handle that right. This is a side effect but it is very rare to happen a lot of things have pretty nice uptime but still edge case is edge case you still need to prepare yourself that hey I might receive a message multiple time. So in case you would so you depending on the logic that you are writing in your processing you need to handle that situation well right. Okay. Now a typical flow a typical flow while using a message queue let's say I want to subtitle a system I'm just taking various examples to have a very to help you build a very concrete"
+    },
+    {
+      "start_seconds": 800,
+      "end_seconds": 860,
+      "start_timestamp": "00:13:20",
+      "end_timestamp": "00:14:20",
+      "text": "you need to handle that situation well right. Okay. Now a typical flow a typical flow while using a message queue let's say I want to subtitle a system I'm just taking various examples to have a very to help you build a very concrete understanding of it. So let's say user uploaded a particular video video what uploaded to s3 now what I want to do I want to do auto captioning that hey someone I have a very fancy machine learning algorithm that can understand that can take the audio out of video and can auto caption that can create subtitles out of it. So what I would do is when my video is uploaded or video is published I would send a message into this broker this message is consumed by captioner and then it downloads the videos from s3 updates the subtitles in this database simple right completely creating subtitle should not be done synchronously because it is a time consuming process. So what you are doing you are publishing the video letting people watch it after some time automatically subtitles would start showing up right."
+    },
+    {
+      "start_seconds": 850,
+      "end_seconds": 910,
+      "start_timestamp": "00:14:10",
+      "end_timestamp": "00:15:10",
+      "text": "should not be done synchronously because it is a time consuming process. So what you are doing you are publishing the video letting people watch it after some time automatically subtitles would start showing up right. This is another case where you are seeing a synchronous processing in action. So whichever thing you can defer whichever thing you can delegate delegate to get the best performance out of it to get the gift a good user experience at the end of it right. Now as part of this message queues few things that I would want you to do as part of exercise first set up a bit MQ locally. Rebit MQ is a very popular open source message queue set it up locally write some code to push the data into rebit MQ and pull the data out of it you'll understand what what happens behind the scenes and more importantly skim through the documentation of rebit MQ to see the kind of features the kind of guarantees it provides and try to play around with that to build a solid understanding if you are on AWS or if you have access to AWS console"
+    },
+    {
+      "start_seconds": 900,
+      "end_seconds": 929,
+      "start_timestamp": "00:15:00",
+      "end_timestamp": "00:15:29",
+      "text": "behind the scenes and more importantly skim through the documentation of rebit MQ to see the kind of features the kind of guarantees it provides and try to play around with that to build a solid understanding if you are on AWS or if you have access to AWS console replace rebit MQ with sqs and play around with the guarantees that it offers you'll understand how to use that system and more importantly build products around it right. So yeah that's all what I wanted to cover in this one I hope you found it interesting hope you found it amazing that's it for this one I'll see you in the next one thanks"
+    }
+  ]
+}

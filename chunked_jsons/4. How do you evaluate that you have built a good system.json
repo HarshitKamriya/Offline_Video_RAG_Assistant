@@ -1,0 +1,77 @@
+{
+  "source_file": "4. How do you evaluate that you have built a good system.json",
+  "window_seconds": 60,
+  "overlap_seconds": 10,
+  "chunks": [
+    {
+      "start_seconds": 0,
+      "end_seconds": 60,
+      "start_timestamp": "00:00:00",
+      "end_timestamp": "00:01:00",
+      "text": "Every system is quote unquote infinitely buildable because you can keep on adding features, keep on adding components, keep on adding stuff to it and just keep on growing it. But how do you know that hey, this is where I need to stop? How do you know that you have built a good system? Because you might just draw six boxes and say, hey, this is what my system is all about. But hey, is this good enough? Is there a quantification? Is there some way I can say that hey, this is a good system? Right? So this is where I'd like to talk about how do you know that you have built good system? First step, that you have broke on your system into components. That when it was thrown at you, design something, you just didn't draw, hey, if I'm asking design Facebook, I just drew one box, Facebook, and done, right? Breaking things into components, having that clarity in your head is important. So first step, you know that you have built a good system when you broke it down into components. Second, the components that you broke"
+    },
+    {
+      "start_seconds": 50,
+      "end_seconds": 110,
+      "start_timestamp": "00:00:50",
+      "end_timestamp": "00:01:50",
+      "text": "asking design Facebook, I just drew one box, Facebook, and done, right? Breaking things into components, having that clarity in your head is important. So first step, you know that you have built a good system when you broke it down into components. Second, the components that you broke down, each one of them has clear set of responsibilities. Really important. And in most cases, they need to be exclusive. So the responsibility of one component should not interfere with other. Right? No matter what, having those mutually exclusive set of responsibilities is really, really important. I'll give an example. Let's say we take the same example of designing feed. And designing feed, we know we need web server, we need generator. And now I'm adding an aggregator. In the previous one, I didn't add aggregators, we were not sure. But now we know we need aggregator. Now let me explain why. Because now you see clear separation of concerns between the three. Right? So first, the web server, the role of the web server would be to serve feed over HTTP, which means"
+    },
+    {
+      "start_seconds": 100,
+      "end_seconds": 160,
+      "start_timestamp": "00:01:40",
+      "end_timestamp": "00:02:40",
+      "text": "In the previous one, I didn't add aggregators, we were not sure. But now we know we need aggregator. Now let me explain why. Because now you see clear separation of concerns between the three. Right? So first, the web server, the role of the web server would be to serve feed over HTTP, which means what it would do. Whenever the it would handle the request coming in from the user from the web server, it would go to the database, fetch the feed, send it to the user. Now the web server, because it is serving HTTP request, it is serving request to the end user, neither generator nor aggregator will do it. It's it's own. So that responsibility of serving end user HTTP request is only with web server. Right? Reading from the database, other services may do it. It's not, it means it doesn't mean that I only web server will read from this database. Even other services can other components can also read from this database. No one stopping them from doing it. But from the system's perspective, there is only one component that will be serving feed to the user. No one else would be doing it. Neither generator nor aggregator. Let's talk about generator."
+    },
+    {
+      "start_seconds": 150,
+      "end_seconds": 210,
+      "start_timestamp": "00:02:30",
+      "end_timestamp": "00:03:30",
+      "text": "other components can also read from this database. No one stopping them from doing it. But from the system's perspective, there is only one component that will be serving feed to the user. No one else would be doing it. Neither generator nor aggregator. Let's talk about generator. Now the job of the generator would be to generate a candidate feed, which means it would not generate a final feed. It would do what it would do. It would go through all the sources post service, post service, follow service and recommendation service and pull all the details in into a temporary database. Right? The day for this user, this is all the things I need to create the feed. This is what a generator would do. It would take all the items, all the things that it would find relevant enough, recent enough and put it into this database. Now this becomes the input to your aggregator. Now what a aggregator would do? So your aggregator's job would be to go through this temporary database for each user. It would say, hey, these are all the items out of these 10 I pick, which"
+    },
+    {
+      "start_seconds": 200,
+      "end_seconds": 260,
+      "start_timestamp": "00:03:20",
+      "end_timestamp": "00:04:20",
+      "text": "enough, recent enough and put it into this database. Now this becomes the input to your aggregator. Now what a aggregator would do? So your aggregator's job would be to go through this temporary database for each user. It would say, hey, these are all the items out of these 10 I pick, which are put into the feed of this user. Right? It would pick the best one. It would filter out what's unnecessary filter out low quality content. Filter out things that user might not be excited about and create the final feed and put into the feed database. Now here you see the clear set of responsibility. First, web server is serving the end user stuff, talking to the database reading and sending. Generator is pulling data from multiple sources and putting it into some temporary database. Aggregator is operating on this temporary database, creating the final feed and putting it into the database to be consumed by web server. Here you see how generator has mutually exclusive set of responsibilities. Aggregator has mutually exclusive set of responsibilities. Web server has"
+    },
+    {
+      "start_seconds": 250,
+      "end_seconds": 310,
+      "start_timestamp": "00:04:10",
+      "end_timestamp": "00:05:10",
+      "text": "Aggregator is operating on this temporary database, creating the final feed and putting it into the database to be consumed by web server. Here you see how generator has mutually exclusive set of responsibilities. Aggregator has mutually exclusive set of responsibilities. Web server has mutually exclusive set of responsibilities. Right? And they're all sharing the same database to do it. Now how to scale databases and all? We'll talk about it when we cover databases. Right? But you get this idea that how you are having clear set of responsibilities, which are non-overlapping. Right? This is when you know you have designed good system because you this tells that you are not just drawing boxes for the sake of it. You have given thought. You have some very rational, you made a very rational decision the way you have splitted into components. Very important to do so. Third thing for each component, like how do you know you build good systems? Third point,"
+    },
+    {
+      "start_seconds": 300,
+      "end_seconds": 360,
+      "start_timestamp": "00:05:00",
+      "end_timestamp": "00:06:00",
+      "text": "you made a very rational decision the way you have splitted into components. Very important to do so. Third thing for each component, like how do you know you build good systems? Third point, for each component you have slight technical details figured out. For example, database and caching, scaling and fault tolerance, asynchronous processing, communication, the four parameters that we looked into the previous video. The same four parameters for every single subcomponent that you have because it might be possible that for web server there should not be anything that is a synchronous there. In case there is, you added otherwise you don't add it. Right? Communication might be pretty straightforward HTTP but have those details figured out. Once you have those details figured out, you know that it's not just random boxes that you drew. It is very thoughtful. That is, these are the technical details around each one of this component. That's when you know you're designed a good system. And the final point is that each component in live solution is scalable, fault tolerant and available. Right? So in the previous one we talked"
+    },
+    {
+      "start_seconds": 350,
+      "end_seconds": 410,
+      "start_timestamp": "00:05:50",
+      "end_timestamp": "00:06:50",
+      "text": "It is very thoughtful. That is, these are the technical details around each one of this component. That's when you know you're designed a good system. And the final point is that each component in live solution is scalable, fault tolerant and available. Right? So in the previous one we talked about the technical details of it. Now extending to this is around how each one of those component scalable, fault tolerant and available. For example, is my database scalable or not? Which database am I picking? Why am I picking a certain database? What happens if I see if I get large number of requests? How would I scale it? You need to think about scaling this database. What if there are millions of users coming in? How do I generate feed for millions of users? So then adding more machines to do it, having those logics in place, right? Then when I have huge number of feeds to aggregate, how would my aggregator work in parallel for millions of users? Right? This is where your scaling comes in. Then comes fault tolerant. What if one of the web server goes down? If there are multiple web servers"
+    },
+    {
+      "start_seconds": 400,
+      "end_seconds": 460,
+      "start_timestamp": "00:06:40",
+      "end_timestamp": "00:07:40",
+      "text": "to do it, having those logics in place, right? Then when I have huge number of feeds to aggregate, how would my aggregator work in parallel for millions of users? Right? This is where your scaling comes in. Then comes fault tolerant. What if one of the web server goes down? If there are multiple web servers behind a load, it's not a problem. But what if my database goes down? What if servers on my aggregator side go down? Right? Think about fault tolerance. Are you making your things tolerant to faults that would happen? And availability. And think about availability that hey, what happens if one of the server goes down? Where is my system still available? Is there any subcomponent in my system that if it goes down, it is a complete outage. If that is the case, solve that. There should not be any component which is single point of failure. Right? Once you cover all these four points, you know you have built a good system. Right? This is the framework that I used to evaluate any system that I create. I'm just sharing with all of you. And every single thing that we talked about will do it consciously"
+    },
+    {
+      "start_seconds": 450,
+      "end_seconds": 482,
+      "start_timestamp": "00:07:30",
+      "end_timestamp": "00:08:02",
+      "text": "which is single point of failure. Right? Once you cover all these four points, you know you have built a good system. Right? This is the framework that I used to evaluate any system that I create. I'm just sharing with all of you. And every single thing that we talked about will do it consciously in every single system we design. Right? And this is precisely how we would tackle every system. Structured way in a very detailed manner. Right? So that's all what I wanted to cover in this one. I hope you found it interesting. Hope you found it amazing. That's it for this one. I'll see you in the next one. Thanks a ton."
+    }
+  ]
+}

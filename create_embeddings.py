@@ -1,122 +1,234 @@
 import os
+import re
 import json
 import joblib
+import ollama
 import numpy as np
 import pandas as pd
-import ollama
 
-# =========================
+# ==========================================
 # CONFIG
-# =========================
+# ==========================================
 
-JSON_DIR = "jsons"
+INPUT_DIR = "chunked_jsons"
+
 OUTPUT_FILE = "embeddings.joblib"
+
 EMBED_MODEL = "bge-m3"
+
 BATCH_SIZE = 64
 
-# =========================
+# ==========================================
+# NUMERIC SORT
+# ==========================================
+
+def numeric_sort(filename):
+
+    nums = re.findall(r"\d+", filename)
+
+    if nums:
+        return int(nums[0])
+
+    return float("inf")
+
+
+# ==========================================
 # EMBEDDING FUNCTION
-# =========================
+# ==========================================
 
-def create_embedding(text_list):
-    res = ollama.embed(
+def create_embeddings(texts):
+
+    response = ollama.embed(
         model=EMBED_MODEL,
-        input=text_list
+        input=texts
     )
-    return res["embeddings"]
 
-# =========================
-# MAIN
-# =========================
+    return response["embeddings"]
+
+
+# ==========================================
+# LOAD FILES
+# ==========================================
 
 json_files = sorted(
-    [f for f in os.listdir(JSON_DIR) if f.endswith(".json")]
+    [
+        f
+        for f in os.listdir(INPUT_DIR)
+        if f.endswith(".json")
+    ],
+    key=numeric_sort
 )
 
-all_chunks = []
-chunk_id = 0
+print(
+    f"\nFound {len(json_files)} files\n"
+)
 
-print(f"\nFound {len(json_files)} JSON files\n")
+# ==========================================
+# EMBEDDING PIPELINE
+# ==========================================
+
+all_records = []
+
+chunk_id = 0
 
 for json_file in json_files:
 
-    json_path = os.path.join(JSON_DIR, json_file)
-
     try:
-        with open(json_path, "r", encoding="utf-8") as f:
-            content = json.load(f)
 
-        chunks = content.get("chunks", [])
+        path = os.path.join(
+            INPUT_DIR,
+            json_file
+        )
 
-        # Remove empty chunks
-        chunks = [
-            c for c in chunks
-            if c.get("text", "").strip()
-        ]
+        with open(
+            path,
+            "r",
+            encoding="utf-8"
+        ) as f:
+
+            data = json.load(f)
+
+        chunks = data.get(
+            "chunks",
+            []
+        )
 
         if not chunks:
-            print(f"⚠️ Skipping {json_file} (no valid chunks)")
+
+            print(
+                f"⚠️ No chunks in {json_file}"
+            )
+
             continue
 
         print(
-            f"📄 Processing {json_file} "
+            f"📄 {json_file} "
             f"({len(chunks)} chunks)"
         )
 
-        texts = [c["text"] for c in chunks]
+        texts = [
+            chunk["text"]
+            for chunk in chunks
+        ]
 
         embeddings = []
 
-        # Batch embeddings
-        for i in range(0, len(texts), BATCH_SIZE):
+        for i in range(
+            0,
+            len(texts),
+            BATCH_SIZE
+        ):
 
-            batch = texts[i:i+BATCH_SIZE]
+            batch = texts[
+                i:i + BATCH_SIZE
+            ]
 
-            batch_embeddings = create_embedding(batch)
-
-            embeddings.extend(batch_embeddings)
-
-            print(
-                f"   Embedded {min(i+BATCH_SIZE, len(texts))}"
-                f"/{len(texts)} chunks"
+            batch_embeddings = (
+                create_embeddings(batch)
             )
 
-        # Attach metadata
-        for chunk, embedding in zip(chunks, embeddings):
+            embeddings.extend(
+                batch_embeddings
+            )
+
+            print(
+                f"   Embedded "
+                f"{min(i+BATCH_SIZE,len(texts))}"
+                f"/{len(texts)}"
+            )
+
+        for chunk, embedding in zip(
+            chunks,
+            embeddings
+        ):
 
             record = {
-                "chunk_id": chunk_id,
-                "lecture_number": chunk.get("number"),
-                "lecture_title": chunk.get("title"),
-                "source_file": json_file,
-                "start": chunk.get("start"),
-                "end": chunk.get("end"),
-                "text": chunk.get("text"),
-                "embedding": np.array(
-                    embedding,
-                    dtype=np.float32
-                )
+
+                "chunk_id":
+                    chunk_id,
+
+                "source_file":
+                    json_file,
+
+                "start_seconds":
+                    chunk.get(
+                        "start_seconds"
+                    ),
+
+                "end_seconds":
+                    chunk.get(
+                        "end_seconds"
+                    ),
+
+                "start_timestamp":
+                    chunk.get(
+                        "start_timestamp"
+                    ),
+
+                "end_timestamp":
+                    chunk.get(
+                        "end_timestamp"
+                    ),
+
+                "text":
+                    chunk.get(
+                        "text"
+                    ),
+
+                "embedding":
+                    np.array(
+                        embedding,
+                        dtype=np.float32
+                    )
             }
 
-            all_chunks.append(record)
+            all_records.append(
+                record
+            )
 
             chunk_id += 1
 
     except Exception as e:
-        print(f"❌ Failed: {json_file}")
+
+        print(
+            f"\n❌ Failed: {json_file}"
+        )
+
         print(e)
 
-# =========================
-# DATAFRAME
-# =========================
+# ==========================================
+# CREATE DATAFRAME
+# ==========================================
 
-df = pd.DataFrame(all_chunks)
+df = pd.DataFrame(
+    all_records
+)
 
-print("\nDataFrame Created")
-print(f"Total chunks: {len(df)}")
+print(
+    f"\nTotal Chunks: {len(df)}"
+)
 
-# Save
-joblib.dump(df, OUTPUT_FILE)
+# ==========================================
+# SAVE
+# ==========================================
 
-print(f"\n✅ Saved embeddings to {OUTPUT_FILE}")
-print(f"✅ Total embedded chunks: {len(df)}")
+joblib.dump(
+    df,
+    OUTPUT_FILE
+)
+
+print(
+    f"\n✅ Saved embeddings to:"
+)
+
+print(
+    OUTPUT_FILE
+)
+
+print(
+    f"✅ Total embedded chunks:"
+)
+
+print(
+    len(df)
+)

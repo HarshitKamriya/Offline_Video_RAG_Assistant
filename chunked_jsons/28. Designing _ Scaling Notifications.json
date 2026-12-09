@@ -1,0 +1,329 @@
+{
+  "source_file": "28. Designing _ Scaling Notifications.json",
+  "window_seconds": 60,
+  "overlap_seconds": 10,
+  "chunks": [
+    {
+      "start_seconds": 0,
+      "end_seconds": 60,
+      "start_timestamp": "00:00:00",
+      "end_timestamp": "00:01:00",
+      "text": "So, let's talk about a really interesting system. Let's design a notification service. Yeah. The motive of this design is to understand how we are designing an extensible system that adding new things would be much easier. And second is we would be reading the unsaid requirements over here. That no one tells us that we should do this, but we would still understand those requirements and make things better. Right? Because as engineers, we should always be up, we should always build a knack of not of implementing things that are not said, but which we think is essential to be there. Right? Okay. So, designing a notification service is about sending notifications to users across channels. Now, here when I see channels, it implies SMS push notification, email notification and whatnot. The system needs to be horizontally scalable and it should support a very high fan out."
+    },
+    {
+      "start_seconds": 50,
+      "end_seconds": 110,
+      "start_timestamp": "00:00:50",
+      "end_timestamp": "00:01:50",
+      "text": "Now, here when I see channels, it implies SMS push notification, email notification and whatnot. The system needs to be horizontally scalable and it should support a very high fan out. That's what we would want to do because sending notifications you need to send to huge number of people. Right? Now, instead of directly jumping to sending millions of notifications, we'll start really simple and understand how we break down a problem statement step by step. Right? So, first of all, let's start with input output. First of all, what we need to do is we need to define a notification template. For example, if your internal template is a product, then what's to send a notification to a particular user? Hey, we have an offer. Some notification needs to be said, but what would be the text in the notification? No, notification needs to be personalized. There needs to be a place where user name would be injected. This is called as a notification template. So, what we need is we need a service that helps people"
+    },
+    {
+      "start_seconds": 100,
+      "end_seconds": 160,
+      "start_timestamp": "00:01:40",
+      "end_timestamp": "00:02:40",
+      "text": "personalized. There needs to be a place where user name would be injected. This is called as a notification template. So, what we need is we need a service that helps people configure notification templates. So, let's call it a notification control service. And the place where we store the notification templates is notification meta database. This is all just about storing templates, not actual notifications. So, let's say you might have like, let's say 10,000, 10,000 is a huge number by the way. 10,000 different types of notifications that you've got. So, this database would have 10,000 entries, not much. Right? Okay. So, that's why this is a huge, is a relatively smaller database. It is very small database because even if we assume that we have 10,000 entries and each notification is let's say 100 by 100 bytes to small, it's a 500 bytes. Right? 500 bytes into this is not your 50AV. Right? So, you can very easily stupid this in one database. Right? So, what you are doing is you are just fitting all of this in"
+    },
+    {
+      "start_seconds": 150,
+      "end_seconds": 210,
+      "start_timestamp": "00:02:30",
+      "end_timestamp": "00:03:30",
+      "text": "let's say 100 by 100 bytes to small, it's a 500 bytes. Right? 500 bytes into this is not your 50AV. Right? So, you can very easily stupid this in one database. Right? So, what you are doing is you are just fitting all of this in one very simple relational database and a template looks something like this. Hello, braze, braze, user.team, curly braze, order from xyz and get discount from the, something like that. So, you have notification variables and this and this becomes the template. In some format, you can use ginger template, whichever template you are using to store this. Whoever is sending the notification, whichever language it is written in, pick the famous template engine in that and implement template in that. Right? This is what you store in this database. Right? Okay. Now, notification control service to start to have a day zero implementation. Let's not think about high fan out. Very simple day zero implementation would be that whenever someone wants to send a notification, let's say product manager wants to send a notification to just one user, not even many users, just one"
+    },
+    {
+      "start_seconds": 200,
+      "end_seconds": 260,
+      "start_timestamp": "00:03:20",
+      "end_timestamp": "00:04:20",
+      "text": "Let's not think about high fan out. Very simple day zero implementation would be that whenever someone wants to send a notification, let's say product manager wants to send a notification to just one user, not even many users, just one user. When product manager wants to send a notification to one user, it first creates a notification template if it does not exist and notes the ID of the notification template. So that when one wants to send a notification, would say, hey, I want to send this notification to this user on this channel. Simple. Right? Okay. So, what we are doing? We need to first define channels of notification, what are which are which we are supporting. So, channels in which user would receive notifications are email and red push notification, apple push notification, SMS. Right? Let's say, this is a word, you can add five or ten different more on those lines. Right? Now that user wants to be notified on these different channels, what you need. And by the way, how do you send an email to a user? You use an email provider. Let's say, mail gun."
+    },
+    {
+      "start_seconds": 250,
+      "end_seconds": 310,
+      "start_timestamp": "00:04:10",
+      "end_timestamp": "00:05:10",
+      "text": "notified on these different channels, what you need. And by the way, how do you send an email to a user? You use an email provider. Let's say, mail gun. Mail gun is a very famous email provider that just helps you send email to anyone who is like, you provide a email, you provide a word, it sends email to that. How do you send push notification to a person? You introduce one signal, one signal gives you those APIs to send push notification to any user. How do you send SMS? You integrate to video to send SMS to anyone. Right? You provide a phone number and you get it. Right? The idea here is that for you to send that outbound communication to that user, there are providers who give you simple enough APIs to integrate in your system. You don't have to reinvent the weight. So, what you do? But you still need to make call to their API to trigger that final notification. So, the servers that would be triggering the actual user notification, the final user notification will need to include and configure the"
+    },
+    {
+      "start_seconds": 300,
+      "end_seconds": 360,
+      "start_timestamp": "00:05:00",
+      "end_timestamp": "00:06:00",
+      "text": "trigger that final notification. So, the servers that would be triggering the actual user notification, the final user notification will need to include and configure the corresponding SDKs and libraries. Right? They would need to include those SDKs and libraries so that when it gets it, hey, now I want to send notification to this user, it would be sending the actual, it would use those SDKs to send the email push notifications and whatnot to those users. Okay? Now, the key point over here is the API calls are very expensive because they are network calls that you are making. So, your notification emitting servers that are there because they would make a lot of API calls to let's say it will you one signal, SES, Mailgun and what not, they would be very heavy on network. So, those machines needs to be relatively bigger because you need to have very high network bandwidth for you to send those notifications to the"
+    },
+    {
+      "start_seconds": 350,
+      "end_seconds": 410,
+      "start_timestamp": "00:05:50",
+      "end_timestamp": "00:06:50",
+      "text": "very heavy on network. So, those machines needs to be relatively bigger because you need to have very high network bandwidth for you to send those notifications to the users. Right? Okay? Now, a very simple, a very simple notification flow would look something like this where let's say product manager wants to send a notification which is one user. Right? So, product manager first talks to the notification control service, configures a notification template in case it doesn't exist, notes the ID for that. Then it makes another API call to send the notification and let's say notification, and let's say notification control service itself has that. Right? It has all the SDKs included. You say that hey, I want to send email. This is the body. This is this to this user. It goes to that, sets the notification, gets it. Right? This is a very simple day zero one user simple notification that we have. Right? Now, let's understand where the main point starts to kick it because obviously it's not just one thing that like it's not immediately that you want"
+    },
+    {
+      "start_seconds": 400,
+      "end_seconds": 460,
+      "start_timestamp": "00:06:40",
+      "end_timestamp": "00:07:40",
+      "text": "Right? This is a very simple day zero one user simple notification that we have. Right? Now, let's understand where the main point starts to kick it because obviously it's not just one thing that like it's not immediately that you want to send the notification to the user. What if you would want to send different types of notifications to hundreds and thousands of users. That's where things starts to become really interesting. So, let's say if you want to send notification to 100 people. Your PM is not going to trigger one notification for each user there. Right? That's not a good idea. So, which is where if you look carefully, your notification control service sending that notification becomes a bottleneck. And that is one place where you would want to make things asynchronous because when you're notepad you're shooting the notification. So, if let's say in this example, your notification control service itself is triggering the notification to your user using Twilio, Message 91, Maliga or something. What if that system is down?"
+    },
+    {
+      "start_seconds": 450,
+      "end_seconds": 510,
+      "start_timestamp": "00:07:30",
+      "end_timestamp": "00:08:30",
+      "text": "this example, your notification control service itself is triggering the notification to your user using Twilio, Message 91, Maliga or something. What if that system is down? Your notification service, your notification control service is retrying and getting hogged and its CPU bandwidth and network bandwidth is all getting hogged and retries and all. Eventually, it gives up. Right? So, this would make this service a little more expensive. So, a better way to do this is to do this asynchronously. So, what you do is when you still are doing one notification, let's say your PM wants to send a notification N1 to user V1. Whatever it needs to do, it would make a call to notification control service. Notification control service would know, hey, I want to send this notification to this user. These are the variables. So, it would first get a template from the meta service, apply the variables, user name and whatnot and then it would create a final message that it would push it into"
+    },
+    {
+      "start_seconds": 500,
+      "end_seconds": 560,
+      "start_timestamp": "00:08:20",
+      "end_timestamp": "00:09:20",
+      "text": "These are the variables. So, it would first get a template from the meta service, apply the variables, user name and whatnot and then it would create a final message that it would push it into the queue. The message would contain everything that your notification emitting servers, the workers have to just send the notification. So, these workers would have the SDKs installed now. Control service does not need SDKs. Malgun will gun, no SDKs needed over here. The workers will have the SDKs, Twilio, Message 91 and whatnot, all of this over here. The message that we sent over here would contain everything that you that a worker needs to send the notification. Simple. So, it would have user U1. This is the actual body, not with variable. Actual replaced text that needs to be just sent to the user. As if plus that, right. It would have everything encompassed over here. So, workers are effectively"
+    },
+    {
+      "start_seconds": 550,
+      "end_seconds": 610,
+      "start_timestamp": "00:09:10",
+      "end_timestamp": "00:10:10",
+      "text": "not with variable. Actual replaced text that needs to be just sent to the user. As if plus that, right. It would have everything encompassed over here. So, workers are effectively downed. Workers don't need to contact any database for anything. Whatever message is there, it reads them and emits the message or emits the notification. That's it. This way, we make our workers stateless. This way, we make our workers not have dependency on any database whatsoever. The heavy lifting of creating this notification object or this notification message likes with the control service at the moment. Right. So, just to reiterate, the PM says, I want to notify user U1 with notification ID N1. The request comes over here. Control service takes notification ID N1 goes to meta-sourc, downloads the template, populates it for the user information, creates the notification message, sends the message to this queue. The message contains all the information that this worker can pick up and emit the notification. That's it."
+    },
+    {
+      "start_seconds": 600,
+      "end_seconds": 660,
+      "start_timestamp": "00:10:00",
+      "end_timestamp": "00:11:00",
+      "text": "downloads the template, populates it for the user information, creates the notification message, sends the message to this queue. The message contains all the information that this worker can pick up and emit the notification. That's it. Here, we are picking up message queues because we want, if it does not matter to whom the message goes, all of the workers are doing the exact same thing. So, any worker would pick up message from this queue and would start processing and would start emitting notification to your users. Bluntly. Right. So, you can use SQL's RevitM queue to send the notifications to your end user. Right. Okay. So, this solves the problem. This solves the problem of retries because now if any of the provider message 91, PLEO is down, your control service does not have to do retries over here. Who is taking care of retries? Your worker can do that. In case after three retries still lets it PLEO is down. You are not able to send the notification. Now, what would happen is your software visibility timeout."
+    },
+    {
+      "start_seconds": 650,
+      "end_seconds": 710,
+      "start_timestamp": "00:10:50",
+      "end_timestamp": "00:11:50",
+      "text": "Your worker can do that. In case after three retries still lets it PLEO is down. You are not able to send the notification. Now, what would happen is your software visibility timeout. The message would be reappearing at the head of the queue. What would again pick up and retry everything that we studied in message queues would come in handy over here. Right. So, unless and until you delete the message from the queue, the message would not be deleted. Which means you are guaranteeing delivering of notification with some delay. Right. In case the system is down, some delay is expected. Right. But you would still be able to send notifications to your end users. Right. Really simple flow. But making this asynchronous gives you the superpower of retries automatically without hogging your control service. It will scan continue to accept request from other pms and other internet teams and other products, other services that you have and start emitting notifications over here while workers take care of just broadcasting or just sending notifications to individual users. Right. Okay. Now, let's go a step further and think about bulk notification."
+    },
+    {
+      "start_seconds": 700,
+      "end_seconds": 760,
+      "start_timestamp": "00:11:40",
+      "end_timestamp": "00:12:40",
+      "text": "over here while workers take care of just broadcasting or just sending notifications to individual users. Right. Okay. Now, let's go a step further and think about bulk notification. Let's say I have a use case. I want to notify everyone. If I want to notify everyone and let's say you have a million users on your platform. Now what would happen? Your your PM would just put a call. Let's say I want to notify everyone, but someone has to do that iteration on the user stable and figure out hey, these are all the users on which I want to send a notification. Who would do that? If the control service does that then control services still do there to accept other type of notification request out there. So is control service the best place to do that iteration? Not really because if you look carefully, the queue that we have over here, it just needs a message that says send this notification to this user on this"
+    },
+    {
+      "start_seconds": 750,
+      "end_seconds": 810,
+      "start_timestamp": "00:12:30",
+      "end_timestamp": "00:13:30",
+      "text": "the best place to do that iteration? Not really because if you look carefully, the queue that we have over here, it just needs a message that says send this notification to this user on this channel. Done. Right. It is dumb. The workers are dumb. Message queue is dumb. So someone else has to take care of iteration. If control service does it then it is not a control service. Control service is your control center. It would have analytics and statistics about notification and it would take care of up time and whatnot. Right. So control service is not a good place to do this particular part, to do that iteration of all the users. So who does that? Now let's say when your control service if we do it, it's not a good part. So then we go for approach two. The approach two says let's have a separate set of servers whose job is to iterate on the user's table. Because today I'm giving you an example of sending notification to everyone. Tomorrow it might be hey, I want to send"
+    },
+    {
+      "start_seconds": 800,
+      "end_seconds": 860,
+      "start_timestamp": "00:13:20",
+      "end_timestamp": "00:14:20",
+      "text": "servers whose job is to iterate on the user's table. Because today I'm giving you an example of sending notification to everyone. Tomorrow it might be hey, I want to send notification to users who match these criteria. Let's say who did not log in in last seven days. I would want to send a reminder, hey, please check out our platform. It's now very fancy. Right. Something like that. Right. So what you need to do over here is you need to have that complex iteration logic, complex filtering logic somewhere embedded. Who does who takes care of that iteration on the user's table, depending on the cohort that you define users who are who logged in who has not logged in in last seven days and are on Android phone of version this particular thing. Send notification to this users. You say only send notifications to you notification to user living right. All of those iteration part or something called as cohort or segmentation. They are all done in this"
+    },
+    {
+      "start_seconds": 850,
+      "end_seconds": 910,
+      "start_timestamp": "00:14:10",
+      "end_timestamp": "00:15:10",
+      "text": "say only send notifications to you notification to user living right. All of those iteration part or something called as cohort or segmentation. They are all done in this iter logic. But now what we do is we define those filters this PM through this control service defines those filters that hey, I want to send notification to these users who match these criteria. Now when user when a PM is sending you a notification, a bulk notification like this instead of pushing it into this sqsq we push it into another sqsq where you know that this bulk request needs iteration. So what we are doing is we are moving all the bulk request to another queue and all the straightforward request to this queue. Right. So all the single request goes over here and all the bulk request goes over there. In either case both consults the"
+    },
+    {
+      "start_seconds": 900,
+      "end_seconds": 960,
+      "start_timestamp": "00:15:00",
+      "end_timestamp": "00:16:00",
+      "text": "queue and all the straightforward request to this queue. Right. So all the single request goes over here and all the bulk request goes over there. In either case both consults the meta database to create a to use the template and create a actual notification body and send it. Right. Okay. Let's talk about the iteration flow now. Now when there was a bulk message that a bulk notification that we were sending the message the bulk message went over here with all the filters that you need. This is the criteria these users living in this city and this age group and what not. Now itrater. So it goes into this queue picked up by this. It is a normal servers normal servers that are consuming these messages. Now this itrater would read the message and say that on the user's table I want to iterate with these criteria. So itrater would talk to user's table. Right. It would talk to user's table and for each user it would get sorry it would get the notification template then for each user it would create the final"
+    },
+    {
+      "start_seconds": 950,
+      "end_seconds": 1010,
+      "start_timestamp": "00:15:50",
+      "end_timestamp": "00:16:50",
+      "text": "to iterate with these criteria. So itrater would talk to user's table. Right. It would talk to user's table and for each user it would get sorry it would get the notification template then for each user it would create the final notification message object and put into this sqs1 queue because this sqs1 queue is our emitter. Whatever you put into this sqs1 your notification emitter your notification emitter worker picks that up and sends it out. Simple. Right. So it sends out the targeted notification because you give every single thing that you need to this message it just sends out over here bluntly. Right. So now your itrater is itrating over the user's table the user's database if I would just add a user's database over here and make this talk to this user database. Now it would be little work here. So you have your user's table on which we are itrating depending on"
+    },
+    {
+      "start_seconds": 1000,
+      "end_seconds": 1060,
+      "start_timestamp": "00:16:40",
+      "end_timestamp": "00:17:40",
+      "text": "add a user's database over here and make this talk to this user database. Now it would be little work here. So you have your user's table on which we are itrating depending on the criteria that is sent over here. Here the criteria is everyone. You may have a different criteria some criteria of users in Bangalore city with agent 22 30 and whatnot. That comes over here goes to itrater consumer it uses user's table to iterate over this and for each user it pushes the notification message the final message using the template defined over here it pushes the message over here for every single user. Now this message is then consumed by the notification emitter worker and is now emitted to that corresponding user on that corresponding channel. Right. Now this way what we just did is we just gave out the responsibility of bulk iteration to a separate set of"
+    },
+    {
+      "start_seconds": 1050,
+      "end_seconds": 1110,
+      "start_timestamp": "00:17:30",
+      "end_timestamp": "00:18:30",
+      "text": "the notification emitter worker and is now emitted to that corresponding user on that corresponding channel. Right. Now this way what we just did is we just gave out the responsibility of bulk iteration to a separate set of machines freeing up the control service to do other stuff. Now this responsibility of these servers to use the user's table and maybe other tables that it requires to create that cohort use method eb to use the template create the final template for each user and put it and create a final notification body for each user and put it out into this sqsq which is consumed by this workers and then eventually emitted to your end users. Right. So sqs1 is a notification emitter which is really a dumb notification emitter. You give out a message in a particular format it understands it sends the notification that's it. It has no business logic whatsoever, no db connections over here nothing over here. Simple. So this is where your bulk this is where your notification emission takes"
+    },
+    {
+      "start_seconds": 1100,
+      "end_seconds": 1160,
+      "start_timestamp": "00:18:20",
+      "end_timestamp": "00:19:20",
+      "text": "give out a message in a particular format it understands it sends the notification that's it. It has no business logic whatsoever, no db connections over here nothing over here. Simple. So this is where your bulk this is where your notification emission takes place this where your iteration takes place, iteration and about creation of that final notification body and with sqs2 this is what is triggering your iteration part. So whenever you are requiring to send a bulk notification with the corresponding filters. So let's say you also pass in filters that I want to send notification to these users living in these cities and what not you define some filter and you pass that filter in this message read by this editor it iterates on this user table gets that pushes the notification message over here which is then sent to the service or that corresponding user. Right. Okay. Good enough architecture. If you look carefully we solved most of the problems. Right. This is fault tolerant."
+    },
+    {
+      "start_seconds": 1150,
+      "end_seconds": 1210,
+      "start_timestamp": "00:19:10",
+      "end_timestamp": "00:20:10",
+      "text": "the service or that corresponding user. Right. Okay. Good enough architecture. If you look carefully we solved most of the problems. Right. This is fault tolerant. API servers nothing fancy that this is scalable. This is scalable managed services. Metadb is not huge. It just needs to read word template for every notification and then you just iterate through that and get it done. User database is anyway that this is the replica of the users DB with this what happens is you do not put load on your actual users DB you create a replica out of that. There might be a user's master's DB sitting there. This is the replica of that. So you don't affect the actual production and traffic of your users database and still iterate and now these workers we can add as many workers as you want. More notifications you add more workers everything is scalable over here. Right. But there is a problem. What problem it is. Now imagine that 1 p.m. ran a big marketing campaign."
+    },
+    {
+      "start_seconds": 1200,
+      "end_seconds": 1260,
+      "start_timestamp": "00:20:00",
+      "end_timestamp": "00:21:00",
+      "text": "More notifications you add more workers everything is scalable over here. Right. But there is a problem. What problem it is. Now imagine that 1 p.m. ran a big marketing campaign. That marketing campaign send notifications to every single user. And let's say you have 100 million users. Now what would happen when you are sending this marketing notifications to your users your workers are now busy do sending those because those are all encued in this queue. Correct. They are all encued all market marketing notifications are encued because that's what you iterated and you are added it over here. So while that notifications are being sent because this is a FIFO queue. Let's say there you are building a healthcare application. There is a doctor appointment of a user. You generated doctor appointment for that user you added a notification into this queue. But before that there are tons of it's a 100 million messages of marketing of let's say holy special the"
+    },
+    {
+      "start_seconds": 1250,
+      "end_seconds": 1310,
+      "start_timestamp": "00:20:50",
+      "end_timestamp": "00:21:50",
+      "text": "doctor appointment of a user. You generated doctor appointment for that user you added a notification into this queue. But before that there are tons of it's a 100 million messages of marketing of let's say holy special the valley special the valley special some some festivals are there. That marketing post or great in and festival and whatnot is over here. When would that hospital not about that appointment reminder would be going and sending the notification it would take huge amount of time to process that. So the concern over here is that there are some kind of notifications which are more important than others. So for example appointment reminders are more important than marketing push. So one queue that we had right now is not a good idea because if someone fills up that queue with a large number of marketing messages other important notifications would stay back. They would not be pushed problem unless all of this gets in not a good user"
+    },
+    {
+      "start_seconds": 1300,
+      "end_seconds": 1360,
+      "start_timestamp": "00:21:40",
+      "end_timestamp": "00:22:40",
+      "text": "is not a good idea because if someone fills up that queue with a large number of marketing messages other important notifications would stay back. They would not be pushed problem unless all of this gets in not a good user experience because there are some notifications you need to send right away. So what's the solution? The solution to this problem is having multiple queues each with a different priority. Let's say pewin is the ultimate notifications that you are sending right that this are very important. You cannot you just send transaction notifications because of payment done appointment reminders your actual business use case notification. P3 is your marketing push your massive marketing campaign notifications are gone through this while everything else default is P2. Three priorities and each one has multiple set of workers over here. These are not just three but each one has three three three or n number of workers per say. Now what you do is when you send a notification"
+    },
+    {
+      "start_seconds": 1350,
+      "end_seconds": 1410,
+      "start_timestamp": "00:22:30",
+      "end_timestamp": "00:23:30",
+      "text": "gone through this while everything else default is P2. Three priorities and each one has multiple set of workers over here. These are not just three but each one has three three three or n number of workers per say. Now what you do is when you send a notification you define that hey the notification that I'm sending is notification one for user this and priority one two three and what not depending on this priority your iterator or your control one would put message into that corresponding you picked up by those set of workers and be emitting the notification. This way you solve the problem of not of one type of notification or a massive marketing campaigns not hogging your actual transactional notification. And now if you look carefully this is also horizontally scalable. In case you would want to add tomorrow P4 P5 P6 you can do that because three is most probably good enough you don't need more than that but in case you"
+    },
+    {
+      "start_seconds": 1400,
+      "end_seconds": 1460,
+      "start_timestamp": "00:23:20",
+      "end_timestamp": "00:24:20",
+      "text": "And now if you look carefully this is also horizontally scalable. In case you would want to add tomorrow P4 P5 P6 you can do that because three is most probably good enough you don't need more than that but in case you need it you would have it that these are high priority notifications these are medium priority notifications and these are low priority notifications. So all the transactional ones are high priority notifications, appointment reminders and whatnot. Massive marketing campaigns are very low priority notifications so these can go slowly without much rush while everything else is just default so you may also tune the number of workers that you have that you are sending the notifications and whatnot. So now we just made a system horizontally not only horizontally scalable but also we avoided starvation starvation implies that because of marketing a lot of marketing notifications queuing up your actual transactional notifications were not going you just solve that problem. Okay what else but this is not solving duplicate notification problem."
+    },
+    {
+      "start_seconds": 1450,
+      "end_seconds": 1510,
+      "start_timestamp": "00:24:10",
+      "end_timestamp": "00:25:10",
+      "text": "marketing notifications queuing up your actual transactional notifications were not going you just solve that problem. Okay what else but this is not solving duplicate notification problem. I'll give you an example let's say you hydrated on a lot of users and a lot of messages were pushed but let's say you are iterating over 1 million users right but when you put out 500,000 notification objects or notification messages over here then this machine crashed. Now when it booted up it would start from the beginning. So those 500,000 people who got a notification will get the same notification again because it would generate those same messages again that's bad. That's a very bad user experience so what do you do? You have to deduplicate notifications right that if a user received a particular type of notification before should not receive the same type of notification again."
+    },
+    {
+      "start_seconds": 1500,
+      "end_seconds": 1560,
+      "start_timestamp": "00:25:00",
+      "end_timestamp": "00:26:00",
+      "text": "You have to deduplicate notifications right that if a user received a particular type of notification before should not receive the same type of notification again. One caveat that this type of behavior is typically for marketing notifications. Transaction notifications you get twice is okay. For example you made a purchase on Amazon it's okay if you get two notifications from Amazon that your order is placed but if Amazon is doing marketing push getting two same marketing notifications not a good user experience. So there are some marketing campaigns where you need to ensure that a user is not being sent the same notification twice. Now what do we need to do? Solve it. So how do you solve it? Which means we need to maintain a state somewhere that a particular user received a notification from a particular marketing campaign."
+    },
+    {
+      "start_seconds": 1550,
+      "end_seconds": 1610,
+      "start_timestamp": "00:25:50",
+      "end_timestamp": "00:26:50",
+      "text": "Which means we need to maintain a state somewhere that a particular user received a notification from a particular marketing campaign. Now when you need it when you have to deduplicate no matter what where you have to ensure that you are not sending the same notification twice to a particular user you have to have this state maintained somewhere. That is where your workers will keep pushing the data that this user was sent notification for this marketing campaign. And even P1 workers P3 workers I just do it over here. It does not mean it is going from P1 workers it can go from anyone. Whoever is accepting that part the idea is where if you want to maintain the state notification notification tracker database which tracks the simple thing that hey have I sent notification to this user or not. Whoever wants that whoever wants to keep track of it can keep a track of it in this particular database. Right. You may choose to go with hey can I just pick a simple key value store to store this?"
+    },
+    {
+      "start_seconds": 1600,
+      "end_seconds": 1660,
+      "start_timestamp": "00:26:40",
+      "end_timestamp": "00:27:40",
+      "text": "thing that hey have I sent notification to this user or not. Whoever wants that whoever wants to keep track of it can keep a track of it in this particular database. Right. You may choose to go with hey can I just pick a simple key value store to store this? Why not? Let's compute if key value store is the best choice or not. Okay. So what you are storing is you are storing a user getting a notification from a particular marketing campaign. First of all when would it be updated? When an iteration is done notification object is created it is consumed by P1 worker as soon as it sent a notification to a particular user then it updates this DB that for this user for this marketing campaign I have sent a notification. Right. It would keep a key value pair there. So each key value entry contains user ID and marketing campaign. User ID is 4 by 10 teacher marketing and let's say assume it is an integer. 4 plus 4 8 bytes. Now assume you have 100 million users. So 100 million users into 4 plus 4 8 equal to 800 MP."
+    },
+    {
+      "start_seconds": 1650,
+      "end_seconds": 1710,
+      "start_timestamp": "00:27:30",
+      "end_timestamp": "00:28:30",
+      "text": "User ID is 4 by 10 teacher marketing and let's say assume it is an integer. 4 plus 4 8 bytes. Now assume you have 100 million users. So 100 million users into 4 plus 4 8 equal to 800 MP. And if you have 5 marketing and ms running at the same time the amount of storage you would need is 4 GB. Storage is still pretty decent but can we do better? Do we really need to store for every single user if I have sent the notification? Can I not be a little more space efficient? Okay. But before we talk about efficiency let's see how read happens. Right. So when if let's say I'd written restarted to any reason and started from the top it started iterating the same 100 million users again as it now when the message is sent it's consumed over here. Now P1 worker can first check if it has sent the message or not. If the entry exists it would just discard that message. If the entry does not exist, if the entry does not exist it would make the"
+    },
+    {
+      "start_seconds": 1700,
+      "end_seconds": 1760,
+      "start_timestamp": "00:28:20",
+      "end_timestamp": "00:29:20",
+      "text": "it's consumed over here. Now P1 worker can first check if it has sent the message or not. If the entry exists it would just discard that message. If the entry does not exist, if the entry does not exist it would make the notification to the user. This way the deduplication happens. Okay. Look carefully. Look carefully. Itrator is iterating through all the users and putting the message in the queue piling up the queue again consuming by the workers eventually to realize that the message was already sent. So as part of optimization why do we need to send message over here in this queue? Why do we need to even enqueue the message? Why? There is no need to even enqueue the message over here. So what if we are iterator uses this notification tracker database to check if it has sent the"
+    },
+    {
+      "start_seconds": 1750,
+      "end_seconds": 1810,
+      "start_timestamp": "00:29:10",
+      "end_timestamp": "00:30:10",
+      "text": "There is no need to even enqueue the message over here. So what if we are iterator uses this notification tracker database to check if it has sent the message or if it has iterated over it already because if the notification has sent the iterator it says does not need to send message or does not need to enqueue a message in this queue. It saves a ton of effort. No message added over here, no message consumed over here or then eventually to realize that it already exists. So it is better. So two ways to do it. It is better to disambiguate over here at the iterator level. So while iterator is iterating before it enqueues the message in the queue it checks if this message is already being sent to this user or not. If yes, it would not send it over here. Otherwise it would add it to the queue. Right? It is a very good optimization. Okay. Now let us talk about performance. Here what we did is we are storing key value pairs of lot of users that are coming in."
+    },
+    {
+      "start_seconds": 1800,
+      "end_seconds": 1860,
+      "start_timestamp": "00:30:00",
+      "end_timestamp": "00:31:00",
+      "text": "If yes, it would not send it over here. Otherwise it would add it to the queue. Right? It is a very good optimization. Okay. Now let us talk about performance. Here what we did is we are storing key value pairs of lot of users that are coming in. Do we really need to do that? Can we be a little more space efficient? And what kind of database would we use? We want to use key value. Any key value database would work partitioned by marketing campaign would work easily. So it should be lightweight, shardable because you are storing huge amount of key value pairs and what not. It should be in memory because like sorry, even if it is not in memory it should be fine. But you are putting in a huge amount of data there. But if you think about it, what you are more looking out for over here is if you have not sent the message to a user then only you are sending it. Correct? You can use Bloom filters over here. But can I have a database that supports Bloom filters?"
+    },
+    {
+      "start_seconds": 1850,
+      "end_seconds": 1910,
+      "start_timestamp": "00:30:50",
+      "end_timestamp": "00:31:50",
+      "text": "sent the message to a user then only you are sending it. Correct? You can use Bloom filters over here. But can I have a database that supports Bloom filters? Because now what I can do is my key value look up where I am storing huge number of keys. Like 4GB of data can be replaced with just few mbs of data because Bloom filters are very space efficient. We saw in the previous video like in few videos back. Bloom filters are really space efficient. And what you can leverage Bloom filters for is whenever I send notification over here you update the Bloom filter in this database. And when you are updating the Bloom filter into in this particular database, you are iterator when iterating and before anchoring the QIT checks in the Bloom filter. If it says no, I have definitely not sent the notification to this user. You immediately anchored. But if it says you did it, you do not anchored. But you would recall that Bloom filter is a probabilistic data structure. So when Bloom filter says no, it means that you have definitely not sent a notification"
+    },
+    {
+      "start_seconds": 1900,
+      "end_seconds": 1960,
+      "start_timestamp": "00:31:40",
+      "end_timestamp": "00:32:40",
+      "text": "But if it says you did it, you do not anchored. But you would recall that Bloom filter is a probabilistic data structure. So when Bloom filter says no, it means that you have definitely not sent a notification to that user. So good enough you incubate. But when Bloom filters says yes, it is also possible that notification has not sent to that user. But it is okay because it is a marketing push. You don't need absolute correctness. What you are doing is you are trading up correctness of your system for space efficiency. This would help you reduce or infrastructure cost because now you don't need 4GB of data. You can do it with a very small memory. So this way this is a great place to add Bloom filters. So now which database would you pick? The database we pick over here is reds. We use reds and store and create a key for each marketing campaign against which we create a Bloom filter and anytime your notification workers or this workers send the notification,"
+    },
+    {
+      "start_seconds": 1950,
+      "end_seconds": 2010,
+      "start_timestamp": "00:32:30",
+      "end_timestamp": "00:33:30",
+      "text": "We use reds and store and create a key for each marketing campaign against which we create a Bloom filter and anytime your notification workers or this workers send the notification, they update this Bloom filter and add the corresponding keys which one the user IDs and to that corresponding marketing campaign key. It would keep on adding these in Bloom filters. And whenever an iterator re-stars and iterates over it checks this database every time and sees if this entry is being made or not. If the entry does not exist it encodes. If it exists it skips that. You are running a risk that you might not be sending notifications to all the users because Bloom filters says yes. But in reality you might not have sent notification to that user but you are not guaranteeing 100%. It is okay to drop like let's say 5%. If you have 100 million users you are triggering a marketing campaign. It is okay that a marketing campaign does not go to 5% users. Should not be that big of a problem. So you are trading off the space that you are incurring to store and ensure the actual"
+    },
+    {
+      "start_seconds": 2000,
+      "end_seconds": 2060,
+      "start_timestamp": "00:33:20",
+      "end_timestamp": "00:34:20",
+      "text": "If you have 100 million users you are triggering a marketing campaign. It is okay that a marketing campaign does not go to 5% users. Should not be that big of a problem. So you are trading off the space that you are incurring to store and ensure the actual correctness with almost approximation, probabilistic nature. But you save a lot of infrastructure cost in doing that. That makes your life really simple and your infrastructure really efficient. I know this was a dense discussion and this is the beauty of system design where everything we studied up until now comes so beautifully comes together to build a really beautiful system out there. And this is how you build a notification service. Just to conclude on that this is your product manager or maybe an internal server. I am just revenue product manager just for the sake of it. This can mean internal service that is triggering notification. Everyone talks for this control service to trigger a notification. But I want to send this notification to this user for every notification that is sent you"
+    },
+    {
+      "start_seconds": 2050,
+      "end_seconds": 2110,
+      "start_timestamp": "00:34:10",
+      "end_timestamp": "00:35:10",
+      "text": "I am just revenue product manager just for the sake of it. This can mean internal service that is triggering notification. Everyone talks for this control service to trigger a notification. But I want to send this notification to this user for every notification that is sent you need to provide it here. This is the this is the user. This is the notification. This is the priority that I want to send notification with. Right. So it would do that. If you are sending notification to just one user, the control service can directly and queue the message in this. But before that it would go to my dady be create that actual notification body. And push a message over here. This message is consumed by workers and workers blindly emit the notification. They don't need to do anything. But before they emit the notification, they update the bloom filter in the notification tracker database against the marketing and in case it's a marketing campaign. In case you are tracking it, you would be storing it. So it depends on the notification, the type of notification if you want to store it in room filter or not. Right."
+    },
+    {
+      "start_seconds": 2100,
+      "end_seconds": 2160,
+      "start_timestamp": "00:35:00",
+      "end_timestamp": "00:36:00",
+      "text": "tracker database against the marketing and in case it's a marketing campaign. In case you are tracking it, you would be storing it. So it depends on the notification, the type of notification if you want to store it in room filter or not. Right. So that's what you are updating over here. When you do this, when you do this, this would ensure that you are not sending the same notification twice to same user in case you want to do that. You can pick this flow. In case there is your sending a bulk notification, the bulk notification will be sent into another SQS, which is picked up by one of the iterator worker depending on the filters that you specified in the bulk message. Depending on the filter, your iterator would iterate from the user's database exactly how we discussed the last time. Iterates from the user database and what it does, it encutes the message in the corresponding priority queue. Priority is a queue with that specific, sorry, queue with that specific priority. And all of these are SQS, QS, FIR. And then the messages are then picked up by this workers and emitted over here. But before iterator encutes the message, it talks to metadata and creates a final notification"
+    },
+    {
+      "start_seconds": 2150,
+      "end_seconds": 2210,
+      "start_timestamp": "00:35:50",
+      "end_timestamp": "00:36:50",
+      "text": "Priority is a queue with that specific, sorry, queue with that specific priority. And all of these are SQS, QS, FIR. And then the messages are then picked up by this workers and emitted over here. But before iterator encutes the message, it talks to metadata and creates a final notification body and puts it over here. Right. Okay. Here, when your iterator is encuing the message in this queue, before it encutes, it checks this notification tracker database that if it has sent the same notification to this user or not, if it has already sent the notification to that user, it skips that. Otherwise, it moves on, encures it and this worker picks up and sends the notification to the user. And this is how you build a really scalable notification service. This database is sharded. You can very easily shard this database. Bloom filters would be beginner, 1 MB, 2 MB, 5 MB, but you can shard this database if you want to. Iterators are iterator and scalable. Iterters talk to your user's database and your user database itself is not the actual database"
+    },
+    {
+      "start_seconds": 2200,
+      "end_seconds": 2260,
+      "start_timestamp": "00:36:40",
+      "end_timestamp": "00:37:40",
+      "text": "Bloom filters would be beginner, 1 MB, 2 MB, 5 MB, but you can shard this database if you want to. Iterators are iterator and scalable. Iterters talk to your user's database and your user database itself is not the actual database but the replica of the actual main user database. So that is scalable because you just have to refer to replicas over here. Two or three replicas also you can add. SQS queues are scalable. AWS takes those guarantees. MetaDB is a very lightweight database. Huge amount of load would not affect it. These are stateless. These are stateless. No consensus there. The entire architecture of notification is now 100% horizontally scalable and this is a plan and this is a good design. We covered all aspects of it, including performance optimization, right? Thinking of space, thinking of every single factor at every place. You see how beautifully we use math to decide it can be a little more space efficient. Here we knew that because we are storing very less amount of data it's okay to not overthink. But here when we are storing huge amount of data in this notification tracker database"
+    },
+    {
+      "start_seconds": 2250,
+      "end_seconds": 2279,
+      "start_timestamp": "00:37:30",
+      "end_timestamp": "00:37:59",
+      "text": "You see how beautifully we use math to decide it can be a little more space efficient. Here we knew that because we are storing very less amount of data it's okay to not overthink. But here when we are storing huge amount of data in this notification tracker database we thought of becoming space efficient. That's where we went with low bitters. And this is how I could design or I would design a notification service. So yeah, that's all what I wanted to cover in this one. I hope you found it interesting. I hope you found it amusing. That's it for this one. I'll see you the next one. Thanks a lot."
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "source_file": "2. What is System Design.json",
+  "window_seconds": 60,
+  "overlap_seconds": 10,
+  "chunks": [
+    {
+      "start_seconds": 0,
+      "end_seconds": 60,
+      "start_timestamp": "00:00:00",
+      "end_timestamp": "00:01:00",
+      "text": "So let's start with the most foundational question. What is system design? So system design in general is we have a set of requirements and we want to build a product out of it. That's what system design is all about. So when someone says, hey, let's design a system. Now, it's a very generic design a system. What it typically means is we need to decide the architecture of it. Right? Hey, if let's say I want to build the next Facebook, what are things would I require? I'd require a database to store it. I'd require I'll require database to store the data. I'll require API servers to serve the request. Right? I need CDNs to serve images and whatnot. Right? All of this things is about how your high level architecture would look like. What are components would you need to power this entire system? Second, is you need to decide the components? Now, this components is hey, if I talk about Facebook, I want to design interface look. That is my entire system. But in Facebook, there would be one module that is taking care of authentication authorization."
+    },
+    {
+      "start_seconds": 50,
+      "end_seconds": 110,
+      "start_timestamp": "00:00:50",
+      "end_timestamp": "00:01:50",
+      "text": "Second, is you need to decide the components? Now, this components is hey, if I talk about Facebook, I want to design interface look. That is my entire system. But in Facebook, there would be one module that is taking care of authentication authorization. But within that authentication authorization, I have one web server. I have one database. I have one cache. Those are components within it. So deciding the architecture, deciding the components. Right? And then we know to decide modules within that today. While I'm implementing this authentication, what all modules do I require? So system design typically comes in this three very strong flavors. Your design architecture, your design components and your design modules. So and more importantly, when you design all this three, how different parts of the system that you design, they come together. How they would interact with each other to solve the bigger problem. That the solving bigger problem is to solve to build Facebook. Right? And you solve individual problems and you define how they would interact with each other. And when you do that, that makes your system almost complete."
+    },
+    {
+      "start_seconds": 100,
+      "end_seconds": 160,
+      "start_timestamp": "00:01:40",
+      "end_timestamp": "00:02:40",
+      "text": "How they would interact with each other to solve the bigger problem. That the solving bigger problem is to solve to build Facebook. Right? And you solve individual problems and you define how they would interact with each other. And when you do that, that makes your system almost complete. Right? So this is typically how product development happens in an organization. You join any company. This is what your product development lifecycle actually looks like. You decide on architecture, you decide on components, you decide on modules. Right? So which is why system design is so popular in like so popular today. Because every single tech product is a system that has been designed. Companies are building product and need all of you to design it. Right? So which is why because it's so closely related to how companies typically do quote unquote product development. That's why everyone is focusing on system design because this is what is closest when it comes to what you do at work."
+    },
+    {
+      "start_seconds": 150,
+      "end_seconds": 210,
+      "start_timestamp": "00:02:30",
+      "end_timestamp": "00:03:30",
+      "text": "So which is why because it's so closely related to how companies typically do quote unquote product development. That's why everyone is focusing on system design because this is what is closest when it comes to what you do at work. And which is why it is really important to understand system design. First point, because this is what people do at work. Engineers, product managers, this is what we are supposed to do when we join a particular organization. We are there to build products where they to solve problems. Solve problems, raising real world things like databases, caches, cdn servers, compute, encryption, decryption, whatnot. Right? Which is why this is the closest that we get to what is practically being done in an organization. Right? Okay. When you join an organization, this is what you would see right from day one. Once our onboarding is done, once you give your photo, proofs, and I need to prove, and whatnot. Once you join the team, you become part of the team. The first thing that is handed out, hey, this is the, like basically this is the product that we build."
+    },
+    {
+      "start_seconds": 200,
+      "end_seconds": 260,
+      "start_timestamp": "00:03:20",
+      "end_timestamp": "00:04:20",
+      "text": "Once our onboarding is done, once you give your photo, proofs, and I need to prove, and whatnot. Once you join the team, you become part of the team. The first thing that is handed out, hey, this is the, like basically this is the product that we build. This is the things that we try. This is the architecture of it. Or basically these are the design documents of it. Go through it. This is what system design is all about. So this system design is something that is really very close, very close to what we do in our day two day world. That's why it's so, so, so popular and everyone can relate to it. That's why it is gaining so much popularity because people are not just solving something made up, but something that is actually being done on a day to day basis. Right? And final thing, why understanding system design is important is because once you grow in your career, from an entry level engineer to senior engineer to tech lead as you grow in your career, you will spend 80% of your time designing systems, implementation you will still do. But when you grow in your career, it's all about system design. It's all about how you're designing the best architecture possible that would help companies build"
+    },
+    {
+      "start_seconds": 250,
+      "end_seconds": 310,
+      "start_timestamp": "00:04:10",
+      "end_timestamp": "00:05:10",
+      "text": "from an entry level engineer to senior engineer to tech lead as you grow in your career, you will spend 80% of your time designing systems, implementation you will still do. But when you grow in your career, it's all about system design. It's all about how you're designing the best architecture possible that would help companies build the best solution out there with minimal cost. And which is why it is literally relevant for everyone out there, everyone because this is what we do when we join a company. Right? But there are some side effects of doing system design. But it will make everything else seem uninteresting. Right? Because this is what we do. This is what you would be encroased in this problem so much that you will find, oh, that other thing is okay. But let me see how I can solve authentication problem. How can I, like my response time is little high, how do I solve it? And that is so interesting because you will get when you make that optimization, when you build that system and when you see users using it, that's the best feeling out there. Right? And you solve real problems."
+    },
+    {
+      "start_seconds": 300,
+      "end_seconds": 360,
+      "start_timestamp": "00:05:00",
+      "end_timestamp": "00:06:00",
+      "text": "And that is so interesting because you will get when you make that optimization, when you build that system and when you see users using it, that's the best feeling out there. Right? And you solve real problems. Like you saw real problems, not something made up. Typically with data structures, algorithms, you typically find some made up situations. Although they are still used, I am not saying that data social algorithms are not important. They're still in use. But with system design, use are actually using that product. So it's much more relatable. Right? When you think about relatability, system design is much more relatable than that. Right? And the best part is when you design the system, you learn how to break down a big problem statement into smaller solvable, into smaller, solvable problem statements. And you solve individually efficiently and then you combine all of them to solve that big problem. So it will give you, it will rewire your brain into thinking in a very structured way. When you think in a structured way, what happens is it would help you not only into designing"
+    },
+    {
+      "start_seconds": 350,
+      "end_seconds": 410,
+      "start_timestamp": "00:05:50",
+      "end_timestamp": "00:06:50",
+      "text": "And you solve individually efficiently and then you combine all of them to solve that big problem. So it will give you, it will rewire your brain into thinking in a very structured way. When you think in a structured way, what happens is it would help you not only into designing good systems, it would help you in a lot of other aspects of your life as well. So it actually does that when it just makes you a better thinker in general. Right? And best part, you would consider all cases fault, tolerance, availability, and you can literally find correlation to how we live. Right? Okay. So what will we do? What will we do when we design system? So we would break down the problem statement into solvable subproblems. Then we decide on each component that we have that hey, this is, these are the key components that I have. These would be the key responsibilities of each of the component. We decide boundaries on it because we don't want to have two components doing something very similar. Like if one component is taking care of authentication, why should other component take care of authentication?"
+    },
+    {
+      "start_seconds": 400,
+      "end_seconds": 460,
+      "start_timestamp": "00:06:40",
+      "end_timestamp": "00:07:40",
+      "text": "These would be the key responsibilities of each of the component. We decide boundaries on it because we don't want to have two components doing something very similar. Like if one component is taking care of authentication, why should other component take care of authentication? Right? Something's what we do with our normal code as well. If one function is doing it, let's just reuse that rather than reinventing things from scratch. Right? So we decide on boundaries of each component. And for every single component that we have, we would talk about the key challenges that comes in scaling it. When we talk about the key challenges, when it comes to scaling it, that's where you see the magic of how things are scaled, how to think in an intuitive way to big to build scalable systems. And while we do that, it's not just about scale, but also about fault tolerance and availability. That hey, what happens when a small component that you didn't know even existed if it goes down, how will you make your system recover from that? These are important things, important minor details,"
+    },
+    {
+      "start_seconds": 450,
+      "end_seconds": 510,
+      "start_timestamp": "00:07:30",
+      "end_timestamp": "00:08:30",
+      "text": "That hey, what happens when a small component that you didn't know even existed if it goes down, how will you make your system recover from that? These are important things, important minor details, that a lot of people skip a lot of people skip through it. I'll take care of fault result, but these are really important when you design real systems, which is what I would try to inculcate through this course. So these are things that we would do for every single system we cover. The flow of it would be, we would first cover a lot of theoretical part in a practical way, building that strong foundation, and then we cover a set of very interesting systems, each varying very differently from other and helping us become better engineers in this. So this is what a basic introduction of what a system design and in the coming videos, will take practical examples to understand how they are built, how to approach, applying first principles to, and build an intuition around solving such problems. So I hope you found it interesting, I hope you found it amazing,"
+    },
+    {
+      "start_seconds": 500,
+      "end_seconds": 514,
+      "start_timestamp": "00:08:20",
+      "end_timestamp": "00:08:34",
+      "text": "will take practical examples to understand how they are built, how to approach, applying first principles to, and build an intuition around solving such problems. So I hope you found it interesting, I hope you found it amazing, that's all I wanted to go in this one, I'll see you in the next one, thanks a ton."
+    }
+  ]
+}

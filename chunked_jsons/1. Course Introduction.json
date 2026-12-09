@@ -1,0 +1,70 @@
+{
+  "source_file": "1. Course Introduction.json",
+  "window_seconds": 60,
+  "overlap_seconds": 10,
+  "chunks": [
+    {
+      "start_seconds": 0,
+      "end_seconds": 60,
+      "start_timestamp": "00:00:00",
+      "end_timestamp": "00:01:00",
+      "text": "Thank you so much for enrolling into this course. It means the ton to me and I'm really excited to see you getting started on this journey to learn system design. Now to get the most out of this course this is what I would highly recommend all of you to do. First of all you will hear a lot of terms. I have tried my level best to cut down the jargon and anywhere I utter a new term there is an explanation about it but still it is always better if you note if you keep scribbling around and make basic notes. I'm not asking you to make detailed notes of it just one or two words here in there so that you don't forget. And just if something's bothering you make a note and read about it later. Second is you revise whatever you have started because this is not something that you would watch in one shot and able to understand it all because these are deep concepts. It might require you to watch the same thing twice and thrice and it's better that you revise these things"
+    },
+    {
+      "start_seconds": 50,
+      "end_seconds": 110,
+      "start_timestamp": "00:00:50",
+      "end_timestamp": "00:01:50",
+      "text": "about it later. Second is you revise whatever you have started because this is not something that you would watch in one shot and able to understand it all because these are deep concepts. It might require you to watch the same thing twice and thrice and it's better that you revise these things over and over again. Third is this course has a bi-weekly doubts doubt solving session. It's going to be live so now this doubt solving sessions will happen every alternate Wednesday from 7 30 p.m to 8 30 p.m IST. So all of the sessions that I have that we would have will also be recorded and will made available for everyone else's reference. So keep those things in mind but if you have any doubt whatever you have any doubt around any topic make a note of it and put it in the form link in the video down below. So every video has an independent Google form where you can submit the doubt. Please ensure that you're putting the doubt in that corresponding form only and I will cover every single of the doubt in that live session. It may not be done in that exact one the"
+    },
+    {
+      "start_seconds": 100,
+      "end_seconds": 160,
+      "start_timestamp": "00:01:40",
+      "end_timestamp": "00:02:40",
+      "text": "the doubt. Please ensure that you're putting the doubt in that corresponding form only and I will cover every single of the doubt in that live session. It may not be done in that exact one the next one live session but I will cover it eventually. Right? Okay now every video every single video that you have in this course has an exercise. There might be couple that are exceptions in which there are no exercises but almost every one every single video has an exercise. Do it. System design is not a theoretical subject. It is not something that you just read and understand. You learn the best by doing it. So every single system that we discuss prototype it. In almost every single video I have ended it with an exercise that contains what exactly you need to build to build a detailed understanding of the topic. Do that. Take your time do it and obviously there is no hurry. You don't want to complete this in one week. You don't have to take your time slowly"
+    },
+    {
+      "start_seconds": 150,
+      "end_seconds": 210,
+      "start_timestamp": "00:02:30",
+      "end_timestamp": "00:03:30",
+      "text": "to build a detailed understanding of the topic. Do that. Take your time do it and obviously there is no hurry. You don't want to complete this in one week. You don't have to take your time slowly absorb everything and become a better engineer. That's what your focus should be. Everything else will follow. Now apart from this please go through my YouTube videos. There is a lot of information out there more than 150 videos while I'm making this fun. Go through them after this course. Once you become a little more senior go through those videos. There is huge amount of information that I've put out. You'll have a time of your life exploring that. Second there are other courses please and fade and what are you'll find it on courses.arpidbhani.me and huge amount of essays written on arpidbhani.me. I just love engineering. I love to impart what I've learned. I'm just trying to make the entire set of curious engineer. I just love everyone to become as curious as I am and fall in love with computer science and engineering in general. Okay now understand this I'm rehydrating"
+    },
+    {
+      "start_seconds": 200,
+      "end_seconds": 260,
+      "start_timestamp": "00:03:20",
+      "end_timestamp": "00:04:20",
+      "text": "written on arpidbhani.me. I just love engineering. I love to impart what I've learned. I'm just trying to make the entire set of curious engineer. I just love everyone to become as curious as I am and fall in love with computer science and engineering in general. Okay now understand this I'm rehydrating it that system design is not theoretical and there are exercises at the end of almost every single video that I want all of you to implement to build a deeper understanding. If you just watch the video you would build an understanding but to build deeper understanding it's always better to implement. Second videos are dense. To be honest they are very dense. I've tried to keep it to beginner level but still there is lot of information in them. So I would highly recommend you to pause, absorb and then proceed. It's okay to pause in between videos just make a note of the timestamp"
+    },
+    {
+      "start_seconds": 250,
+      "end_seconds": 310,
+      "start_timestamp": "00:04:10",
+      "end_timestamp": "00:05:10",
+      "text": "beginner level but still there is lot of information in them. So I would highly recommend you to pause, absorb and then proceed. It's okay to pause in between videos just make a note of the timestamp at which you made a pause made a note of it so that you resume from that stage but pause whenever you find it little difficult go back a few knots and try to rehydrate. Unless and until you build an understanding of that part then only you move to the next one otherwise it would be all messed up in your head. It's okay to skim for the first but then do two or three iterations of it to build a detailed understanding. There are lots of gems in the videos lots of interesting production hacks that I've talked about. You'll have quite bit of fun exploring them. So they are really dense but it's okay to pause. There is no hurry trust me you don't have to complete this in one week or one month or even six months. Take your time so long as you are motivated by implementation. You're motivated to become better engineer. Think of it as that exercise right to get it done in a very neat"
+    },
+    {
+      "start_seconds": 300,
+      "end_seconds": 360,
+      "start_timestamp": "00:05:00",
+      "end_timestamp": "00:06:00",
+      "text": "it's okay to pause. There is no hurry trust me you don't have to complete this in one week or one month or even six months. Take your time so long as you are motivated by implementation. You're motivated to become better engineer. Think of it as that exercise right to get it done in a very neat way. Having really solid fun trust me this entire course will help you build a really solid foundation to learn literally any system out there and I'm not even exaggerating when I say that. And in the doubts this is one of the most important part of this course that every topic that you are studying has that video beneath that video there is a unique form for that particular topic. That form so every topic has a form when you have a doubt you post it in that form only. Do not post it on any other form. This way I would keep track of all the doubts that are there of that particular topic and what I will do is I will be picking those doubts in the doubt session"
+    },
+    {
+      "start_seconds": 350,
+      "end_seconds": 410,
+      "start_timestamp": "00:05:50",
+      "end_timestamp": "00:06:50",
+      "text": "Do not post it on any other form. This way I would keep track of all the doubts that are there of that particular topic and what I will do is I will be picking those doubts in the doubt session that we have. I'll share the agenda I'll pick that thing in the route and I will ensure that all the doubts are resolved. Please ensure that while you submit your doubt it is very well elaborated so that I can take it in the live doubt resolution session that we'll have. Also note that in the live doubt resolution session all of those things will be recorded and I will upload the recordings on this course page itself beneath the video which is why I'm requesting you to upload it in that same form so that I take that snippet and attach it to this so that that doubt solving benefits everyone and no one would have the repetitive doubts again. This would help everyone who is enrolling into this course so if you have doubt posted there and that will be covered in the doubt resolution session which one anyone that needs an explanation. And yeah this is all about"
+    },
+    {
+      "start_seconds": 400,
+      "end_seconds": 437,
+      "start_timestamp": "00:06:40",
+      "end_timestamp": "00:07:17",
+      "text": "everyone and no one would have the repetitive doubts again. This would help everyone who is enrolling into this course so if you have doubt posted there and that will be covered in the doubt resolution session which one anyone that needs an explanation. And yeah this is all about introduction this is how you will get the maximum value out of this course. Again thank you so much for enrolling into this I'm really excited to see you all taking up this journey of system design and becoming better engineers in the process. Thank you once again and yeah I really really really hope you get the maximum value out of this course and have fun while exploring it. Thanks so much."
+    }
+  ]
+}

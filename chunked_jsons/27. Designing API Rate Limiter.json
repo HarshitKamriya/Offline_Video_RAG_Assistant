@@ -1,0 +1,224 @@
+{
+  "source_file": "27. Designing API Rate Limiter.json",
+  "window_seconds": 60,
+  "overlap_seconds": 10,
+  "chunks": [
+    {
+      "start_seconds": 0,
+      "end_seconds": 60,
+      "start_timestamp": "00:00:00",
+      "end_timestamp": "00:01:00",
+      "text": "So in this one let's design a rate limiter. The motive of this system design is to understand that more boxes does not mean better systems. I have seen at so many places people over-publicated by drawing services of this box, that box, adding load balances as a random places, that's not how real systems are built. We'll keep it extremely realistic, extremely realistic whenever we are designing any system. Through this we will understand different kind of trade-offs that we make and understand how we are making scaling decisions. Something really fascinating is our parts leaves. Okay, so what is a rate limiter? So system typically breaks down when you put a tremendous load on it. Right? So that is where we need to ensure that that doesn't happen. Otherwise if our system is down, we would have an outage that would be lost in revenue, no one would be happy. So what the way to safeguard ourselves from having to solve tremendous load is to add a rate limiter."
+    },
+    {
+      "start_seconds": 50,
+      "end_seconds": 110,
+      "start_timestamp": "00:00:50",
+      "end_timestamp": "00:01:50",
+      "text": "So that is where we need to ensure that that doesn't happen. Otherwise if our system is down, we would have an outage that would be lost in revenue, no one would be happy. So what the way to safeguard ourselves from having to solve tremendous load is to add a rate limiter. So rate limiter's job is to limit the number of requests in a given period. Like hey, that I would only allow 1000 requests per second, more anything more than that I'll discard. That's the job offer, that's the job of a rate limiter. Now what we would want is we would want to limit the number of requests to some configuration. That's number one. Second is we would want to allow developers to configure a threshold at a granular level. Now this is interesting. Whenever people are designing rate limiter's, it's not like let's say you have a backend service, right? Some code written in Python Java whichever language you are comfortable in. And what typically happens is in the rest, request handler that you write at the rate app and the routes that you define on top of it, you would want to just add a simple annotator today."
+    },
+    {
+      "start_seconds": 100,
+      "end_seconds": 160,
+      "start_timestamp": "00:01:40",
+      "end_timestamp": "00:02:40",
+      "text": "Some code written in Python Java whichever language you are comfortable in. And what typically happens is in the rest, request handler that you write at the rate app and the routes that you define on top of it, you would want to just add a simple annotator today. This API needs to be called or needs to be allowed to be called 100 requests per second. Anything more than that you can safely discard. Now that's a granular level at which we would want people to be able to configure it. Right? And third, it should not add a massive additional overhead. This is one of the most important realistic requirement from the system that hey, if checking the rate limiter itself becomes slow, if it becomes expensive, the overall response time gets affected. Because for every single request, you would be typically consulting rate limiter that hey, should I go on? Should I move on or not? If not, I'll drop myself. Correct? Okay. Given the requirements that are clear, now let's understand a bit more about rate limiter and then we start designing it."
+    },
+    {
+      "start_seconds": 150,
+      "end_seconds": 210,
+      "start_timestamp": "00:02:30",
+      "end_timestamp": "00:03:30",
+      "text": "Because for every single request, you would be typically consulting rate limiter that hey, should I go on? Should I move on or not? If not, I'll drop myself. Correct? Okay. Given the requirements that are clear, now let's understand a bit more about rate limiter and then we start designing it. Okay. So rate limiter is the first line of defense. So any incoming request would first be consulted to a rate limiter that hey, do I like am I allowed or not? If rate limiter says no, it basically kills that request right away. Otherwise, if it says yes, then you move on. Right? That's the job of a limiter. Okay. What happens when you breach it? Let's say an API was allowed to call 100 requests per second. You hit that. What happens after that? So rate limiter, if it's an HTTP thing, your rate limiter typically rejects the request within HTTP status code 429. Right? That's the thing. 429 is the status code, which means too many requests. So whenever and it's a very good practice to return the correct status, but you could also return 200. No one's stopping you from doing that."
+    },
+    {
+      "start_seconds": 200,
+      "end_seconds": 260,
+      "start_timestamp": "00:03:20",
+      "end_timestamp": "00:04:20",
+      "text": "your rate limiter typically rejects the request within HTTP status code 429. Right? That's the thing. 429 is the status code, which means too many requests. So whenever and it's a very good practice to return the correct status, but you could also return 200. No one's stopping you from doing that. But instead, it is always better to follow the conventions set. Use this response status code of 429, which denotes that hey, there are too many requests coming in. Correct? Okay. Now let's understand where rate limiter fits into the system. We go step by step into building any NMD system, right? Okay. So let's understand where does a rate limiter fit? Now for example, in your architecture, there is a front end proxy. It's of just a fancy word to say that all incoming requests has a single point of entrance. Could also be a load balancer, not denying it, right? Maybe NGnex, maybe HAProxy. Something, if there exists a front end proxy through which all the request comes in. So now what you can do is you can define, you can make this front end proxy talk to rate"
+    },
+    {
+      "start_seconds": 250,
+      "end_seconds": 310,
+      "start_timestamp": "00:04:10",
+      "end_timestamp": "00:05:10",
+      "text": "Maybe NGnex, maybe HAProxy. Something, if there exists a front end proxy through which all the request comes in. So now what you can do is you can define, you can make this front end proxy talk to rate limiter and see if it is allowed or not. That request is allowed or not. If not, you send 429 as response right here and then. So which means the request does not even come to your backend service. Let's say you're trying to protect your authentication service or other. Let's you're trying to protect your payment service. This is your payment service, right? Because you're trying to protect it. And if you have a front end proxy, the request comes to front end proxy. Front end proxy checks the rate limiter. Rate limiter says no, you cannot move forward. It immediately responds back with 429 into the user user. The request is not even coming to the backend, the payment service at all, right? This is one place. Second way to implement this is something like this where you don't have a single point of entry, but let's say you have your payment service."
+    },
+    {
+      "start_seconds": 300,
+      "end_seconds": 360,
+      "start_timestamp": "00:05:00",
+      "end_timestamp": "00:06:00",
+      "text": "The request is not even coming to the backend, the payment service at all, right? This is one place. Second way to implement this is something like this where you don't have a single point of entry, but let's say you have your payment service. You let the request come to your payment service and then payment service checks the rate limiter. The first thing you may write it in your middleware, right? In your application logic web server, which I'm trying to do is typically a put or there is typically a provision to add a middleware. What is a middleware middleware is any piece of code that executes before your actual handler is involved. That is a middleware. So when you get the request before your actual handler is involved, you invoke another piece of code. Just Google search about middleware in case you are, we are gearing it for the first time. So you can write in a middleware so that you don't have to make changes every place. So when a part of the handler, what you do, so the request comes to your service, your payment service, the first thing your payment service does is checks the rate limiter. Hey, am I okay? Like, am I like, is this too many requests or not?"
+    },
+    {
+      "start_seconds": 350,
+      "end_seconds": 410,
+      "start_timestamp": "00:05:50",
+      "end_timestamp": "00:06:50",
+      "text": "So when a part of the handler, what you do, so the request comes to your service, your payment service, the first thing your payment service does is checks the rate limiter. Hey, am I okay? Like, am I like, is this too many requests or not? Am I allowed to process this request or not? Your rate limiter says yes. So then payment service processes it, right? If your rate limiter says no, payment service, how? Immediately returns a response of 429 to the user, right? These are two different places where you are placing the rate limiter. First, where a proxy interacts with it, if you have a proxy, if not, then your load balancer forwards the request to your service or maybe an API gets forwards the request over here and a service talks to a rate limiter and then makes a decision, right? In this approach, the second approach, your request at least comes to your service and then your services to either accept or discard. In the first case, your request does not even come to your service at all. Pick one over other, in case you have a proxy, you can pick the first one, you don't have a proxy, you want it simply, if you pick the second one, right?"
+    },
+    {
+      "start_seconds": 400,
+      "end_seconds": 460,
+      "start_timestamp": "00:06:40",
+      "end_timestamp": "00:07:40",
+      "text": "then your services to either accept or discard. In the first case, your request does not even come to your service at all. Pick one over other, in case you have a proxy, you can pick the first one, you don't have a proxy, you want it simply, if you pick the second one, right? There is no one way to build a system, it's all filled with trade-offs. Okay, fine. Now let's dissect a rate limiter. Now that we understand where rate limiter fits into the scheme of things, let's dissect. We'll go with simple approach. That rate limiter needs to track the number of requests that you are allowed to serve in a given period of time. So which means that you need to keep count of number of requests that you have served up until now. As soon as period gets over, that counter should reset. Simplest algorithm to start with, this algorithm is called as fixed window algorithm. And in a particular window, you are allowed to handle end request per second. You maintain, you keep a track of number of requests that you have served. When you are within those limits good enough, if you are not within those limits, you don't"
+    },
+    {
+      "start_seconds": 450,
+      "end_seconds": 510,
+      "start_timestamp": "00:07:30",
+      "end_timestamp": "00:08:30",
+      "text": "And in a particular window, you are allowed to handle end request per second. You maintain, you keep a track of number of requests that you have served. When you are within those limits good enough, if you are not within those limits, you don't serve those requests, right? As soon as period gets over, you reset your counter. This is fixed window algorithm. We will just try to understand. There's a simplest to start with, we'll not over-complicate, right? Okay. So what we are doing. What we are doing over here is for every incoming request, we would be updating the database, right? Because we would have to register that, hey, I'm handling one more request, one more request, one more request. So your database is constantly being updated for every request that you handle. Number one, number two is for every incoming request that you are getting, you're also reading from the database that, hey, am I allowed to go on and serve this request or not? Right? We need an ability to clock the time, which means somehow we need to measure that we are"
+    },
+    {
+      "start_seconds": 500,
+      "end_seconds": 560,
+      "start_timestamp": "00:08:20",
+      "end_timestamp": "00:09:20",
+      "text": "from the database that, hey, am I allowed to go on and serve this request or not? Right? We need an ability to clock the time, which means somehow we need to measure that we are beyond the some sort of expiry, if we may put it, right? So here you would have observed that instead of directly picking a database, we first understood what kind of support, what kind of queries we are firing or we will fire in the database. Starting on which we make a same decision of which database we would go for, right? Okay. Now let's say a rate limiter limits per user that we, because it limits per user, let one user is allowed to make only end request per second, hypothetically. So we store the number of requests that the user served in a given period of time, right? As I said, once the period is over, we reset the counter. Now resetting the counter is almost equal to setting it to zero, which is equivalent to deleting that key."
+    },
+    {
+      "start_seconds": 550,
+      "end_seconds": 610,
+      "start_timestamp": "00:09:10",
+      "end_timestamp": "00:10:10",
+      "text": "So we store the number of requests that the user served in a given period of time, right? As I said, once the period is over, we reset the counter. Now resetting the counter is almost equal to setting it to zero, which is equivalent to deleting that key. So what we are looking for is a key value store with expiration. Key value store with expiration. Fast, because we are doing it for every request, redis comes to our mind, right? So that is where what we do is we pick the redis database to store the disuser up until now has handled these many requests. And now once the timer is over, the expiration hits, the key would be automatically deleted. Next time when you do countless plus, it will start from one automatically, right? So this is how you would use redis to build a simple fixed window algorithm, right? Okay. Now what about checking and updating? Because we would need for every request that is coming in, we would need to check and we'll like someone needs to talk to redis to see if ever allowed or not."
+    },
+    {
+      "start_seconds": 600,
+      "end_seconds": 660,
+      "start_timestamp": "00:10:00",
+      "end_timestamp": "00:11:00",
+      "text": "Now what about checking and updating? Because we would need for every request that is coming in, we would need to check and we'll like someone needs to talk to redis to see if ever allowed or not. And to see, hey, please, I'm now I'm allowed. So please do countless plus, correct? Someone needs to do that. So there are two ways to build it. First is where you'd say, hey, let me put a red limiters API server and I talk to red limiter, which talks to redis and gets the counter and updates the counter and what nots and sends back neither response. That is first way. Second way to do this is you say, no, let my API server or my proxy directly talk to database. This is very counter intuitive, but very efficient because you save a network hop. This is what I wanted to highlight from this design. They're just drawing boxes for the sake of it does not make any sense, right? Okay."
+    },
+    {
+      "start_seconds": 650,
+      "end_seconds": 710,
+      "start_timestamp": "00:10:50",
+      "end_timestamp": "00:11:50",
+      "text": "This is very counter intuitive, but very efficient because you save a network hop. This is what I wanted to highlight from this design. They're just drawing boxes for the sake of it does not make any sense, right? Okay. Let me explain. So here what we are doing is let's go with the first approach and add an API server for the rate limiter, which means this is your rate limiter, which is storing the number of requests served in redis and either your front end proxy or API server. However, you have defined talks to this rate limiter, right? But the way you talk to this rate limiter will be through this API server. Obviously, there would not be just one rate limiter server. You would have multiple of them and you would have a load balancer to balance the load between them so that it becomes the only point of entry. So now what you're doing is this becomes your architecture. But if you look carefully, this is adding a substantially large number of network hops. Because now what would happen is the customer user comes to your front end service front"
+    },
+    {
+      "start_seconds": 700,
+      "end_seconds": 760,
+      "start_timestamp": "00:11:40",
+      "end_timestamp": "00:12:40",
+      "text": "So now what you're doing is this becomes your architecture. But if you look carefully, this is adding a substantially large number of network hops. Because now what would happen is the customer user comes to your front end service front end service talks to this load balancer. This load balancer forwards this request to API servers or sorry rate limiter API server. Rate limiter API server talks to redis, get those things, send back the response, back the response, back the response and now it is allowed to serve the request. So now the request is sent to payment service. You see how slow this process is? The number of network hops just increased. You don't want that because now it breaks the condition that we had that it should not add a massive additional overhead. Here by going via this route, what has happened is you are adding a massive additional overhead, massive number of hops of network to reach to this database and get things done. And because for every single request, you would have to consult this rate limiter."
+    },
+    {
+      "start_seconds": 750,
+      "end_seconds": 810,
+      "start_timestamp": "00:12:30",
+      "end_timestamp": "00:13:30",
+      "text": "Here by going via this route, what has happened is you are adding a massive additional overhead, massive number of hops of network to reach to this database and get things done. And because for every single request, you would have to consult this rate limiter. It would a mask, it would add up to a lot of network delay. It would shoot up your latency select anything. Okay. So what's the way out? You remove things you don't need. The idea is that hey, let my front end proxy or my service directly talk to redis. I don't need any API server. I don't need anything to do it. Let the business logic reside on the proxy or my payment service. Now with this you would say, oh, would I need to duplicate the logic? Yeah. But make your rate limiter a library not a service. So for example, for your organization, you create a rate limiting library, not a service, but a library because at 10, what this API, what this rate limiters back end server and"
+    },
+    {
+      "start_seconds": 800,
+      "end_seconds": 860,
+      "start_timestamp": "00:13:20",
+      "end_timestamp": "00:14:20",
+      "text": "But make your rate limiter a library not a service. So for example, for your organization, you create a rate limiting library, not a service, but a library because at 10, what this API, what this rate limiters back end server and APS server was doing, you take that piece of code because at 10, it's all about manipulation of the skis, right? Doing count plus plus and what not. Take that piece of code, create a library and put it over here in your proxy or on your payment service. When the request comes in from this library itself, you are directly manipulating the database. No need to add additional network hops because at 10, what you need to do in order to implement a fixed window algorithm, you just have to do count plus plus every time and set an expiration. That's all you want to do. You can just do it with library. You don't need to have a service service. So now your rate limiter service is now just reduced just one database. This is real world system design."
+    },
+    {
+      "start_seconds": 850,
+      "end_seconds": 910,
+      "start_timestamp": "00:14:10",
+      "end_timestamp": "00:15:10",
+      "text": "You don't need to have a service service. So now your rate limiter service is now just reduced just one database. This is real world system design. This is how systems are built in real world. You think of every single overhead that comes your way. Keep things really simple, right? Okay. So now here what we did is now our rate limiter code and code service is now just reduced to this one database and a bunch of library code that is included in any service that let's a payment service, may you install that library and you start invoking it. Maybe a pip package or anything like that. Node.js may create a node package and what not an important start using it, right? Same thing with Java, same thing with anything. Similarly you can make those changes in the front end box as well. Correct. Okay. This is what real six system design looks like. But now if you look carefully, you still need a way to you know scale this part because"
+    },
+    {
+      "start_seconds": 900,
+      "end_seconds": 960,
+      "start_timestamp": "00:15:00",
+      "end_timestamp": "00:16:00",
+      "text": "Correct. Okay. This is what real six system design looks like. But now if you look carefully, you still need a way to you know scale this part because this is just one machine. How would you scale it? It's very important to scale it. So let's talk about scaling a rate limiter. Given that now a rate limiter is now just boiled down to a database scaling rate limiter implies scaling this database. So we know three types of scaling for a database. First is vertical scaling. We can can we vertical scale to 100 more load? Perfect. We can do that. So so long as you are able to handle it vertical scale your cash like vertically scale your reduced database. Not really good idea to call it a cash because it is actually the source of truth. So just vertically scale your radius up until now up until the point that you are happy with it. So pub that box. Second way to do it is add red replica. Can we add red replica? We don't need to because this is not a read heavy traffic."
+    },
+    {
+      "start_seconds": 950,
+      "end_seconds": 1010,
+      "start_timestamp": "00:15:50",
+      "end_timestamp": "00:16:50",
+      "text": "So just vertically scale your radius up until now up until the point that you are happy with it. So pub that box. Second way to do it is add red replica. Can we add red replica? We don't need to because this is not a read heavy traffic. What you are doing is for every single request that is coming in. But actually writing or updating radius because you are doing count plus plus every time. So this is not a read only traffic or read heavy traffic which means adding red replica is will not make any sense. Right. So that is not a good way to be able to handle large load because if it was read heavy then adding red replica makes sense. Otherwise it does not. So what's the third way? Sharding. So when you go beyond a certain state where one node is not able to handle it you need multiple nodes to handle it. So can you shard it? If you look carefully because we are rate limiting except per user or per IP address or per access token. It's very key value-ish. You would never need to do cross shard queries."
+    },
+    {
+      "start_seconds": 1000,
+      "end_seconds": 1060,
+      "start_timestamp": "00:16:40",
+      "end_timestamp": "00:17:40",
+      "text": "So can you shard it? If you look carefully because we are rate limiting except per user or per IP address or per access token. It's very key value-ish. You would never need to do cross shard queries. So it clearly indicates that what we can do is we can shard this database and add as many as we want to handle the load. And now it's responsibility of this library to make requests to the corresponding shard that exists. That's the responsibility of this library to be honest to do that. Right. So now we are making an assumption that this library knows how many redis nodes do we have? Where would it know that? This becomes a single static entry in your rate limitor service. Let me draw it neatly. This becomes maybe a database, some simple entry, maybe a file on S3, something. One common place which holds that this are the servers that I have which needs to talk"
+    },
+    {
+      "start_seconds": 1050,
+      "end_seconds": 1110,
+      "start_timestamp": "00:17:30",
+      "end_timestamp": "00:18:30",
+      "text": "Let me draw it neatly. This becomes maybe a database, some simple entry, maybe a file on S3, something. One common place which holds that this are the servers that I have which needs to talk to. And your library will talk to that. Then it will talk to that periodically and get this thing stuck. So the flow is really simple. Now what would happen? Request from user comes in. No, let's start from the beginning. Let's say I start my payment service. Right. Now when my payment service starts, when this library loads, the rate limitor library loads, the first thing that my rate limitor library would do is it would talk to the central space, central configuration which holds the IP addresses of the redis servers that we have. 3 redis servers, you see in the diagram, it would have IP address of the 3 redis servers. It would take the IP address of this 3 redis servers and would create connection with all"
+    },
+    {
+      "start_seconds": 1100,
+      "end_seconds": 1160,
+      "start_timestamp": "00:18:20",
+      "end_timestamp": "00:19:20",
+      "text": "space, central configuration which holds the IP addresses of the redis servers that we have. 3 redis servers, you see in the diagram, it would have IP address of the 3 redis servers. It would take the IP address of this 3 redis servers and would create connection with all 3 of them. Right. Similarly, if you are doing load value, if you are doing rate limiting at your proxy side, this would also create connections over there. Right. Now when the request comes in from the user, depending on what your strategy is, let's say you do it at user ID level. So this would know the user ID that is making the call. Once this knows the user ID making the call, it would pick one shard where it would need to fire the request. How would it know? Let's say simple hash based strategy. Right. You will hash the user ID, do a mod 3. You would get one of this IP address. You go to that corresponding machine, get and set and count plus plus and what not do on those instance and do your rate limiting stuff there. Right. Here what we are doing is we are just not required a service service."
+    },
+    {
+      "start_seconds": 1150,
+      "end_seconds": 1210,
+      "start_timestamp": "00:19:10",
+      "end_timestamp": "00:20:10",
+      "text": "You go to that corresponding machine, get and set and count plus plus and what not do on those instance and do your rate limiting stuff there. Right. Here what we are doing is we are just not required a service service. Just a small database in a small configuration file does the job. Right. Extremely realistic system design. Right. This is what this is how you would rate limited. Right. So upon every request, you are always doing count plus plus in the redis database that you have. But to which database would you go to would come from the routing strategy that is defined over here, hash based routing that you typically go with, you hash the user ID with mod 3, you get an IP, you pick a particular machine, you go to that because you would have connection, your library would have connection to this, get the response, send it back to the user. Right. So rate limited or not, you do that actual thing. Right. Okay. That's how your rate limiter would work. Now let's do some basic mathematics. Let's say how much of storage would be in it."
+    },
+    {
+      "start_seconds": 1200,
+      "end_seconds": 1260,
+      "start_timestamp": "00:20:00",
+      "end_timestamp": "00:21:00",
+      "text": "So rate limited or not, you do that actual thing. Right. Okay. That's how your rate limiter would work. Now let's do some basic mathematics. Let's say how much of storage would be in it. Let's say a rate limiter supports a rate limiting by user ID. So what you need to store is you need to store user ID and count. Count is an integer. So let's say four bytes user ID is an integer. So four bytes total eight bytes. Then you may also want to rate limit on IP address and count that a from one IP address, I need at max these many requests. So IP address is let's say 16 bytes 16 bytes plus four is 20 bytes. Otherwise, let's say you may want to do it at authentication token level. Let's say it's authentication token is 16 bytes. So 16 plus four is 20 bytes is what you are storing per entry on red is. So if let's say you have 100 million users, 100 million users and you are each entry is 20 bytes long, your total size would be 200 MB, which is equal to 2 GB. So actually if you look carefully, storage is not the problem over here. You are sharding because the amount of queries you are firing on these databases is huge."
+    },
+    {
+      "start_seconds": 1250,
+      "end_seconds": 1310,
+      "start_timestamp": "00:20:50",
+      "end_timestamp": "00:21:50",
+      "text": "20 bytes long, your total size would be 200 MB, which is equal to 2 GB. So actually if you look carefully, storage is not the problem over here. You are sharding because the amount of queries you are firing on these databases is huge. So storage is not the problem. Compute is the problem because every time for every incoming request, you are doing count plus plus. And then after every unit of time or after every period of time, that key reset is to zero. So compute is the problem, not storage because of which we would have to shard this database. Right? Okay. Always keep this thing invented. Why are we solving a particular problem, other than just solving it for the sake of it? And a simple crunching of numbers would help you make that decision really well. Okay. Now, if you look carefully, this is our functional red limiter without a doubt. But just to take it up the notch, what we add is we add an admin console that gives you"
+    },
+    {
+      "start_seconds": 1300,
+      "end_seconds": 1360,
+      "start_timestamp": "00:21:40",
+      "end_timestamp": "00:22:40",
+      "text": "Now, if you look carefully, this is our functional red limiter without a doubt. But just to take it up the notch, what we add is we add an admin console that gives you nice visibility on what, on how this, how this red limiter is performing. For example, total number of unique users, how many have been red limitered, those kind of metrics, where good you visualize it. Let's say you would want to explicitly allow some user, it's a hack, right? It's a backend, it's a back door that you have created to just allow some sort of users and to manipulate your system. So what you do is you define an admin service, a simple front end which directly talks to this database, maybe we are set of APIs, but it talks to this entire admin service, your front end, your backend, everything hosted in a simple Django server or something. And your company's internal developer is allowed to talk to this and manipulate the keys and the values over here, right? So simple admin service to do that management. And this completes our weekly meta design, extremely realistic, extremely performant, right?"
+    },
+    {
+      "start_seconds": 1350,
+      "end_seconds": 1410,
+      "start_timestamp": "00:22:30",
+      "end_timestamp": "00:23:30",
+      "text": "And your company's internal developer is allowed to talk to this and manipulate the keys and the values over here, right? So simple admin service to do that management. And this completes our weekly meta design, extremely realistic, extremely performant, right? So we'll drop down those red limiter and API servers and what not to talk to over here. This is, we just added just to get the transparency and visibility and backdoorness, go to backdoorness in your system, the idea being that you should know how to manipulate that, like a company's internal developer, product manager should be able to manipulate the rate limits in case they want to, right? So a small admin interface that anyone can access, anyone in the company can access to and manipulate the rate limiters over here, right? And this is how you design a rate limiter. If you look carefully, this admin service is a very low throughput service. A number of times developer access it lets it 10 or 15 times a day, just 10 or 15 request per day, it's not that huge, right? So chill, this is not a very scalable, like you don't need this to be ultra scalable, this admin service to be ultra, so just one server running your backend and frontend"
+    },
+    {
+      "start_seconds": 1400,
+      "end_seconds": 1460,
+      "start_timestamp": "00:23:20",
+      "end_timestamp": "00:24:20",
+      "text": "A number of times developer access it lets it 10 or 15 times a day, just 10 or 15 request per day, it's not that huge, right? So chill, this is not a very scalable, like you don't need this to be ultra scalable, this admin service to be ultra, so just one server running your backend and frontend together, normal Django server does your job, right? Okay, so this is how you would design a very realistic API rate limiter. Here, one thing that I did not touch upon is different rate limiting algorithms. So what I want all of you is to explore, first of all, explore the three most common rate limiting algorithms. First is leaky bucket, second is fixed window, third is sliding window. So what we spoke about that for a given window, we are doing countless plus after the time expires, we delete that, that is fixed window algorithm. So that is the idea of fixed window algorithm. So what I want all of you to do is to read about fixed window algorithm, sliding window algorithm and leaky bucket algorithm and more importantly implement them on redis, right?"
+    },
+    {
+      "start_seconds": 1450,
+      "end_seconds": 1510,
+      "start_timestamp": "00:24:10",
+      "end_timestamp": "00:25:10",
+      "text": "So that is the idea of fixed window algorithm. So what I want all of you to do is to read about fixed window algorithm, sliding window algorithm and leaky bucket algorithm and more importantly implement them on redis, right? That code that does that because when you write that code, you would have a very detailed understanding of how API rate limiter works, that algorithm works because at the end, that is exactly what the piece of code that you would write in this library because you don't have a service service. This library is doing that for you. So this library would have, depending on the algorithm, this library would do the sliding window and the fixed windows and whatnot of the world, right? So I want all of you to understand how these algorithms are, how to write them and implement them with redis. This way you would have a very detailed understanding of this building any end to end API rate limiter,"
+    },
+    {
+      "start_seconds": 1500,
+      "end_seconds": 1522,
+      "start_timestamp": "00:25:00",
+      "end_timestamp": "00:25:22",
+      "text": "So I want all of you to understand how these algorithms are, how to write them and implement them with redis. This way you would have a very detailed understanding of this building any end to end API rate limiter, right? Do that. I had a bit of fun doing it and implementing it, right? And yeah, this is all what I wanted to cover in this one. I hope you found it interesting, hope you found it amusing, that's it for this one. I'll see you in the next one. Thanks, editor."
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "source_file": "18. Circuit Balancers.json",
+  "window_seconds": 60,
+  "overlap_seconds": 10,
+  "chunks": [
+    {
+      "start_seconds": 0,
+      "end_seconds": 60,
+      "start_timestamp": "00:00:00",
+      "end_timestamp": "00:01:00",
+      "text": "So let's talk about circuit breakers. Circuit breakers prevent cascading failures. Seems like big words, but let me help you understand. So basically cascading failure implies, failure in one leads to failure in other, failure in that leads to failure in third, then fourth, then fifth. It's cascaded downwards. This is what your basically cascading failures is all about. So let me take a very practical example to tell you what cascading failure is, how it leads to complete outage and how you solve it with circuit breakers. Circuit breakers like load balancers are very important infrastructure component when you are designing for resiliency. That no matter what happens, you would want to minimize the times you are having complete outage. Partial outages happen every now and then, but you don't want a complete collapse of your infrastructure. Circuit breakers play a very important role in doing that or rather to be created in ensuring"
+    },
+    {
+      "start_seconds": 50,
+      "end_seconds": 110,
+      "start_timestamp": "00:00:50",
+      "end_timestamp": "00:01:50",
+      "text": "Partial outages happen every now and then, but you don't want a complete collapse of your infrastructure. Circuit breakers play a very important role in doing that or rather to be created in ensuring that. So let's say we are building a social network that serves and we are just focusing on feed of a particular user. We have a feed that is being served to a particular user. Now the feed service depends on the recommendation service. That hey, you might have some recommendation service that is generating items that you could put into the feed of a user. You might want to also put something which is trending at the moment into the feed of the user. Right. Now when you have this, you have your training service. Now depends on the post service to render the post. Let's say training service generates a, these are the ideas of the post which are trending. So your training service now depends on the post service to get those details, but the post service needs profile information to render it. So your post service depends on the profile information."
+    },
+    {
+      "start_seconds": 100,
+      "end_seconds": 160,
+      "start_timestamp": "00:01:40",
+      "end_timestamp": "00:02:40",
+      "text": "Let's say training service generates a, these are the ideas of the post which are trending. So your training service now depends on the post service to get those details, but the post service needs profile information to render it. So your post service depends on the profile information. Training service has the post that are there, but it also is dependent on profile service to get the profile information. Now all of this is combined into feed and which is being served to the user. Right. Now if you look closely, your profile service also depends on profile DB from which it is getting the data and your post service depends on post DB to get the post data. Right. Okay. Now this is a hypothetical situation, but very similar to what other services might be dependent on. The focus here should be to understand what cascading failures are rather than anything else. Right. Okay. Now let's say due to some reason, your profile DB is under heavy load. Now what would happen if a profile DB is under heavy load, the request that is being made"
+    },
+    {
+      "start_seconds": 150,
+      "end_seconds": 210,
+      "start_timestamp": "00:02:30",
+      "end_timestamp": "00:03:30",
+      "text": "Now let's say due to some reason, your profile DB is under heavy load. Now what would happen if a profile DB is under heavy load, the request that is being made by a profile service takes longer than usual to get the profile information. Right. Now if the profile DB is over when profile service response time shoots up, now any service that is dependent on profile service would become slower. Right. So let's say post depends on profile service that would become slower, training depends on post that would become slower, recommendation depends on profile that would become slower. But now, slowness is fine. Now you'll say, okay, my DB is out. Okay. Like my DB is under load. I would have something happening really slowly. Why is that a problem? The problem starts to kick in when it becomes too slow because when it becomes slow, which means your connections, your HTTP connections are open for a long enough time, which means that because your connections are open for long enough time, the request that is being sent,"
+    },
+    {
+      "start_seconds": 200,
+      "end_seconds": 260,
+      "start_timestamp": "00:03:20",
+      "end_timestamp": "00:04:20",
+      "text": "The problem starts to kick in when it becomes too slow because when it becomes slow, which means your connections, your HTTP connections are open for a long enough time, which means that because your connections are open for long enough time, the request that is being sent, like you are hogging the TCP connections there. Because they're not terminated, every machine has a limit on the number of TCP connections that it can handle. Now when that happens, you are reducing the amount of or rather you are reducing the throughput of that service. Now if it becomes slow enough, whenever you establish an HTTP connection with other service, there is always a timeout associated with it. Let's say the timeout is 10 seconds. When a service is slowing down, what happens is a lot of requests gets hogged up. The requests that are not served in 10 seconds, those connections are broken. Right. Because slowly and steadily, what happens is this service starts to get degraded performance. A lot of requests starts to break over here. A lot of requests starts to break over here. So that slowness of your database starts to break everything slowly and steadily."
+    },
+    {
+      "start_seconds": 250,
+      "end_seconds": 310,
+      "start_timestamp": "00:04:10",
+      "end_timestamp": "00:05:10",
+      "text": "Because slowly and steadily, what happens is this service starts to get degraded performance. A lot of requests starts to break over here. A lot of requests starts to break over here. So that slowness of your database starts to break everything slowly and steadily. Right. Now worst case, if it becomes too chokey, it becomes like because the incoming requests are not getting lesser, they are continuously coming. So this would amplify the slowness, make an entire infrastructure suffer and slowly and steadily it would lead to a big outage. Right. Now this typically happens when one service transitively depends on other service and which is where you don't want slowness in your system. It not just for performance sake, but also for outage sake. When things become too slow, too over when things typically go south and things break down. Right. So this leads to outage. So slowness in one database transitively cascades the failure to upstream seeing, you are"
+    },
+    {
+      "start_seconds": 300,
+      "end_seconds": 360,
+      "start_timestamp": "00:05:00",
+      "end_timestamp": "00:06:00",
+      "text": "When things become too slow, too over when things typically go south and things break down. Right. So this leads to outage. So slowness in one database transitively cascades the failure to upstream seeing, you are taking down or collapsing your entire infrastructure. Right. Now you want to prevent this. If you look carefully, if we could have prevented this, if for example, if your recommendation service knows that hey, profile service is having an outage, let me not make a call to profile service. If that is possible, that if your recommendation service can serve without having profile information, hypothetical use case, if you can serve that, if you can serve without making a call to profile service or without serving the profile in the recommendation feed, go for it. Right. So which is what the concept of circuit breaker is all about. That if like whenever you are making a call to a service, you would only make a call only"
+    },
+    {
+      "start_seconds": 350,
+      "end_seconds": 410,
+      "start_timestamp": "00:05:50",
+      "end_timestamp": "00:06:50",
+      "text": "Right. So which is what the concept of circuit breaker is all about. That if like whenever you are making a call to a service, you would only make a call only if that service is healthy. If that service is unhealthy, you don't make a call. You return some default stuff. Let's in case of this, if profile service is unavailable, your recommendation service just renders a default profile. Maybe it takes from your client side and just renders it. Right. So you don't worry about like the solution of the default value depends on the use case that you are building. Right. But the idea is you can either serve the information without that information. Right. This case recommendation service is not able to make call to profile service because profile service is down. So recommendation service either does not send the profile information or sends the default to value for that. Right. Now it depends on what your use case is on what which behavior you want to go for. Right. So that is what a circuit breaker is all about."
+    },
+    {
+      "start_seconds": 400,
+      "end_seconds": 460,
+      "start_timestamp": "00:06:40",
+      "end_timestamp": "00:07:40",
+      "text": "So recommendation service either does not send the profile information or sends the default to value for that. Right. Now it depends on what your use case is on what which behavior you want to go for. Right. So that is what a circuit breaker is all about. That you make a call to another service only if that other service is healthy. Otherwise you don't make that call. Because if the service is down and you are making a call to that service, this would lead to timeout. There would be a lot of pile of happening over here, which would degrade the performance over here, which would give very poor experience to a user. And eventually it would take your, it will make an entire infrastructure collapse. Right. So this is how your circuit breaker prevents cascading failure. Right. Now let's go into practical things. How do you implement a circuit breaker? It's not a data base that you can spin up. Right. It's something that you have to implement. It's very personal to a use case to a product. Right. So the idea of implementation of a circuit breaker is that have a database in which for every"
+    },
+    {
+      "start_seconds": 450,
+      "end_seconds": 510,
+      "start_timestamp": "00:07:30",
+      "end_timestamp": "00:08:30",
+      "text": "It's not a data base that you can spin up. Right. It's something that you have to implement. It's very personal to a use case to a product. Right. So the idea of implementation of a circuit breaker is that have a database in which for every service, it's an I'm implementation at the moment in a database for every service you are storing the healthy status of it. Healthy or not. Yes or no. Right. It is not automatically populated. Think of it in an automated way. Someone is saying that yes, I want to make call to this service. Right. So it's yes at the moment. If it's yes, people make call or true, then make people make call. If it is false, people do not make call. Right. Now service, one service before making call to other service checks this database. And it's a is that other service healthy or can I make call to that if it gets true, it would make that call otherwise not. So a simple diagram that to help you understand how it would look like is have a separate database called circuit breaker DB build around the simple key value would work like put"
+    },
+    {
+      "start_seconds": 500,
+      "end_seconds": 560,
+      "start_timestamp": "00:08:20",
+      "end_timestamp": "00:09:20",
+      "text": "it would make that call otherwise not. So a simple diagram that to help you understand how it would look like is have a separate database called circuit breaker DB build around the simple key value would work like put it in a relational TV and just keep queuing before you make a request to any other service. So your feed service, the recommendation service, the trending service, the post service, the profile service, everyone is talking to circuit breaker service before they make any request to any service in general. And now if in case you know that your profile service is down, you immediately go and flip in the database that hey, profile service is down. Don't make any call to that. So when recommendation service makes a call to profile service, it would first anyway checking the database. Very profile service is down. So it skips making a call to profile service and serves the default value or does not serve that information at all depends on the use case, but you are not letting your infrastructure collapse. Very important. Right."
+    },
+    {
+      "start_seconds": 550,
+      "end_seconds": 610,
+      "start_timestamp": "00:09:10",
+      "end_timestamp": "00:10:10",
+      "text": "So it skips making a call to profile service and serves the default value or does not serve that information at all depends on the use case, but you are not letting your infrastructure collapse. Very important. Right. So in case of outage and what I explained is a manual way of doing it in some sophisticated organization, you might find an automated way of doing it, but start simple. Don't go into complex stuff right away. Don't think of automation on day zero. Start simple. Let someone know. Okay, this is down. Let me go and flip the, flip the config in the database directly. Then it does it right. And then you automatically detect outage and Hellenia's and whatnot and then you make things complicated. But understanding the concept of circuit breaker is really important. Implementation specific to organization specific to use specific to your teams abilities. Implement how you want. Right. Now this is a concept of circuit breaker. Now as part of exercise for this video, but I would like all of you to do is implement a circuit breaker. Implement a very simple circuit breaker database in which you are storing the heldiness"
+    },
+    {
+      "start_seconds": 600,
+      "end_seconds": 660,
+      "start_timestamp": "00:10:00",
+      "end_timestamp": "00:11:00",
+      "text": "Now this is a concept of circuit breaker. Now as part of exercise for this video, but I would like all of you to do is implement a circuit breaker. Implement a very simple circuit breaker database in which you are storing the heldiness of each service or rather not really call it heldiness. Should I make call to the service that's all it would answer right for a given service. Shka is people allowed to make call to the service yes or no right true or false. You store that part. Build a simple post service that is serving post build a simple profile service that serves profile. Let's say post service invokes profile service for this information. But before making that call, let's say your service always takes this D.V. that should I make a call should I make a call should I make a call. If it says true, then you make a call otherwise you don't implement this right and flip trip the circuit. Assume that your post services down you manually go and change in the database and see that you stop making call to that service right."
+    },
+    {
+      "start_seconds": 650,
+      "end_seconds": 710,
+      "start_timestamp": "00:10:50",
+      "end_timestamp": "00:11:50",
+      "text": "If it says true, then you make a call otherwise you don't implement this right and flip trip the circuit. Assume that your post services down you manually go and change in the database and see that you stop making call to that service right. It seems straight forward, but I would highly highly recommend you to implement it to go into those granular details DB schemas and what now and you'll have fun implementing it right. This is what circuit breaker is all about. Now you could spot the portal neck that if for every request every single service is talking to this database, then this database would be over when if when worst case if this database itself goes down, then what would you do right. So that's when you don't typically query for every single thing to this DB. You typically would want to cache this information within your API servers itself right. But when you do it, what happens when you change a configuration right. How would this servers know about it implement this part right. Don't just first start with implementing you directly hitting this for every single request"
+    },
+    {
+      "start_seconds": 700,
+      "end_seconds": 760,
+      "start_timestamp": "00:11:40",
+      "end_timestamp": "00:12:40",
+      "text": "You typically would want to cache this information within your API servers itself right. But when you do it, what happens when you change a configuration right. How would this servers know about it implement this part right. Don't just first start with implementing you directly hitting this for every single request and then you're deciding to make a call to that other service as part of optimization. Start to cache the information of the services that you are dependent on on the API services itself right. When you do that, then what happens when someone changes the configuration. How would the servers know about it right. That's where see if you can leverage redis pub sub right. In the previous videos, we looked at redis pub sub for real time communication and configuration push. See if you can leverage redis pub sub to make it reactive. You'll have quite a fun implementing it and I would highly highly highly recommend you to implement your own circuit breaker and see how you can leverage redis pub sub into making it better and almost real time right."
+    },
+    {
+      "start_seconds": 750,
+      "end_seconds": 767,
+      "start_timestamp": "00:12:30",
+      "end_timestamp": "00:12:47",
+      "text": "You'll have quite a fun implementing it and I would highly highly highly recommend you to implement your own circuit breaker and see how you can leverage redis pub sub into making it better and almost real time right. So yeah, this is what I wanted to cover in this one. I hope you found it interesting. Hope you found it amazing. That's it for this one. I'll see you in the next one. Thanks a ton."
+    }
+  ]
+}

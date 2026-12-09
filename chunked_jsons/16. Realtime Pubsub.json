@@ -1,0 +1,56 @@
+{
+  "source_file": "16. Realtime Pubsub.json",
+  "window_seconds": 60,
+  "overlap_seconds": 10,
+  "chunks": [
+    {
+      "start_seconds": 0,
+      "end_seconds": 60,
+      "start_timestamp": "00:00:00",
+      "end_timestamp": "00:01:00",
+      "text": "So, let's talk about real-time pubs. They are very similar to message streams and message brokers, but very different at the same time. So, in case of both message brokers and message streams, they pull the message out from the broker, right? All the message streams. So, either from SQS or Kinesis, the consumers are pulling message out. This gives them the superpower that everyone can move at their own sweet pace while the messages are being buffered. But what real-time pubs have does is they say that, hey, why should you pull if I can push? So, where real-time pubs have come from? Is the fact that if I have a real-time pubs setup and if someone sent an event to real-time pubs serve, the event would be immediately broadcasted to everyone who has subscribed to it. They will not be pulling from it, but instead it would be pushed to all of them who are"
+    },
+    {
+      "start_seconds": 50,
+      "end_seconds": 110,
+      "start_timestamp": "00:00:50",
+      "end_timestamp": "00:01:50",
+      "text": "pubs serve, the event would be immediately broadcasted to everyone who has subscribed to it. They will not be pulling from it, but instead it would be pushed to all of them who are subscribed to that. A great example for real-time pubs is Redis pubs up. Redis, as a database, typically known as for its caching capabilities, but it also has something called as pubs up, right? So, what it does is on that redis, you can configure, you can subscribe to a channel. And whoever is subscribed to the channel, whenever a publisher publishes on that channel, subscribers would get it immediately. So, subscribers are not pulling from the channel, but rather Redis is pushing the data to the corresponding subscriber. Now, where does it help? This helps in getting things really fast delivered to subscriber, because you don't want to wait for that to pull the data. What if you push it?"
+    },
+    {
+      "start_seconds": 100,
+      "end_seconds": 160,
+      "start_timestamp": "00:01:40",
+      "end_timestamp": "00:02:40",
+      "text": "This helps in getting things really fast delivered to subscriber, because you don't want to wait for that to pull the data. What if you push it? So, it gives you very low latency communication, because as soon as you get the message, as soon as Redis gets the message, it pushes it to the consumers, and that is brilliant. Because now you can build very low latency applications because of this. A lot of tools, especially messaging apps, use this very well. Practical users of this is when you do message broadcast. So, a lot of servers are connected to the same broker, this Redis pubs up. And now what you can do is when one server pushes the message, Redis responds and sends this message to everyone who is subscribed to this channel. It's literally their push gate rather than them pulling it. A great example, a great, a great, a great, well-willed example for the disc configuration push. For example, let's say a server has changed some configuration."
+    },
+    {
+      "start_seconds": 150,
+      "end_seconds": 210,
+      "start_timestamp": "00:02:30",
+      "end_timestamp": "00:03:30",
+      "text": "It's literally their push gate rather than them pulling it. A great example, a great, a great, a great, well-willed example for the disc configuration push. For example, let's say a server has changed some configuration. And now you want this configuration to be delivered to every single one of your API servers. So, now what can happen is all API servers can be connected to the same Redis pubs up. When one of the server changes the configuration, it pushes an event into Redis pubs up, which is sent to all the servers, all the servers can handle it. Right? Such a beautiful way to do proactive communication between servers. Redis pubs up is a great tool if you know it how to use well. We will talk about it in detail in one of the systems in the future, but you get this idea. So, now what I want to do, I want all of you to do is do this setup Redis locally. I'm sure you would have it by now, but setup Redis locally, go through Redis pubs up documentation. Once you go through the Redis pubs up documentation, try to run a simple hello world following the"
+    },
+    {
+      "start_seconds": 200,
+      "end_seconds": 260,
+      "start_timestamp": "00:03:20",
+      "end_timestamp": "00:04:20",
+      "text": "So, now what I want to do, I want all of you to do is do this setup Redis locally. I'm sure you would have it by now, but setup Redis locally, go through Redis pubs up documentation. Once you go through the Redis pubs up documentation, try to run a simple hello world following the documentation, right? Test real time broadcast. Have multiple clients. So, on your terminal, create rather create five or six terminal screens. Make four of the subscribers, one of them publishers. The message onto that channel. You see how immediately all subscribers receive it. Now, an interesting thing that you I want all of you to test is see if you can persist the message. What happens when you send 10 messages and then a new subscriber joins? Would it get all the historical messages or not? We'll find it very amusing. Let me give you a spoiler alert. It does not. So, what it tells us is that Redis real time pubs up do not store anything on it. So, when you're using Redis pubs up and you send data to it, it would immediately broadcast to everyone who is connected at that very moment."
+    },
+    {
+      "start_seconds": 250,
+      "end_seconds": 310,
+      "start_timestamp": "00:04:10",
+      "end_timestamp": "00:05:10",
+      "text": "So, what it tells us is that Redis real time pubs up do not store anything on it. So, when you're using Redis pubs up and you send data to it, it would immediately broadcast to everyone who is connected at that very moment. It does not store anything. It does not buffer any message. And I would want you all to test it out. Because that's where you understand it. Hey, what's the limitation of the system? The limitation of Redis pubs up is that nothing is buffered over here. Zero buffering. Whenever someone sends a message, whoever is connected and subscribe to that channel at that moment gets it. And if after that someone new joins in and subscribe to that YouTube channel does not mean here she would get all the historical messages. Because Redis does not buffer anything. Right? So, I want you all to practice this exact same thing and understand how things work. This force simple things do that and build an understanding of real time pubs. It has fascinating applications in messaging systems, in doing configuration push."
+    },
+    {
+      "start_seconds": 300,
+      "end_seconds": 327,
+      "start_timestamp": "00:05:00",
+      "end_timestamp": "00:05:27",
+      "text": "So, I want you all to practice this exact same thing and understand how things work. This force simple things do that and build an understanding of real time pubs. It has fascinating applications in messaging systems, in doing configuration push. These are two very widely used, very widely used use case of real time pubs, especially using Redis. Right? And this is what I wanted to cover in this one. I hope you found it interesting. Hope you found it amusing. I'll see you the next one. Thanks a ton."
+    }
+  ]
+}

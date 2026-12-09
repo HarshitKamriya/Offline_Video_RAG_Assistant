@@ -1,0 +1,147 @@
+{
+  "source_file": "25. Introduction to Big Data Tools.json",
+  "window_seconds": 60,
+  "overlap_seconds": 10,
+  "chunks": [
+    {
+      "start_seconds": 0,
+      "end_seconds": 60,
+      "start_timestamp": "00:00:00",
+      "end_timestamp": "00:01:00",
+      "text": "So, let's talk about big data processing. This video will act as an introduction to big data. We will form that necessary intuition, that necessary building blocks that would help you understand the entire big data ecosystem. So big data processing is all about a set of tools that help you process data in a distributed fashion. The idea is because one machine is not able, is not capable of processing a huge amount of data. We do divide and conquer. This essentially is big data processing. One machine not able to do something, you distributed, get it done in a like by leveraging a lot of hardware, right? Okay. So companies use this to process massive amount of data and extract insights out of it. Doing models, ML like machine learning models that you have to move data across databases into sales system into advertisement business into what not, right?"
+    },
+    {
+      "start_seconds": 50,
+      "end_seconds": 110,
+      "start_timestamp": "00:00:50",
+      "end_timestamp": "00:01:50",
+      "text": "So companies use this to process massive amount of data and extract insights out of it. Doing models, ML like machine learning models that you have to move data across databases into sales system into advertisement business into what not, right? So all of this is done through big data tools. Big data processing is literally all about processing huge amount of data not just to do sums and counts and mince and max, but also to copy paste data in other place, transform the data, enrich the data. We'll take examples of all of these to understand, right? Okay. The key thing over here is you are all doing it on a commodity hardware. What does commodity hardware mean? Comodity hardware means that these are not specialized hardware. These are normal general purpose computation hardware that you get on any cloud. They are not very specific because specialized hardware are very costly. These are commodity hardware which you can find anywhere. So let's take an example to understand where big data fits it. Let's say I want to count word frequency and let's say I have a one terabyte."
+    },
+    {
+      "start_seconds": 100,
+      "end_seconds": 160,
+      "start_timestamp": "00:01:40",
+      "end_timestamp": "00:02:40",
+      "text": "They are not very specific because specialized hardware are very costly. These are commodity hardware which you can find anywhere. So let's take an example to understand where big data fits it. Let's say I want to count word frequency and let's say I have a one terabyte. Of textual data set, right? Now for each word I want to find out in that one TB of text data set, how many time the word occurred? We'll start with a very simple approach. The very simple approach is you have that entire one TB data set on a machine. You read it character by character. As soon as you encounter a space, you update your in memory hash map or a hash table. You created word and put it in the hash table that word frequency of word plus plus, right? This is what you are doing. This requires you to traverse that entire one TB of text file exactly once. Prepare this hash map, right? Now here the thing is that this is a simple approach that is running in order and time. You would say, but why do you want to make it faster? You are doing it in any way the more really efficient way. But now think of it that it can take like can you make it faster?"
+    },
+    {
+      "start_seconds": 150,
+      "end_seconds": 210,
+      "start_timestamp": "00:02:30",
+      "end_timestamp": "00:03:30",
+      "text": "Now here the thing is that this is a simple approach that is running in order and time. You would say, but why do you want to make it faster? You are doing it in any way the more really efficient way. But now think of it that it can take like can you make it faster? Can you parallelize it? Because this is something that looks very parallelizable. And hey, instead of me reading from first byte to last byte, can I not just use threads? That hey, if I have let's say 10 threads, it's thread reads one tenth of the text and acts on it. It would be much faster, right? So obviously you are seeing order N. You would say what's better than order N. You have multiple codes on your machine. Do those things in parallel? What's stopping you from doing those things in parallel? Literally nothing. So you can easily parallelize this code and create each thread to handle a chunk of data. Let's say you create 10 threads, each thread would handle 100 GB of data. Problem solved. You get a 10X speed benefit out of it, right?"
+    },
+    {
+      "start_seconds": 200,
+      "end_seconds": 260,
+      "start_timestamp": "00:03:20",
+      "end_timestamp": "00:04:20",
+      "text": "So you can easily parallelize this code and create each thread to handle a chunk of data. Let's say you create 10 threads, each thread would handle 100 GB of data. Problem solved. You get a 10X speed benefit out of it, right? But now think of it. Instead of 1 TV, what if data is 10 TV? Something that cannot fit on one machine. Data is huge. Processing is huge. Computation is something is wrong, right? Computation is huge that is beyond the capability of a particular machine. Now even if it is not, let's say the computation itself is slow and your computation can be parallelized. Should you not do it? Of course you should. Right? Here we just pin up 10 threads. What if I spin up 100 threads? But if you only have to see if you then what will 100 threads do? Nothing. But if you have 10 machines, each machine you spin 2 to threads. You will do overall processing much faster. This is what you are trying to do. You are trying to distribute the computation across multiple machines and get the output"
+    },
+    {
+      "start_seconds": 250,
+      "end_seconds": 310,
+      "start_timestamp": "00:04:10",
+      "end_timestamp": "00:05:10",
+      "text": "You will do overall processing much faster. This is what you are trying to do. You are trying to distribute the computation across multiple machines and get the output sooner than ever. This is where you are leveraging the distributed computational capabilities. Now imagine you do not have a big data processing tool. Let's understand what distributed computing would be. How would you do that? So the idea is that you would want to leverage multiple computers. Each computer has multiple CPUs. You are just leveraging. You are not just using one computer having two or four CPUs. You are having 10 or 20 such machines. So you have large number of CPUs to get those things done. So what you will do is you will split the file into partitions. Let's say 10 partitions each of 100 GB. Your distributed partition across multiple servers. So let's say you have 10 servers. You give a partition to each server. Let each server compute a word frequency independently on that. Then it sends this word frequency to one machine which combines the results and sends back"
+    },
+    {
+      "start_seconds": 300,
+      "end_seconds": 360,
+      "start_timestamp": "00:05:00",
+      "end_timestamp": "00:06:00",
+      "text": "Your distributed partition across multiple servers. So let's say you have 10 servers. You give a partition to each server. Let each server compute a word frequency independently on that. Then it sends this word frequency to one machine which combines the results and sends back to you the result. This is exactly your distributed computing or big data processing is all about. So the flow would look something like this. Let's say you have four machines to do things. But out of those four machines you make one machine the coordinator. You will not submit job to all of them. You will submit job to one of those machines. That machine would then split the file into partition, put it into each of the word cut, ask it to process that chunk, compute a word frequency map, send it to the coordinator and coordinator will tell the user the job done. So now this coordinator is the one that is coordinating the execution of the job across multiple machines. Gathering the result and sending the result back to the user."
+    },
+    {
+      "start_seconds": 350,
+      "end_seconds": 410,
+      "start_timestamp": "00:05:50",
+      "end_timestamp": "00:06:50",
+      "text": "So now this coordinator is the one that is coordinating the execution of the job across multiple machines. Gathering the result and sending the result back to the user. Now think about it. What about failures? What if one machine while processing that 100 GB partition crashed? Who will take care of recovery? What who is ensuring the completion? Let's say a machine partially computer, result and send it back. Who takes care of completion? What if this machine never did but it never sent a response? Who takes care of completion then? So someone has to take the browser which is where this coordinator would do. But now think of it. Do we have to write this coordinator every time we want to do this? Can this not be taken care of once by a good open source tool? This is exactly what Big Data tool does. That we just take care of writing the business logic and the tool whichever we are using takes care of failures, recovery, scaling, completion, error reporting, logging, transformation,"
+    },
+    {
+      "start_seconds": 400,
+      "end_seconds": 460,
+      "start_timestamp": "00:06:40",
+      "end_timestamp": "00:07:40",
+      "text": "That we just take care of writing the business logic and the tool whichever we are using takes care of failures, recovery, scaling, completion, error reporting, logging, transformation, what not. This is the essence of Big Data processing. One node not able to do that distributing it but who takes care of distribution, who takes care of completion, who ensures everything? The tool ensures. When I say the tool ensures it, one process in the tool ensures it is typically the coordinator process. Every tool has a different terminology FII. The idea is this is where your Big Data tool comes in. Big Data tool makes your life so so so so so simple. Plus when the job is complete, Big Data tool takes care of cleaning up things, cleaning up temporary files and what not making it prepared for the next job that is coming to execute on that. You don't have to worry about it at all. This is where Big Data tool shines."
+    },
+    {
+      "start_seconds": 450,
+      "end_seconds": 510,
+      "start_timestamp": "00:07:30",
+      "end_timestamp": "00:08:30",
+      "text": "Plus when the job is complete, Big Data tool takes care of cleaning up things, cleaning up temporary files and what not making it prepared for the next job that is coming to execute on that. You don't have to worry about it at all. This is where Big Data tool shines. They take care of all the heavy lifting. All the mundane things, the people have implemented it just once, open source it, everyone is just using it. Two very good example of Big Data tools are spark and fling. What are plathora out there? Huge number of tools out there. Each one is also specific niche. These two you should definitely know about. Okay. So what spark does? Spark takes care of large scale data processing. Exactly what I just explained on commodity hardware. One of the spark nodes is the master, everyone else is the worker. They do what you ask them to do. Spark will take care of distribution. Spark will take care of completion. Even if one of the nodes goes down, it would ensure that it is sending it to any other available node to get it answered. For example, in case of word frequency that you are computing, let's have this worker"
+    },
+    {
+      "start_seconds": 500,
+      "end_seconds": 560,
+      "start_timestamp": "00:08:20",
+      "end_timestamp": "00:09:20",
+      "text": "Spark will take care of distribution. Spark will take care of completion. Even if one of the nodes goes down, it would ensure that it is sending it to any other available node to get it answered. For example, in case of word frequency that you are computing, let's have this worker went down. Right. Now this coordinator will know that hey, this worker was responsible for this chunk. I will take this chunk and give it to other worker which is available. So coordinators job is to ensure the completion of it to ensure the thorough completion of the job. Spark does that for you. You don't have to worry about it. That's what spark does. Right. That's the job of the big data processing too. So for example, let's say you want to combine your users database, your orders database, your payments database, your logistic database and put them into a data warehouse like Amazon Redshift. Who will do that? It's huge amount of data that you need to read and put it there. And maybe one database is myc-colvern is postgres, one is MongoDB, one is something else. Spark has connectors for every one of them."
+    },
+    {
+      "start_seconds": 550,
+      "end_seconds": 610,
+      "start_timestamp": "00:09:10",
+      "end_timestamp": "00:10:10",
+      "text": "It's huge amount of data that you need to read and put it there. And maybe one database is myc-colvern is postgres, one is MongoDB, one is something else. Spark has connectors for every one of them. You write it like some good open source folks have write it once. You just have to use it. You don't have to rebuild that entire stuff again. Spark will do it for you. Right. So you just write a business logic, read this, read this, read this. This is of your merge, this is of your right it. So it has connectors to all possible databases and all possible warehouses and sinks and whatnot. Right. Spark will do it for you. This is where your big data processing shines. Now imagine one machine reading data from all these database, emerging it, transforming it and putting it very slow. Doing it in a distributed way is so fast. Which is where you level distributed computing through Spark. Spark has native integrations with our native connectors for almost all popular databases out there. Problem solved. You don't have to know the dialect of the database."
+    },
+    {
+      "start_seconds": 600,
+      "end_seconds": 660,
+      "start_timestamp": "00:10:00",
+      "end_timestamp": "00:11:00",
+      "text": "Which is where you level distributed computing through Spark. Spark has native integrations with our native connectors for almost all popular databases out there. Problem solved. You don't have to know the dialect of the database. You just use simple data frames to use that. And that's the beauty of existing big data tools. You don't have to worry about a lot of mundane things. It will take care of completion. It will ensure that no line or no row or no document is missed. That's what it's role is. It would ensure completion no matter what. Right. Okay. Another example. Let's say I have want to have like I let's say I'm getting a lot of events being ingested into Kafka. Some some user facing events. Now what I want to do is I want to enrich those events. Let's say a blog is published. I want to enrich those events with who published the blog? Who did the user make the payment or not? Is this a paid user or not? And then I want to send those events to elastic search so that my CEO can visualize it. Now Spark is the one that will take care of making this call merging it enriching it and"
+    },
+    {
+      "start_seconds": 650,
+      "end_seconds": 710,
+      "start_timestamp": "00:10:50",
+      "end_timestamp": "00:11:50",
+      "text": "Is this a paid user or not? And then I want to send those events to elastic search so that my CEO can visualize it. Now Spark is the one that will take care of making this call merging it enriching it and what not. You will write that logic. You will write that Spark business logic. But do you get in a distributed way doing it quickly is what Spark would do because this is high throughput thing. One machine will not be able to make two database calls and reach the information make a third database call to update it. This needs to be done in a distributed way which means multiple machines would be there. Who would be reading from the Kafka making call to this database enriching the information putting it into elastic search for visualization by your CEO. This is where big data computing comes in big data computing is not just about doing some things in averages and percentiles and what not. It's about computing anything that you would want to do in a distributed fashion can be taken care by a good distributed processing tool like Spark. Spark is the most famous one out there."
+    },
+    {
+      "start_seconds": 700,
+      "end_seconds": 760,
+      "start_timestamp": "00:11:40",
+      "end_timestamp": "00:12:40",
+      "text": "It's about computing anything that you would want to do in a distributed fashion can be taken care by a good distributed processing tool like Spark. Spark is the most famous one out there. So that's why I'm heavily using Spark. But the thing is that there are tons and tons of tools available out there and each tool is also a very niche problem. Just check out Doug DB. Just check out flink, flume, knife, I, Pino. There are huge number of Apache opens or soft as Apache has a plethora of big data processing tools highly recommend you to check them out. You may need to know few of them. Spark is definitely one of them. Everything else is optional but Spark you should definitely know really well. But this is the remains the concept of big data processing no matter which tool you are using. The tool always takes care of distribution and basic problems solving for you like handling mundane tasks ensuring completion ensuring failure ensuring recovery."
+    },
+    {
+      "start_seconds": 750,
+      "end_seconds": 810,
+      "start_timestamp": "00:12:30",
+      "end_timestamp": "00:13:30",
+      "text": "using. The tool always takes care of distribution and basic problems solving for you like handling mundane tasks ensuring completion ensuring failure ensuring recovery. So that you focus only on the business project. You don't have to reinvent the wheel again. This is exactly what any and every big data engineering tool but data engineering tool will do for you. What you need to know is how to use that tool. So Apache Airflow, Apache Airflow, Airbyte Spark, Hadoop, HDFS for distributed storage, map, reduce, that Pino, NIFI, I can name so many folks who work in the data engineering domain they would easily be able to relate but in case if you are not do a Google search no at least one big data processing tool and my personal recommendation is Apache Spark. So as part of this exercise what I want you to do to understand Spark is set up Spark locally number one. Number two is take some sample data set there are many data sets which are available."
+    },
+    {
+      "start_seconds": 800,
+      "end_seconds": 860,
+      "start_timestamp": "00:13:20",
+      "end_timestamp": "00:14:20",
+      "text": "So as part of this exercise what I want you to do to understand Spark is set up Spark locally number one. Number two is take some sample data set there are many data sets which are available. Right. You take some sample data sets and write Spark jobs to process those data. It is better to take sales data set. Typically you will find sales data set only but I am being explicit about it. Refer any YouTube channel there is no thing specific there is nothing like best resource right now you are starting up. Pick anyone that you find is okay to understand to start writing. Writing code is more important than finding the best resource out there. Refer to any series on YouTube and just get started to start code it out. Generate insights out of it you'll understand how to work with Spark data frames. You'll understand what Spark actually does. What does it mean when I say it's doing distributed computation? Just do it on local machine you don't need multiple machines even for that. Just do it on local machine to build an understanding. Then once you do this once you get bit of grip on Spark."
+    },
+    {
+      "start_seconds": 850,
+      "end_seconds": 910,
+      "start_timestamp": "00:14:10",
+      "end_timestamp": "00:15:10",
+      "text": "Just do it on local machine you don't need multiple machines even for that. Just do it on local machine to build an understanding. Then once you do this once you get bit of grip on Spark. All right. A Spark job that reads from Apache Kafka for each event it goes to. So here I'm talking about enrichment. So let's say you are getting a block publish event in Kafka. So here what I'm trying you all to do is I'm suggesting you all to connect Spark with Kafka. This is where your stream processing comes in. Spark has streaming. So Spark streaming is a streaming module in Spark that you should definitely know. So what it does is you would connect it with Kafka. It would process things in streams as and when they are happening and you would want to enrich it. For example, let's say you get block published event in Apache Kafka. With some payload as this is user ready. This is blog ID. Now what you should do in a Spark job is you talk to users database and take the user detailed information and put all this information on the disk."
+    },
+    {
+      "start_seconds": 900,
+      "end_seconds": 960,
+      "start_timestamp": "00:15:00",
+      "end_timestamp": "00:16:00",
+      "text": "For example, let's say you get block published event in Apache Kafka. With some payload as this is user ready. This is blog ID. Now what you should do in a Spark job is you talk to users database and take the user detailed information and put all this information on the disk. So you take this event. You take the user information from it and you publish this data locally on the disk. That's it for each event you are just enriching and putting it on. Ideally you should put it in some database but that's okay. We want to understand Spark streaming. We don't want to understand how to write to a database. That's a simple part. Right. But for you to understand Spark streaming, this is a very good example to get started. So what you need to do just to reiterate. Assume that there are a bunch of events in Kafka around block publish. You have to publish that event in Kafka. Write a Spark job that consumes it. Once you consume it, you enrich it by making call to users DB to get the data. Put that final JSON with users detail in it. So this was your payload. The details that you put it you flush it out to the disk into different JSON files. This is what I want you to do to build a detailed understanding of a"
+    },
+    {
+      "start_seconds": 950,
+      "end_seconds": 999,
+      "start_timestamp": "00:15:50",
+      "end_timestamp": "00:16:39",
+      "text": "Put that final JSON with users detail in it. So this was your payload. The details that you put it you flush it out to the disk into different JSON files. This is what I want you to do to build a detailed understanding of a batch Spark and Spark streaming that would go a very long way. You would find it very amusing to learn and you have a fun while implementing it. And yes, this is all what I wanted to cover about an intro to big data tools. There are tons of tools available out there. Pick few of them but start with Spark. Most essential of all. Start with Spark. Start with Spark streaming. Everything else is optional. Once you start building an interest on this, you will have a time of your life using it in real systems out there. And yeah, this is all what I wanted to cover in this one. I hope you found it interesting. Hope you found it amusing. That's it for this one. I'll see you in the next one. Thanks a ton."
+    }
+  ]
+}

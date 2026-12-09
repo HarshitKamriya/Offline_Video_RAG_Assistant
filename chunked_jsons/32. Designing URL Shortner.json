@@ -1,0 +1,406 @@
+{
+  "source_file": "32. Designing URL Shortner.json",
+  "window_seconds": 60,
+  "overlap_seconds": 10,
+  "chunks": [
+    {
+      "start_seconds": 0,
+      "end_seconds": 60,
+      "start_timestamp": "00:00:00",
+      "end_timestamp": "00:01:00",
+      "text": "So, one of the most interesting systems to design is to design a URL shortness service like time URL. Right? The motive of me picking the system is that we will be understanding partitioning, sharding and coming up with an out of the box solution. It is a very interesting thing that we would solve in this one. We will go to very granular details to understand how this is solved. Right? Okay. So, the problem is it may be simple. We will design a URL short term with generates pseudo random human readable short URLs. So, the random which means randomly looking people should not be able to guess it. And upon visiting the tiny URL people should be redirected to the actual thing. Right? For this system, we are keeping things out of scope is custom alias that user will not be able to tell hey this is the exact short URL that I want. We are keeping it out of scope for this one. Right? And the scale that we are looking at is 100 million URL per month. All of this will come in handy when we design the system. Right?"
+    },
+    {
+      "start_seconds": 50,
+      "end_seconds": 110,
+      "start_timestamp": "00:00:50",
+      "end_timestamp": "00:01:50",
+      "text": "We are keeping it out of scope for this one. Right? And the scale that we are looking at is 100 million URL per month. All of this will come in handy when we design the system. Right? Okay. So, let's start with the actual implementation part around how to shorten a URL. Now for you to shorten a URL, you may think hey, I have hash functions like Md5 hash, shard to 56 hash and what not. Can I not just take the URL that a user submitted and passes to the hash function whatever is the output of the hash function becomes my short URL. That seems fair, but when you look at the size of the short URL that you would create, let's assume that you are using shard to 56, 256 and 256 bits. So when you pass a URL through 256, the hash that you get as an output is a 256 bits which is equal to 16 byte long. 16 byte means 16 characters."
+    },
+    {
+      "start_seconds": 100,
+      "end_seconds": 160,
+      "start_timestamp": "00:01:40",
+      "end_timestamp": "00:02:40",
+      "text": "So when you pass a URL through 256, the hash that you get as an output is a 256 bits which is equal to 16 byte long. 16 byte means 16 characters. 16 characters is huge. It's not a short URL anymore. So that is one reason that we cannot do it. Another reason is if you use a hash function, let's say shard to 56, what would happen is shard to 56 multiple, if two people put the same URL, they both will get the same shard to 56 because hash functions are deterministic. Hash functions are like when you pass a particular text to a hash function, no matter how many times you pass the same text, you would get the exact same thing as an output. So if two people submit the same or want to shorten the exact same URL which is very common to be honest, they would both get the same shard to your end. They would say, no, but this is good. No, that is not good because every user wants to know the amount of traffic it got from"
+    },
+    {
+      "start_seconds": 150,
+      "end_seconds": 210,
+      "start_timestamp": "00:02:30",
+      "end_timestamp": "00:03:30",
+      "text": "So if two people submit the same or want to shorten the exact same URL which is very common to be honest, they would both get the same shard to your end. They would say, no, but this is good. No, that is not good because every user wants to know the amount of traffic it got from its URL. But if you give that both the user the same shard and URL, how would you be able to differentiate it if it's come from user one or user two? Right? So which is why you want different users to get different shard URL even for the same original URL, which is why you cannot use hash as like hashing the thing and generating the shard you are allowed of it. Right? Two reasons why you cannot do that. Then you might think, hey, I'll pick a second approach that if I make an entry in my database, let's say my database table has a column ID which is auto incrementing. Why can't I just use it? Because every time I make an entry, I would get a new ID. If I get a new integer ID, let that be my shard URL. So for example, if I insert a joke in my table, I would let's say my auto increment ID"
+    },
+    {
+      "start_seconds": 200,
+      "end_seconds": 260,
+      "start_timestamp": "00:03:20",
+      "end_timestamp": "00:04:20",
+      "text": "Because every time I make an entry, I would get a new ID. If I get a new integer ID, let that be my shard URL. So for example, if I insert a joke in my table, I would let's say my auto increment ID assigned to 1729 to that. So my short URL become URL dot small like URL dot sml slash 1729. Hmm, that's interesting. That's short, but short URLs are predictable because now you exactly know that the next URL that would be generated would be 1730. The next would be 1731. Next would be 1732. So it's very easy for someone to scrape everything that you have on your website. So that's why this you cannot go with this approach. Let's talk about a third approach. Okay, if this is like if this is creative, integers are predictable, you know exactly what next would come in. What if I try to wrangle it, I try to change it, I try to encode it and convert it to"
+    },
+    {
+      "start_seconds": 250,
+      "end_seconds": 310,
+      "start_timestamp": "00:04:10",
+      "end_timestamp": "00:05:10",
+      "text": "Okay, if this is like if this is creative, integers are predictable, you know exactly what next would come in. What if I try to wrangle it, I try to change it, I try to encode it and convert it to human readable strings. For example, if I apply an encoding, it's not encryption, it is encoding. So 1729 is encoded in some way with through which we would be doing it. So we would not be showing user 1729, but something different. So what we're talking about is encoding and not encryption. Encryption is different. Encoding is different. We're talking about encoding. So let's say my encoding scheme looks something like this that given an integer generator string, right, this order encoding scheme would do. And the string that we would be generating, let's see the total number of characters, select total unique characters that we would want. That a string that a short URL would contain. A short URL would contain small a to z, capital a to z and 0 to 9."
+    },
+    {
+      "start_seconds": 300,
+      "end_seconds": 360,
+      "start_timestamp": "00:05:00",
+      "end_timestamp": "00:06:00",
+      "text": "And the string that we would be generating, let's see the total number of characters, select total unique characters that we would want. That a string that a short URL would contain. A short URL would contain small a to z, capital a to z and 0 to 9. Small a to z is 26, 26 and 10. So which means 52 plus 10 is 62, which is less than 2 raise to power 6, which means you need 6 bits to represent a particular unique code over here or unique character over here. So you typically think that hey, a character is one by one, but given that we don't want that entire 255 range, all we are interested is in small a to z, capital a to z, 0 to 9, no other special characters at all. We can compress this information or represent this exact same information in 6 bits instead of using 8 bits. This way what we do is we define a map, a simple character map, which means that if 6 bits"
+    },
+    {
+      "start_seconds": 350,
+      "end_seconds": 410,
+      "start_timestamp": "00:05:50",
+      "end_timestamp": "00:06:50",
+      "text": "We can compress this information or represent this exact same information in 6 bits instead of using 8 bits. This way what we do is we define a map, a simple character map, which means that if 6 bits are 0, 0, 0, 0, 0, 0, that means small a, if it is 0, 0, 0, 0, 0, 0, 1, it is b, 0, 0, 0, 0, 0, 0, 1, 0 is c, 0, 0, 0, 0, 1, 1 is d and so on and so forth. So we define a very simple character map that takes 6 bits and represents it with a character. This is what we have built our own encoding scheme. So now what we do is whenever user creates a URL, we make an entry into the DB, DB would assign us an auto increment ID, we take that ID, we take that ID and encode it with R encoding scheme. So for example, let's say when we made our entry into the database, the ID the database"
+    },
+    {
+      "start_seconds": 400,
+      "end_seconds": 460,
+      "start_timestamp": "00:06:40",
+      "end_timestamp": "00:07:40",
+      "text": "assign us an auto increment ID, we take that ID, we take that ID and encode it with R encoding scheme. So for example, let's say when we made our entry into the database, the ID the database assigned was 79. So what we do is our encoding scheme kicks in and we store 79 as ID but a short URL, the short code would be we take 79 converted to binary. So when I convert 79 to binary, I get 1, 0, 0, 1, 1, 1, 1, right? What I do? I left pad with zeros such that my entire thing becomes multiple of 0. So here it is 7 bits. So what I do is I add 5, 0's over here. So this becomes 6 bits, this becomes 6 bits, right? Then I encode each of the 6 bits into the corresponding character using the map defined. So if I pad it with 5, 0's, I'll lead with this number. Now what we'll do is we'll take the first 6 bits and see which character it represents"
+    },
+    {
+      "start_seconds": 450,
+      "end_seconds": 510,
+      "start_timestamp": "00:07:30",
+      "end_timestamp": "00:08:30",
+      "text": "Then I encode each of the 6 bits into the corresponding character using the map defined. So if I pad it with 5, 0's, I'll lead with this number. Now what we'll do is we'll take the first 6 bits and see which character it represents 0, 0, 0, 0, 0, 0, 0, 0, 0, 1. So 0, 0, 0, 0, 0, 1 is B, this becomes B. And then this becomes 0, 0, 1, 1, 1, 1, it is P. If you go sequentially, you will get P, right? So now my short URL is sml.url slash BP. Now this is not an integer to our end user. So they think it is difficult for them to predict what's next, right? Because they cannot, because they don't know how we encode it, right? So making things little more difficult for people to figure out, right? It's still figure out table, but it's difficult enough, right? Okay, this is a good scheme, but it suffers from that problem that now if someone generates"
+    },
+    {
+      "start_seconds": 500,
+      "end_seconds": 560,
+      "start_timestamp": "00:08:20",
+      "end_timestamp": "00:09:20",
+      "text": "So making things little more difficult for people to figure out, right? It's still figure out table, but it's difficult enough, right? Okay, this is a good scheme, but it suffers from that problem that now if someone generates let's say 5 URL back to back of 50 URL back to back, people would be able to figure out that I got BP, then BQ, BR, BS, BP, BU, BB. People would be able to, because it's increment, right? When this moves one, like one number forward BP will become BQ, P will become Q, Q will become R will become S, the T, U, B, W, X, Y, Z. It is easily, you can easily predict the next one, but at least it is making little difficult, but it is still figure out table. So now what we do? Instead of defining a map that is sequential in build, 0 is A, 1 is B, 2 is C and so on and so forth. Let's say we shuffle it instead of this becomes even difficult to predict that A, what's"
+    },
+    {
+      "start_seconds": 550,
+      "end_seconds": 610,
+      "start_timestamp": "00:09:10",
+      "end_timestamp": "00:10:10",
+      "text": "Instead of defining a map that is sequential in build, 0 is A, 1 is B, 2 is C and so on and so forth. Let's say we shuffle it instead of this becomes even difficult to predict that A, what's the next thing that would coming out? Because only we know this mapping, only our back and surface know this mapping that 0, 0, 0, 0, 0 is small Q, 0, 0, 0, 0, 1, 1 is capital A, only we know this mapping. Now what we do is instead of encoding it with this scheme which is very predictable, we encoded it with our custom map which is only which only we know. This would make it difficult to guess, not impossible but difficult. But now we look carefully that even if like someone 5 hours 50 request back to back, they would still be able to reverse engineer and they still be able to reverse engineer it, because like someone if are like really into that hey I want to decode this scheme no"
+    },
+    {
+      "start_seconds": 600,
+      "end_seconds": 660,
+      "start_timestamp": "00:10:00",
+      "end_timestamp": "00:11:00",
+      "text": "But now we look carefully that even if like someone 5 hours 50 request back to back, they would still be able to reverse engineer and they still be able to reverse engineer it, because like someone if are like really into that hey I want to decode this scheme no matter what that person would be just continuously find this thick question, they would observe patterns that are coming in and they would easily like not very easily but still easy enough way to predict what our map, what our encoding map would look like. Right. So then they would easily be able to scrape that information. Correct. So now what we want is we want randomness. So here the challenge was like our encoding scheme is very good right. But given that we are taking that 6 bits and mapping it to a random character like we had just defined that map one time and we use that thing so 0, 0, 0, 0 is Q and so on and so forth. This solves like this makes it random, this makes it difficult enough to understand what we are doing."
+    },
+    {
+      "start_seconds": 650,
+      "end_seconds": 710,
+      "start_timestamp": "00:10:50",
+      "end_timestamp": "00:11:50",
+      "text": "had just defined that map one time and we use that thing so 0, 0, 0, 0 is Q and so on and so forth. This solves like this makes it random, this makes it difficult enough to understand what we are doing. But given that we are picking sequential ID every time it is still figure out everyone. So the root cause is not the encoding scheme but the way in which we are picking the IDs we are always from 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 and it is always sequential. So can we not pick random because if we pick random integers as IDs that would become that would make it really difficult for anyone to guess what we are doing. Right. Okay. This becomes the crux of our solution. Let's come to storage. Now when we talk about storage what we want to keep it simple. We want to just store the URLs in the database. We would have short code that we are storing. We would have the URL, the original URL and some metadata. Right. Like when was it last access and who created it and whatnot let's just store it there."
+    },
+    {
+      "start_seconds": 700,
+      "end_seconds": 760,
+      "start_timestamp": "00:11:40",
+      "end_timestamp": "00:12:40",
+      "text": "We want to just store the URLs in the database. We would have short code that we are storing. We would have the URL, the original URL and some metadata. Right. Like when was it last access and who created it and whatnot let's just store it there. Right. Okay. Now here one key point to note is this URL is nothing to do what the short code is right. This is not related. Short code is different. Main URL is different. We are not passing main URL to any function in that. Deriving a short URL out of it. Right. Short URL is an outcome of the auto increment ID that we might have. Right. We'll just still figure out how to do it. Right. But now our database at this stage has few columns. Two important ones are short code and URL and some meta information that we stored with that. Right. Okay. Fine. Now which database would we pick? If you look carefully, our use case is create a short URL given a short URL. Give me the original ID. Right. That's what you want to do. This is a classic key value use case."
+    },
+    {
+      "start_seconds": 750,
+      "end_seconds": 810,
+      "start_timestamp": "00:12:30",
+      "end_timestamp": "00:13:30",
+      "text": "If you look carefully, our use case is create a short URL given a short URL. Give me the original ID. Right. That's what you want to do. This is a classic key value use case. You don't want anything fancy over here, but because you are only 100 million URLs of 100 million short URLs a month, you need huge enough storage. Right. So that's why you need a key value store that is shardable. That is that you can shard easily. Dania, would you really even relational database with manual sharding would work just fine. Right. Now let's figure out a amount of data that we would store. So what we are doing is we're storing a short code. Let's say an average length of short code is eight bytes good enough, good enough. Eight eight characters that we are storing good enough space and or good enough length for that matter average. And then let's say each URL on an average is 120 characters long. D is not enough. Right. 128 into how many data are we or how many short URLs are we generating in a month is 100"
+    },
+    {
+      "start_seconds": 800,
+      "end_seconds": 860,
+      "start_timestamp": "00:13:20",
+      "end_timestamp": "00:14:20",
+      "text": "And then let's say each URL on an average is 120 characters long. D is not enough. Right. 128 into how many data are we or how many short URLs are we generating in a month is 100 million. So what went into 100 million is equal to 12.8 gigabytes. Hmm. 12.8 gigabytes does not seem too much. So the thing is that storage is not a concern. Loads. Right. Doing this math tells us that we might be easily be able to fit this entire data on one machine or one node, but we are not doing it because the amount of queries that are being made would be huge enough for us that one node is not able to sustain it. Which is why what we are doing is we are sharding those nodes. Right. So we go for key value database because of this. The data is not a problem. The load is the problem. Right. Okay. Now the next part."
+    },
+    {
+      "start_seconds": 850,
+      "end_seconds": 910,
+      "start_timestamp": "00:14:10",
+      "end_timestamp": "00:15:10",
+      "text": "Which is why what we are doing is we are sharding those nodes. Right. So we go for key value database because of this. The data is not a problem. The load is the problem. Right. Okay. Now the next part. What happens when someone visits a short URL? Let's say you shared some short URL on platform and someone visits URL dot small slash BP. Now what would happen when someone visits a URL the request comes to a API server that handles this and what a API server would do is it would know which shard to go to. It would go to that corresponding shard get that actual URL and return a 301 redirect to the user when it sends 301 redirect to the user the browser in which the URL is open automatically redirect to that website. So your user doesn't know what's happening behind a scene that thing would be automatically redirected to the original URL. Right. So sending 301 in the response is very important over here. And what we do to get the original select start from URL short code equal to this. So we need a unique key on this short code would get this input like given a short code"
+    },
+    {
+      "start_seconds": 900,
+      "end_seconds": 960,
+      "start_timestamp": "00:15:00",
+      "end_timestamp": "00:16:00",
+      "text": "redirected to the original URL. Right. So sending 301 in the response is very important over here. And what we do to get the original select start from URL short code equal to this. So we need a unique key on this short code would get this input like given a short code give me the actual URL and some meta information and we take that and dump it. But this is a basic flow. This is not what businesses are built about. Businesses are built on analytics. So what we do is we would want to show analytics to our end users like work customers who are generating the short URL said hey, this particular short URLs of yours was access these many times from these many devices from these many locations with users running on this OS. So what we do is when a request comes in to visit a particular URL we go to URLs DB get at URL but before we send anything to the user we put an analytics event in Kafka. We captured everything that is there from the request. So whenever you make an HTTP request in the request headers a lot of information is passed."
+    },
+    {
+      "start_seconds": 950,
+      "end_seconds": 1010,
+      "start_timestamp": "00:15:50",
+      "end_timestamp": "00:16:50",
+      "text": "at URL but before we send anything to the user we put an analytics event in Kafka. We captured everything that is there from the request. So whenever you make an HTTP request in the request headers a lot of information is passed. For example, what's the IP of that machine? What's the basically what's the user agent of that machine? What's operating system operating system and other details are extracted from the user agent header that is passed. For an IP you can get location. If you have explicit location somehow you pass it. If you ask your users to give you browser permissions you get that information from there or other location permission in the browser you can capture that as well. The thing is that you would capture all these information from a request header and put it onto Kafka before you send response to your user this way because businesses are built on analytics. Businesses are built on data and no one just wants to have short URL. They want analytics on top of it. So what you do is when someone visits a URL request comes to a pay server."
+    },
+    {
+      "start_seconds": 1000,
+      "end_seconds": 1060,
+      "start_timestamp": "00:16:40",
+      "end_timestamp": "00:17:40",
+      "text": "it onto Kafka before you send response to your user this way because businesses are built on analytics. Businesses are built on data and no one just wants to have short URL. They want analytics on top of it. So what you do is when someone visits a URL request comes to a pay server. A pay server goes to URLs DB gets the original URL extracts information from the request header puts an event on to Kafka and returns the response to your user which is 301 and user browser automatically redirects because it's 301 redirect user browser automatically redirects to that original URL that you are. Okay, once the event came to Kafka it is consumed by bunch of consumers and data is stored in a database now which database would you bring here. These are real time analytics that we are showing to your end user and the customer that you have right. So let's say you have a customer that is creating the short URL and wanting to visualize things on your end. So what you do is you would have some sort of visualization tool that you are showing to your end user. The visualization tool would be let's say Grappana dashboard or maybe you build your own"
+    },
+    {
+      "start_seconds": 1050,
+      "end_seconds": 1110,
+      "start_timestamp": "00:17:30",
+      "end_timestamp": "00:18:30",
+      "text": "So let's say you have a customer that is creating the short URL and wanting to visualize things on your end. So what you do is you would have some sort of visualization tool that you are showing to your end user. The visualization tool would be let's say Grappana dashboard or maybe you build your own visualization thing on top of it but it would be querying data from this database to get it out. Now which database would you pick? MongoDB Lastic Search, both are great choices to build aggregations. Elastic Search is very well known for that. So per URL statistics, recent statistics. So these are not all time statistics but per URL recent statistics are stored in this particular database. MongoDB Lastic Search, one of these two, starting out of the box good with aggregations is what you need. All this information is stored in this database. Now for your end customer or for your paying customer you can show them this detailed analytics and make money out of it. This is how your business would work. Right? Okay. Now given that newly published URLs are more likely to be hit which means that it is very"
+    },
+    {
+      "start_seconds": 1100,
+      "end_seconds": 1160,
+      "start_timestamp": "00:18:20",
+      "end_timestamp": "00:19:20",
+      "text": "Now for your end customer or for your paying customer you can show them this detailed analytics and make money out of it. This is how your business would work. Right? Okay. Now given that newly published URLs are more likely to be hit which means that it is very much possible that we can cache this information. That for every URL for every request that is coming in instead of going to database every time given that newly published URLs are more likely to be accessed. It makes sense for us to store that information in a cache. This way we reduce the load on the database and it can be improved the latency. So what we do is we add a simple redisk cache over here. So now the flow would be when user visits a URL request comes to a password. A password checks the cache. If it has the cache gets the original URL sends the response or rather. Sorry. Gets the original URL."
+    },
+    {
+      "start_seconds": 1150,
+      "end_seconds": 1210,
+      "start_timestamp": "00:19:10",
+      "end_timestamp": "00:20:10",
+      "text": "So now the flow would be when user visits a URL request comes to a password. A password checks the cache. If it has the cache gets the original URL sends the response or rather. Sorry. Gets the original URL. Put some message into Kafka. Sends the response to a user and done. Right? If it is not there in the cache the request comes to a password. Goes to cache. URL not there. Goes to DB. Gets the original URL. Puts them in the cache. Put some message onto Kafka and returns the response to a user. This is how your flow would look like. And when you are storing something you make a call to a page and store it in the database done and done. Right? Okay. Now from the stats DB which is the elastic search if you pick them you would want to share you have to show usual visualization to your customers. Right? Hey how many times a particular link was click and whatnot. So all the recent statistics are going there. It's exactly same as the database that we picked over here. Right? This is what your flow would look like up until now comes the main now comes the next"
+    },
+    {
+      "start_seconds": 1200,
+      "end_seconds": 1260,
+      "start_timestamp": "00:20:00",
+      "end_timestamp": "00:21:00",
+      "text": "Right? Hey how many times a particular link was click and whatnot. So all the recent statistics are going there. It's exactly same as the database that we picked over here. Right? This is what your flow would look like up until now comes the main now comes the next party. How is code generated? We discussed part we built a bunch of high level components that we need to power the system. We still have not solved the problem of how the short URL is generated such that it is not predictable that what's the next URL is going to be. Right? Just to give you a pre-fresh. The main event with is we defined an encoding scheme that given an integer we can convert it into a string using a custom encoding map. It says that hey these are like these six bits represent to this character. The next six bits represent to another character and we have this hard coding in our background in our in our back end code base. Right? Okay. Now what we want is if we rely on just auto increment ID we would exactly know the next"
+    },
+    {
+      "start_seconds": 1250,
+      "end_seconds": 1310,
+      "start_timestamp": "00:20:50",
+      "end_timestamp": "00:21:50",
+      "text": "The next six bits represent to another character and we have this hard coding in our background in our in our back end code base. Right? Okay. Now what we want is if we rely on just auto increment ID we would exactly know the next thing that would be generated. It's not hard to figure out. Right? So what we want is we want randomness. You may choose here. Why can't we just pick a random row from the ring or random integer? You may think of that. Hey because randomness is good. You can go with randomness. But now when you do that there would be collisions. Right? We would touch upon that. We would touch upon that in detail. Okay. Let's ask the best to see what could go wrong in each of the sub rows so that we make a good end decision. First, if we go one by one it is easy to predict. We saw that if we generate random integers then it is prone to collision because if you invoke random function multiple times it is very common for the random function to generate same values. It's not it is not guaranteeing uniqueness to that."
+    },
+    {
+      "start_seconds": 1300,
+      "end_seconds": 1360,
+      "start_timestamp": "00:21:40",
+      "end_timestamp": "00:22:40",
+      "text": "We saw that if we generate random integers then it is prone to collision because if you invoke random function multiple times it is very common for the random function to generate same values. It's not it is not guaranteeing uniqueness to that. Right? And we know that one machine should not be handling this because let's say if you are generating 100 million URLs or 100 million short codes every month which means every day you are creating 3 million which means 125k per hour which means 2k per minute average. So peak would be let's say 4k per minute. 4k request per minute is good enough. Right? So one node will not be able to handle that load anyway. So what we can do is this shows that we would anyway need to go with partitioning. Now it's not about the data it's about the load that we are put again. Right? Okay. So what we do is let me take a small example and then we go and scale it out. The idea is we are partitioning the ranges."
+    },
+    {
+      "start_seconds": 1350,
+      "end_seconds": 1410,
+      "start_timestamp": "00:22:30",
+      "end_timestamp": "00:23:30",
+      "text": "Okay. So what we do is let me take a small example and then we go and scale it out. The idea is we are partitioning the ranges. So for example, instead of setting up one data, the server is set up few data, each data server is responsible for generating a unique integer. That's what we want because that's what we saw as a criteria. We have to have a uniquely pseudo random way of generating integers. It cannot be pure, it cannot be random because random can have collisions. We want unique pseudo random which means pseudo random without any collision. So every time I invoke that random function, it would spit out a unique integer every time no matter what. Okay. So the way we are achieving this, we are going a bit more detail on this. So what I do is let's say we take a smaller scale to understand this and then we go bigger."
+    },
+    {
+      "start_seconds": 1400,
+      "end_seconds": 1460,
+      "start_timestamp": "00:23:20",
+      "end_timestamp": "00:24:20",
+      "text": "So every time I invoke that random function, it would spit out a unique integer every time no matter what. Okay. So the way we are achieving this, we are going a bit more detail on this. So what I do is let's say we take a smaller scale to understand this and then we go bigger. So we define or we create a database server, a simple MySQL server, a very simple MySQL server whose job is that given a random or other whose job is to issue one random integer uniquely in a non repeating way basically and atomically. Which means no matter how many requests comes in, it would be able to handle that there would be zero collisions guaranteed and you need one random integer. So which means it cannot be in a predictable order, right? Okay. So random integer gives us ability to make it difficult to guess for anyone who is trying to scrape the entire website and atomically no matter how many requests comes in together there should not be any collision."
+    },
+    {
+      "start_seconds": 1450,
+      "end_seconds": 1510,
+      "start_timestamp": "00:24:10",
+      "end_timestamp": "00:25:10",
+      "text": "So random integer gives us ability to make it difficult to guess for anyone who is trying to scrape the entire website and atomically no matter how many requests comes in together there should not be any collision. So what we define is we define a server that issues as this uniquely random IDs called ticket servers. I'd give this nomenclature ticket server. So on a smaller scale what we'll do is we say we let's say we want to generate random unique random numbers in the range of 0 to 1000 that no matter what happens your number will not be repeated no matter how many times I try to get it. So what we do is we define a schema in which we would partition this range of 0 to 1000 into four ranges. The first range is 0 to 250, second range is 250 to 500, third range is 500 to 750, fourth range is 750 to 1000, right?"
+    },
+    {
+      "start_seconds": 1500,
+      "end_seconds": 1560,
+      "start_timestamp": "00:25:00",
+      "end_timestamp": "00:26:00",
+      "text": "The first range is 0 to 250, second range is 250 to 500, third range is 500 to 750, fourth range is 750 to 1000, right? And we maintain a column called current which says that in this range this is the current value that will be issued if you make a request. And once this hits the maximum it means that the range is exhausted, right? Okay. So what we do is getting a random integer. The flow would look something like this. User wants a short URL, right? Let's say right now we just have one ticket server, we are not going for massive scale, we'll go into massive scale in five minutes. So let's say user wants a short URL, this is what the flow would look like. User wants a short URL, user makes a call to API server. API server goes to ticket server and it would know your API server would know that these are the four ranges available in this ticket server. It would not know what range it is, it wouldn't just know the idea of it, 1, 2, 3, 4, something,"
+    },
+    {
+      "start_seconds": 1550,
+      "end_seconds": 1610,
+      "start_timestamp": "00:25:50",
+      "end_timestamp": "00:26:50",
+      "text": "API server goes to ticket server and it would know your API server would know that these are the four ranges available in this ticket server. It would not know what range it is, it wouldn't just know the idea of it, 1, 2, 3, 4, something, right? These IDs, that's it. It would not have any idea about it. Keep what are which each range is like what integers each range is covering. Now how would your server know about available range IDs? It can be just a configuration or it can be fixed. For example, if you know that hey on this tickets, there are 10 ranges, on this tickets, there are five ranges and what not. It would keep track of it to go to ticket server and get an information about the IDs of this thing. Simple, select ID from ranges, that's all it would make, right? It would know the available ranges that are out there, not every time, but every time an API server is spun up at that time, it can do it, right? Okay, now that API server has picked the ticket server, it would then select one range at random because API server would know that there ID, 1, 2, 3, 4."
+    },
+    {
+      "start_seconds": 1600,
+      "end_seconds": 1660,
+      "start_timestamp": "00:26:40",
+      "end_timestamp": "00:27:40",
+      "text": "an API server is spun up at that time, it can do it, right? Okay, now that API server has picked the ticket server, it would then select one range at random because API server would know that there ID, 1, 2, 3, 4. Now this ID is just row ID. It has nothing to do with short URL, right? Nothing to do with short URL, it is just row ID over here. It would pick one row at random from this. Let's say it picked row ID 2, which means it can now pick from this range, 250 to 500. So what it would do is, it would select the current of the range and increment the range by 1, which means it would select the current from the range, which means 250 and then increment it atomically to 250, 1 and this it will do in one transaction, right? So now next time when someone picks up this range, it would get 251. Next time, we'll get 252, 250."
+    },
+    {
+      "start_seconds": 1650,
+      "end_seconds": 1710,
+      "start_timestamp": "00:27:30",
+      "end_timestamp": "00:28:30",
+      "text": "it atomically to 250, 1 and this it will do in one transaction, right? So now next time when someone picks up this range, it would get 251. Next time, we'll get 252, 250. Now because you are picking any one range at random, which means that now when the API comes in, it is possible that you might get 0, then 500, then 252, then 751, then 253 and so on and so forth because depending on which one is picked up, that is moving forward, right? So you are picking it on that perspective. Now the thing is, what you are doing is, in a transaction you would have to do. In a transaction, you would be reading this value and incrementing it and sending it back. Your transaction takes care of atomic, your transaction will take care of atomicity. But even if there are multiple transactions trying to read it, it would not be a huge deal for that, right? Okay. So what a transaction says, it says select start from ranges where ID is equal to this, which means you are picking one range, this and this ID is what?"
+    },
+    {
+      "start_seconds": 1700,
+      "end_seconds": 1760,
+      "start_timestamp": "00:28:20",
+      "end_timestamp": "00:29:20",
+      "text": "But even if there are multiple transactions trying to read it, it would not be a huge deal for that, right? Okay. So what a transaction says, it says select start from ranges where ID is equal to this, which means you are picking one range, this and this ID is what? Your server has the list of IDs, it would pick one at random from that and this ID is range ID, not the short wallet, I'm just re-itrating it again and again, right? Now what would happen is from that range, we are doing current equal to current plus one where ID is equal to this. So we are incrementing this particular ID and this particular, so incrementing this particular current for this ID, which means now we are using 250 and have incremented it to 51. So if next one picks up that range, it would get 252, right? And all of this is done in one database transaction. Now what we are doing is because we are picking one random range, we see our pseudo random order because within a range, the and within that range, the order is sequential. For example, if let's say I fire request, I fire request like this on this ticket server,"
+    },
+    {
+      "start_seconds": 1750,
+      "end_seconds": 1810,
+      "start_timestamp": "00:29:10",
+      "end_timestamp": "00:30:10",
+      "text": "Now what we are doing is because we are picking one random range, we see our pseudo random order because within a range, the and within that range, the order is sequential. For example, if let's say I fire request, I fire request like this on this ticket server, I want to get 10 IDs, I would make 10 requests to that, right? Every time this particular transaction is getting executed, right? Now for the first request that came in, let's say I pick one range at random, 1, 2, 3, 4, I pick let's say 3, I pick third range, then I go and pick the current of it, current is 500 and I make it 501, right? So first ID that was generated was 500. The second request came in, second request came in and it went to, let me just quickly reset this to 250, right? It would be all on the same page, right? Let's say second request came, second request pick up range ID 1, right?"
+    },
+    {
+      "start_seconds": 1800,
+      "end_seconds": 1860,
+      "start_timestamp": "00:30:00",
+      "end_timestamp": "00:31:00",
+      "text": "The second request came in, second request came in and it went to, let me just quickly reset this to 250, right? It would be all on the same page, right? Let's say second request came, second request pick up range ID 1, right? So I pick the current, so I pick current, then I do plus plus, current plus plus for that in a transaction. So this becomes 1, right? And then my next request comes in, I pick one range at random, the range at pick is let's say 4. So when I pick 4, I pick current which is 750 and this becomes 751, right? Now let's say next came in, next request came in, I pick range ID 3, I pick the current which is 501 and this becomes 502, right? And the next one, I pick range ID 2, I pick the current which is 250 and this becomes 251 and so on so forth. Now if you look carefully, this are the short URL IDs that are generated, this are converted"
+    },
+    {
+      "start_seconds": 1850,
+      "end_seconds": 1910,
+      "start_timestamp": "00:30:50",
+      "end_timestamp": "00:31:50",
+      "text": "And the next one, I pick range ID 2, I pick the current which is 250 and this becomes 251 and so on so forth. Now if you look carefully, this are the short URL IDs that are generated, this are converted into encoding, like these are encoded into strings, human readable strings and assign, this would help us generate a short code. And if you look carefully, this is pseudo random order. You don't know what's next coming up, right? You can still make a decent enough guess, but it's difficult, it's small scale, that's why you are able to still guess it, right? But if you think about millions and millions of numbers, it's very difficult to guess what's happening, right? But you still see a pseudo randomness over here. You still see a very nice utilization of your ranges, right? Okay, so this is what every time you want an ID, this is what is happening behind the scenes, right? And now once you have this random ID, what your server would do is it would encode it with our encoding scheme, the custom encoding map only a package server knows, encode it and store it in the URLs DB, this is the short code, this is the URL."
+    },
+    {
+      "start_seconds": 1900,
+      "end_seconds": 1960,
+      "start_timestamp": "00:31:40",
+      "end_timestamp": "00:32:40",
+      "text": "right? And now once you have this random ID, what your server would do is it would encode it with our encoding scheme, the custom encoding map only a package server knows, encode it and store it in the URLs DB, this is the short code, this is the URL. So if it got let's say 750, it would convert 750 into that human readable string and store it into URLs DB, right? And this is the short code, this is the original URL and other meta information with that. And this gives you very nice pseudo randomness in your ID, the short URL that you are generating, right? Okay, now we take maximum ID, like what is the maximum ID that we would want to support? Right? So if we take max IDs that we would support is let's say the entire integer range, which is equal to 2 raise to power 32, 2 raise to power 32 is equal to 4 billion numbers. 4 billion is a big enough number."
+    },
+    {
+      "start_seconds": 1950,
+      "end_seconds": 2010,
+      "start_timestamp": "00:32:30",
+      "end_timestamp": "00:33:30",
+      "text": "is equal to 2 raise to power 32, 2 raise to power 32 is equal to 4 billion numbers. 4 billion is a big enough number. But if our request is handling or our server, our system is handling 100 million short URLs a month or generating 100 million short URLs a month, let's see how much, how long can we sustain this range, right? If you are going with 4 billion, 4 billion and if we consume 100 million URL a month, it would take us 40 months to exhaust this endar end, which is just three years. Too small. So we cannot go with 30 to bit integer to do it. So what we need is we need to increase the length, we go with 64 bits. Now 2 raise to power 64, if we go with this entire 2 raise to power 64 range, let's see how many short URLs can we generate? In 2 raise to power 64, 2 raise to power 60 per is 1.8.10 to power 19. If we generate 100 million URL a month, it means 1.84 into 10 to power 19 divided by 100"
+    },
+    {
+      "start_seconds": 2000,
+      "end_seconds": 2060,
+      "start_timestamp": "00:33:20",
+      "end_timestamp": "00:34:20",
+      "text": "Now 2 raise to power 64, if we go with this entire 2 raise to power 64 range, let's see how many short URLs can we generate? In 2 raise to power 64, 2 raise to power 60 per is 1.8.10 to power 19. If we generate 100 million URL a month, it means 1.84 into 10 to power 19 divided by 100 into 10 to power 6, which is equal to 1.8 for into 10 to power 11 months, which is equal to 0.1533 into 10 to power 11 years, which is equal to 15.33 into 10 to power 9 years, 10 to 9 is equal to billion, 15 billion years. We are safe, we are 100 percent safe, if we go with this huge range. So what we are doing over here, we want to know that when we are here, we generated this range from 0 to 1000. This range I am talking about, from 0 to 1000, instead of 0 to 1000, how big you want this range to be? If you go with entire 2 raise to power 60 per, then 0 to 2 raise to power 64, we would be"
+    },
+    {
+      "start_seconds": 2050,
+      "end_seconds": 2110,
+      "start_timestamp": "00:34:10",
+      "end_timestamp": "00:35:10",
+      "text": "range from 0 to 1000. This range I am talking about, from 0 to 1000, instead of 0 to 1000, how big you want this range to be? If you go with entire 2 raise to power 60 per, then 0 to 2 raise to power 64, we would be exhausting it in 15 billion years, we are very well safe over here. Right? Okay, now let's see how big, if you go with 64 bit integer, how big of a short URL would add to rate? 64 bit number, 64 bit number, we are representing one character in 6 bits, which means we would require 11 characters, 11 characters encoded, still good enough, 11 characters encoded is nothing actually, right? It's still short enough. So length of the string is not a problem, range is purely very huge, but it's okay, right? We are just future proofing ourselves, right? So our data time for column start and end would be big integer, which is 64 bit integer"
+    },
+    {
+      "start_seconds": 2100,
+      "end_seconds": 2160,
+      "start_timestamp": "00:35:00",
+      "end_timestamp": "00:36:00",
+      "text": "So length of the string is not a problem, range is purely very huge, but it's okay, right? We are just future proofing ourselves, right? So our data time for column start and end would be big integer, which is 64 bit integer and not 32 bit integer, this would help, this would give us huge enough run day, right? Okay, but if you look carefully, when you start a small range, let's say 0, 1, 2, because someone would be picking from that range also, 0, 1, 2, 3, 4, 5, 6, that short URL would be slash a, slash b, slash p, slash b, slash t, that's not good enough, right? So what you would typically want to do is instead of starting your range from 0 to 2, rest to 64, you start from at least you would say that my short URL should be at least three characters small or another three characters long, it cannot be short net that. So when you put that in perspective, you have to have to start your range from not from"
+    },
+    {
+      "start_seconds": 2150,
+      "end_seconds": 2210,
+      "start_timestamp": "00:35:50",
+      "end_timestamp": "00:36:50",
+      "text": "rest to 64, you start from at least you would say that my short URL should be at least three characters small or another three characters long, it cannot be short net that. So when you put that in perspective, you have to have to start your range from not from 0, but from 100,000. So 100,000 to 2,000 to 64 is your range, which you would split, because for you to have minimum code length or minimum length of three character and maximum length of eight character, because 11 character might also be long enough, less than three or like zero, like one and two are also too small. So our sweet spot is three to eight character long, each character is six bits, which means three into six is 18 bits and three into eight or the other side six into eight is 48 bits. So 18 bits and 48 bits is what we would go over. So two raise to 18 is 100,000 and two raise to 40 is 2.5 is 5.6 into 10 is to power 14. So instead of going from range 0 to 2 raise to 64, we go from 2 raise to 18 to 2 raise to 48."
+    },
+    {
+      "start_seconds": 2200,
+      "end_seconds": 2260,
+      "start_timestamp": "00:36:40",
+      "end_timestamp": "00:37:40",
+      "text": "So 18 bits and 48 bits is what we would go over. So two raise to 18 is 100,000 and two raise to 40 is 2.5 is 5.6 into 10 is to power 14. So instead of going from range 0 to 2 raise to 64, we go from 2 raise to 18 to 2 raise to 48. So we would get minimum short code of length three and maximum short code of length eight. Good enough, right? So short codes are not huge and they are not too small either. Right? Okay. So now let's say we want each range. So we want to decide how many ranges we want to split this entire range because you would not store this entire range like two raise to 18 to 2 raise to power 48 in one database because that's a huge number of partitions you would want to have, right? Let's crunch those numbers into understanding how big you want this to be. So we are now determining the number of ranges we would want to split this to raise to 18 to 2 raise to 48 into, right?"
+    },
+    {
+      "start_seconds": 2250,
+      "end_seconds": 2310,
+      "start_timestamp": "00:37:30",
+      "end_timestamp": "00:38:30",
+      "text": "Let's crunch those numbers into understanding how big you want this to be. So we are now determining the number of ranges we would want to split this to raise to 18 to 2 raise to 48 into, right? So let's say we want each range that we create to exhaust in one year, right? So whichever range we create, we want that one range to exhaust in one year. We want to figure out how many such range can we create, can we wait into 2 raise to 18 to 48. So for us to exhaust that one range in one year, we know that per month we are creating 100 million URLs, right? So in one year we would be generating 1200 million URLs. Now each URL is equal to one integer which means we would require 1.2 into 10 to power 19 integers. So your one range like this, this is one range. Here we have four ranges. So one range here it had 250 unique integers."
+    },
+    {
+      "start_seconds": 2300,
+      "end_seconds": 2360,
+      "start_timestamp": "00:38:20",
+      "end_timestamp": "00:39:20",
+      "text": "Now each URL is equal to one integer which means we would require 1.2 into 10 to power 19 integers. So your one range like this, this is one range. Here we have four ranges. So one range here it had 250 unique integers. Here we would need 1.2 into 10 to power 9 integers. So the total number of ranges that would be there would be 5.62 into 10 to power 14 divided by 1.2 into 10 to power 9 is equal to 4.5 into 10 to power 5 which is equal to almost 500,000 ranges where each range is 1.2 into 10 to power 9. Okay, it's too much 10 to power 9. Let me simplify it. 1.2 into 10 to power 9 is equal to 1.2 billion numbers. Simple, right? And there would be 500,000 such ranges which would cover the entire spectrum of 2 raise to power 18 to 2 raise to power 48."
+    },
+    {
+      "start_seconds": 2350,
+      "end_seconds": 2410,
+      "start_timestamp": "00:39:10",
+      "end_timestamp": "00:40:10",
+      "text": "1.2 into 10 to power 9 is equal to 1.2 billion numbers. Simple, right? And there would be 500,000 such ranges which would cover the entire spectrum of 2 raise to power 18 to 2 raise to power 48. Got it? Okay. So now we have 500,000, I just wrote million ranges but it's basically 500,000 ranges. And the first range would start from 100,000 to 1 to 0,000 million. Then second range is 1 to 0,000 to 2 for 0,000. Third range is 2 for 0,000 to 3,600 million and so on and so forth. So now this is our ticket server. Instead of storing this in one database we now because of 500,000 entries like this, we can distribute it across multiple ticket servers. It's a 3 or 4 ticket servers. This 500,000 entries that we have is distributed among this ticket servers. Each ticket server owns a certain number of ranges, right?"
+    },
+    {
+      "start_seconds": 2400,
+      "end_seconds": 2460,
+      "start_timestamp": "00:40:00",
+      "end_timestamp": "00:41:00",
+      "text": "It's a 3 or 4 ticket servers. This 500,000 entries that we have is distributed among this ticket servers. Each ticket server owns a certain number of ranges, right? Now the thing is that we start with this entries, we create this entries. This is our ticket server. Now the job of this ticket server is, looks and it fits into the scheme of things, something like this. So you are me now. Now we are converging on entire design solving this entire problem. So one ticket server will not be able to handle all the ranges because all the load per save all the ranges it can hold 500,000 entries only. It can hold all the ranges but it would not be able to handle the load. So what we do is we would have multiple ticket servers, each server responsible for a mutually exclusive subset of ranges, right? Now when a user wants to store a particular URL, the request comes to API server. API server first goes to ticket server asking it for a unique integer."
+    },
+    {
+      "start_seconds": 2450,
+      "end_seconds": 2510,
+      "start_timestamp": "00:40:50",
+      "end_timestamp": "00:41:50",
+      "text": "exclusive subset of ranges, right? Now when a user wants to store a particular URL, the request comes to API server. API server first goes to ticket server asking it for a unique integer. It goes to ticket server and asks for a unique integer. But how does it talk to ticket server? The API server would know that there are 3, 4, 5, 6, 10, 15 ticket servers and it would know each ticket server contains how many ranges. It would go and pick that one ticket server at random. Out of that one ticket server would pick one range at random and from that it would fire the transaction. It would get the current value, increment it and use that current value over here, right? When it gets that integer, it then encodes it in memory using our custom mapping. So each API server also has a custom map of 6 bits to a character mapping and then it"
+    },
+    {
+      "start_seconds": 2500,
+      "end_seconds": 2560,
+      "start_timestamp": "00:41:40",
+      "end_timestamp": "00:42:40",
+      "text": "When it gets that integer, it then encodes it in memory using our custom mapping. So each API server also has a custom map of 6 bits to a character mapping and then it stores that URL into your short code is this, your actual URL is this and some meta information with that, right? The API server also has a small redis cache that takes care of that information where the frequent access URL are guessed from the cache you don't have to make calls to DB every time to get that information, right? So whenever we are storing, we are going this route. Whenever we are fetching, we are going with cache and database and what not. And before serving it, before serving the original URL in a 301 redirect, we put an event into Kafka extracting all the request headers, consuming it and storing it into stats DB, which is then used to do visualization for our customers, right? And this is how you build a almost pseudo random short URL service. It's a massive discussion that we had."
+    },
+    {
+      "start_seconds": 2550,
+      "end_seconds": 2610,
+      "start_timestamp": "00:42:30",
+      "end_timestamp": "00:43:30",
+      "text": "which is then used to do visualization for our customers, right? And this is how you build a almost pseudo random short URL service. It's a massive discussion that we had. Sims Overwhelming, I would highly recommend you to take small breaks, understanding one component really well before you move to the next one, right? Okay, just to converge on this, how does, how are we taking care of randomness? Is we are picking one ticket server at random from that ticket server, we are picking one range at random from that range, we are picking the current value and then doing it plus plus in a transaction, that integer comes over here and that integer is then encoded and stored as a short URL over here. So this is your short code, right? You're because you're picking one ticket server at random within that one range at random, you're you're seeing pseudo randomness over there. There is no pattern that we are following as such. And then because of which it becomes, it becomes really difficult for anyone to guess what"
+    },
+    {
+      "start_seconds": 2600,
+      "end_seconds": 2660,
+      "start_timestamp": "00:43:20",
+      "end_timestamp": "00:44:20",
+      "text": "you're you're seeing pseudo randomness over there. There is no pattern that we are following as such. And then because of which it becomes, it becomes really difficult for anyone to guess what the next one is going to be. Although the system is still susceptible for scraping, I'm not denying that it cannot be scrapped, almost all short URL systems can be scrapped and there is no like there is no concrete way to to basically stop that you can do rate limiting, but that's one way to do it. But every system is susceptible for scraping, we just try to make it as difficult as possible, right? So that's what we go for, right? And given that the range that we are going for, the number of characters from three characters to eight characters, there are so many things because small it was at capital E to set and zero to nine. We have so many things, so many combinations, it would be hard or it would be like not so worthy or not so not so fruitful for anyone to scrape all of this information, right?"
+    },
+    {
+      "start_seconds": 2650,
+      "end_seconds": 2710,
+      "start_timestamp": "00:44:10",
+      "end_timestamp": "00:45:10",
+      "text": "zero to nine. We have so many things, so many combinations, it would be hard or it would be like not so worthy or not so not so fruitful for anyone to scrape all of this information, right? So that is why we just make it incredibly difficult for them or incredibly worthless for them to do that scraping through this, right? And this is how you design a short URL service. We covered every single aspect of it from practical thing, we crunched so many numbers to come to this type of conclusion. I just want to make this one change, instead of one million, it would be 500,000 ranges roughly, right? Okay, so as part of exercise, as part of exercise, I want you to focus on these three things. First, implement the encoding scheme that we discussed from an integer creator string. From that string created integer back again, define that custom map, right?"
+    },
+    {
+      "start_seconds": 2700,
+      "end_seconds": 2760,
+      "start_timestamp": "00:45:00",
+      "end_timestamp": "00:46:00",
+      "text": "Okay, so as part of exercise, as part of exercise, I want you to focus on these three things. First, implement the encoding scheme that we discussed from an integer creator string. From that string created integer back again, define that custom map, right? That custom encoding map, you would play with bits, you would play with that custom encoding, you would know how to encode strings and decode. It's not encryption decryphamates encoding and decoding, right? That's the heart and soul of it. So again, explore analytics that we can capture when a short URL is hit. So see the kind of information you get when someone makes an HTTP request to a system. There are live depending on the language that you are using. You'll always find a library that gives you from the request header. It would give you very nice structured information. Hey, this is the OAS, this is the browser, this is the location and whatnot. See what kind of information do you get and try to store it in elastic search or something and try to build some visualization on top of it, right? And then do a small implementation of writing this particular transaction on your own, right?"
+    },
+    {
+      "start_seconds": 2750,
+      "end_seconds": 2810,
+      "start_timestamp": "00:45:50",
+      "end_timestamp": "00:46:50",
+      "text": "and try to build some visualization on top of it, right? And then do a small implementation of writing this particular transaction on your own, right? So picking this small range, implement a small use case. Don't go with like billions and billions of rows. Do it small. Implement the same logic. Take two instance of your database, split this range and then pick one at an end and see how pseudo randomness gives you those chances, right? Because you would be picking one did DV at random from the DV, you would be picking one range at random from that one range. You would pick the current and then do a plus plus and use that current value to encode and store it in the DV got it. Implement this hello world like this small use case. You would exactly know how short URLs would work and again, this is not the only way to build it, right? There are other ways to build short users. I picked one of them and explained the flow and with the ideas going into this granular details and exploring it."
+    },
+    {
+      "start_seconds": 2800,
+      "end_seconds": 2831,
+      "start_timestamp": "00:46:40",
+      "end_timestamp": "00:47:11",
+      "text": "You would exactly know how short URLs would work and again, this is not the only way to build it, right? There are other ways to build short users. I picked one of them and explained the flow and with the ideas going into this granular details and exploring it. It's quite fun to do so, right? And as I always say, implement whatever you have learned. Otherwise it's just theoretical knowledge. Implement and build a deeper understanding of it, right? Okay, that's all what I wanted to call this one. This is a big discussion that we had but I hope you found it really interesting. I hope you found it amusing. That's it for this one. I'll see you in the next one. Thanks a lot."
+    }
+  ]
+}

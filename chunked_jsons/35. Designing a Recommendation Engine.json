@@ -1,0 +1,315 @@
+{
+  "source_file": "35. Designing a Recommendation Engine.json",
+  "window_seconds": 60,
+  "overlap_seconds": 10,
+  "chunks": [
+    {
+      "start_seconds": 0,
+      "end_seconds": 60,
+      "start_timestamp": "00:00:00",
+      "end_timestamp": "00:01:00",
+      "text": "So, let's talk about designing recommendation engine. The motive of me picking this particular system is that we would be spending time understanding ML systems a bit of machine learning details that I believe everyone should know. We would go through the plugin play things of system design which means that the world of system design is filled with sub problems. With once you solve a particular sub problem and you identify that pattern when similar situation occurs you literally control C control be that part over here right. So building that intuition into finding those patterns is what we would go with and one very key highlight is we could understand where grab databases are very practical use. This is that one place where you need sophisticated graph algorithms in order to build a good recommendation engine. In most cases grab databases are an overkill but in this case grab databases works wonders right. Okay. So let's start with the problem statement."
+    },
+    {
+      "start_seconds": 50,
+      "end_seconds": 110,
+      "start_timestamp": "00:00:50",
+      "end_timestamp": "00:01:50",
+      "text": "recommendation engine. In most cases grab databases are an overkill but in this case grab databases works wonders right. Okay. So let's start with the problem statement. What we would want to do is we would want to design a recommendation engine and in most consumer platforms recommendation engine is the heart and soul of people discovering new content and having a better retention. So for example YouTube has it, Amazon has it, Spotify has it and if you look carefully almost the first set of things that they throw at you are recommendations right. Okay. Just try to remember how many times you collect on a recommended video slash song or purchase the book recommended by Amazon. It's so much and ingrained in our behavior that we don't even realize when you open YouTube the first thing we do is like first 10 videos are recommended videos and we happen to click on one of them. How are these generated right. So we'll go through that. So in this one we'll instead of going random in any random direction we'll take a very"
+    },
+    {
+      "start_seconds": 100,
+      "end_seconds": 160,
+      "start_timestamp": "00:01:40",
+      "end_timestamp": "00:02:40",
+      "text": "the first thing we do is like first 10 videos are recommended videos and we happen to click on one of them. How are these generated right. So we'll go through that. So in this one we'll instead of going random in any random direction we'll take a very concrete example and build it end to end. So the concrete example that I'd like to take over here is say we are designing recommendation engine for Amazon which means what we would want is we would want to recommend products to people who which they are more likely to buy. Right. Okay. So let's start with obviously instead of directly jumping into the ML part let's start with the knife solution and build and approach these things from first principles. Then what would be the simplest way to build quote unquote recommendation system the simplest ways. Hey let's find out the most popular items on the platform and let's recommend it to everyone. So this becomes a very crude recommendation engine for us. So here what we do is we figure out the most popular items that everyone is purchasing. Like we we maintain the count against each item that is purchased with pick up top 10 and"
+    },
+    {
+      "start_seconds": 150,
+      "end_seconds": 210,
+      "start_timestamp": "00:02:30",
+      "end_timestamp": "00:03:30",
+      "text": "So this becomes a very crude recommendation engine for us. So here what we do is we figure out the most popular items that everyone is purchasing. Like we we maintain the count against each item that is purchased with pick up top 10 and we keep throwing it at users every single time. Now here the problem is that you might be recommending something that is either like it is already purchased by a particular user. So it's it's futile that you're wasting that much of space recommending something that people would not buy or you may have like that is extremely relevant for you or let's say for example you have never made a purchase of more than 10,000 rupees on Amazon but Amazon is recommending you if you have 150,000 rupees worth of laptop that's not good recommendation right. So knife up although the knife approach is really simple to build really quick and dirty solution to throw something at the user but it is knife and it is screaming personalization"
+    },
+    {
+      "start_seconds": 200,
+      "end_seconds": 260,
+      "start_timestamp": "00:03:20",
+      "end_timestamp": "00:04:20",
+      "text": "is recommending you if you have 150,000 rupees worth of laptop that's not good recommendation right. So knife up although the knife approach is really simple to build really quick and dirty solution to throw something at the user but it is knife and it is screaming personalization that there is a need to personalize the recommendations over here. So here what I'd like to talk about especially when it comes to ML based systems there are two things one is exploitation second is exploration right. So the first ML approach that we'll talk about is content filtering which is exploitation. Now we'll let you understand what exploitation is. So when we say content filtering or exploitation it is more about hey show me the product similar to the ones that I already shopped right now extend it to different use cases show me the videos that are similar to the videos that I watched show me or list me the songs that are similar to the ones that I heard Spotify show me the searches or think about searches"
+    },
+    {
+      "start_seconds": 250,
+      "end_seconds": 310,
+      "start_timestamp": "00:04:10",
+      "end_timestamp": "00:05:10",
+      "text": "to the ones that I already shopped right now extend it to different use cases show me the videos that are similar to the videos that I watched show me or list me the songs that are similar to the ones that I heard Spotify show me the searches or think about searches in a very similar way right. So when you search for something show me it's like in Google search you would see that that if you are heavily searching goal and based stuff the next set of the next set of search results are very are are very relevant to goal and based thing even though you have not specified go in your search query right. So this is exploitation you are exploiting what user is already searching you are not trying to explore into different domains but other remain by but rather staying restricted in one particular domain right. And now this works really well for a very niche use case recommending similar books let's say I read a book let's say atomic habits right now the next set of books that I if I see the recommendations it is more about books that are similar to atomic habits and I'm very"
+    },
+    {
+      "start_seconds": 300,
+      "end_seconds": 360,
+      "start_timestamp": "00:05:00",
+      "end_timestamp": "00:06:00",
+      "text": "And now this works really well for a very niche use case recommending similar books let's say I read a book let's say atomic habits right now the next set of books that I if I see the recommendations it is more about books that are similar to atomic habits and I'm very likely to purchase that when I'm when I'm listening to a song and then spot you back in through me very similar songs that are more likely to listen imagine if you're if you're listening to a very soft romantic music and then and then basically suddenly a hip hop song comes up it ruins the mood right. So niche use cases exploitation works really well right. And then similarly recommending videos similar videos the videos that I watch let's say I'm watching see Python internal videos and the in the recommendation I'm getting see Python internal videos this is exploitation right and recommending similar quote unquote creators that if I follow particular kind of let's say someone running a math channel I would get other I could get videos from people who are putting out math content so recommending similar creators on Twitter on Instagram every minute right."
+    },
+    {
+      "start_seconds": 350,
+      "end_seconds": 410,
+      "start_timestamp": "00:05:50",
+      "end_timestamp": "00:06:50",
+      "text": "that if I follow particular kind of let's say someone running a math channel I would get other I could get videos from people who are putting out math content so recommending similar creators on Twitter on Instagram every minute right. So if you look carefully when you're operating on a very nice niche this works wonders this is exploitation. Now let's go into implementation part now here the idea is very simple you cluster the content in groups that's it that's all it's all about so it's more about it's more about whatever you would want to cluster figure out different features in that for example if I would want to cluster books or I would want to plug a we're taking example of Amazon so let's say I want to cluster products so I would have title description type product type and what not I would use these features to cluster the product hey these are all electronic items hey these are all phones hey these are all let's say earphones and what not so I'll create a higher I'd get out of it and try to try to cluster them together right and then"
+    },
+    {
+      "start_seconds": 400,
+      "end_seconds": 460,
+      "start_timestamp": "00:06:40",
+      "end_timestamp": "00:07:40",
+      "text": "type and what not I would use these features to cluster the product hey these are all electronic items hey these are all phones hey these are all let's say earphones and what not so I'll create a higher I'd get out of it and try to try to cluster them together right and then when I purchase one or when I'm on that product page one of the item is picked and shown to me at random or some algorithm is applied on top of it right it's easy when it comes to e-commerce because in e-commerce you have a dedicated catalog and you would have items in that anyway so it's very easy to do exploitation in that but in case we are doing it for some other platform let's say YouTube or Spotify where you need to know that which videos are similar to the ones that are there you cluster there and this is where you're clustering algorithm kicks it you pick came in clustering algorithm pick any there are hundreds and hundreds and thousands of them right pick any clustering algorithm and with that when you apply it and"
+    },
+    {
+      "start_seconds": 450,
+      "end_seconds": 510,
+      "start_timestamp": "00:07:30",
+      "end_timestamp": "00:08:30",
+      "text": "algorithm kicks it you pick came in clustering algorithm pick any there are hundreds and hundreds and thousands of them right pick any clustering algorithm and with that when you apply it and obviously you'd have to do hyper parameters in that I won't go into details of data science and even I'm not exporting that I just know very basic of it but again if that interests you the domain of clustering explore various algorithms in that but the idea remains to see that what you would have is you'd want to generate recommendation or you'd want to create clusters of the code code unquote content you have it could be products it could be videos it could be audio it could be articles medium articles and whatnot right you would want to cluster them the way you would cluster them is using distributed computing because one year will not be able to process it so sparkless ML lip combination you would pick up and that would be your clustering part but for you to cluster that you would have you would want all the data to be in one place so you take the date and that one place is typically s3 so in s3 you would want to pull in all the data that you have which means your product"
+    },
+    {
+      "start_seconds": 500,
+      "end_seconds": 560,
+      "start_timestamp": "00:08:20",
+      "end_timestamp": "00:09:20",
+      "text": "year will not be able to process it so sparkless ML lip combination you would pick up and that would be your clustering part but for you to cluster that you would have you would want all the data to be in one place so you take the date and that one place is typically s3 so in s3 you would want to pull in all the data that you have which means your product database goes into s3 your user order goes into s3 every details continuously streamed to s3 and you would have like instead of sending all the products you might want to just filter out things that you might not mean maybe low quality products and something like that for example let me give a concrete example over here instead of taking it all the products and putting it to s3 let me just take like let me filter out the products that are very very low rated no matter what a very cheap very low rated or product that gives bad user expense or bad customer expense I want to ensure that it's filtered out so any product that is rating below then three I don't want to recommend it to anyone and it because I want to ensure that people buy people are happy on that platform so you heard that is what"
+    },
+    {
+      "start_seconds": 550,
+      "end_seconds": 610,
+      "start_timestamp": "00:09:10",
+      "end_timestamp": "00:10:10",
+      "text": "expense or bad customer expense I want to ensure that it's filtered out so any product that is rating below then three I don't want to recommend it to anyone and it because I want to ensure that people buy people are happy on that platform so you heard that is what is read filter and injustice all about so a job this may also be a spark job or other this will be a spark job whose job is to read from product DB and move to s3 similarly from orders database you might want to do some post processing and this part job puts it on to s3 now you have all the data on s3 now what you do is you would run a clustering algorithm that runs over here and trains the clustering model and then it creates clusters around it right so this is how you typically implement any almost the almost all the data science pipelines look very similar to this right so you take all the data put into one place and apply clustering on top of it this way you have an independent set of components taking care of independent things this part of takes care of reading the data from the database and putting it into s3 this part job reads from this database and puts on to s3"
+    },
+    {
+      "start_seconds": 600,
+      "end_seconds": 660,
+      "start_timestamp": "00:10:00",
+      "end_timestamp": "00:11:00",
+      "text": "science pipelines look very similar to this right so you take all the data put into one place and apply clustering on top of it this way you have an independent set of components taking care of independent things this part of takes care of reading the data from the database and putting it into s3 this part job reads from this database and puts on to s3 this part job plus MLib takes care of clustering and putting and creating that model creating those clusters and storing it on s3 right okay now whenever user is interacting with it obviously you want to serve those recommendations so how would you serve it again very simple given that your model is stored on s3 what you would want to do or other your clusters are stored on s3 depending on the product that you are in you would load this model over here in case it's model that is loadable and co-variable and not have concrete cluster we'll talk about current we'll talk about those specific clusters that are pre-created in some time but if it is something that is computable on the fly which means which means given a product it would figure out that it belongs to this cluster and within that"
+    },
+    {
+      "start_seconds": 650,
+      "end_seconds": 710,
+      "start_timestamp": "00:10:50",
+      "end_timestamp": "00:11:50",
+      "text": "in some time but if it is something that is computable on the fly which means which means given a product it would figure out that it belongs to this cluster and within that it would pick out recommendations like we be picking recommendations from that particular cluster if it is that kind of model because there are multiple kind of machine learning models this is one I'm talking about where let's say I just opened a page of a book on Amazon right now instead of either you can pre-create all the similar books to this book and store it somewhere right that is one way second way is given this book you on the fly figure out a cluster that it belongs to and then you figure out what are similar to that if it is that kind of model your user would be interacting with the recommendation service recommendations service would have your model loaded from s3 and it would just run and say okay this this cluster it is part of so now I'll go to that cluster read few books"
+    },
+    {
+      "start_seconds": 700,
+      "end_seconds": 760,
+      "start_timestamp": "00:11:40",
+      "end_timestamp": "00:12:40",
+      "text": "is that kind of model your user would be interacting with the recommendation service recommendations service would have your model loaded from s3 and it would just run and say okay this this cluster it is part of so now I'll go to that cluster read few books at random and serve it to the user right I may optionally choose to filter out things that user has already purchased from the order history those are basically fancy optimizations that you can do and but this is one way let's go a step deeper and let's talk about how do you know two things are similar here we just draw a box saying I will do clustering how how would you know that these two things are similar though one of the most famous way to do it and might not be the best in all cases I'm just using this as an example to lay the foundation for you folks to understand MLB systems is cosine similarity so cosine similarity is a very simple common and kind of efficient way to figure out how similar two things are"
+    },
+    {
+      "start_seconds": 750,
+      "end_seconds": 810,
+      "start_timestamp": "00:12:30",
+      "end_timestamp": "00:13:30",
+      "text": "the foundation for you folks to understand MLB systems is cosine similarity so cosine similarity is a very simple common and kind of efficient way to figure out how similar two things are so for example how similar to books are or how similar to phones are right so for you to figure out and also how dissimilar of phone and a book are right so the idea of cosine similarity is very simple whatever product you have at hand beat product article news song whatever you have you converted into vectors in quote unquote n dimensional space now here n dimensional is dimension is for each feature that you have for example here the feature could be the tokens from the description of the or let's say by take example of an article the token the words that are part of the article each word becomes one feature right if it's"
+    },
+    {
+      "start_seconds": 800,
+      "end_seconds": 860,
+      "start_timestamp": "00:13:20",
+      "end_timestamp": "00:14:20",
+      "text": "could be the tokens from the description of the or let's say by take example of an article the token the words that are part of the article each word becomes one feature right if it's of Amazon product then type of the product name of the product the tokens in the name the tokens in the description these are all features so when I say n dimension this n can be thousands and 10,000 and millions also right so in n dimensional space I would be representing this object with a vector what is a vector it just combination of n numbers which determines magnitude along each dimension right standard vector algebra there is nothing to worry about it's very simple right so assume there is a way through which you have defined every single product you have quantified it mathematically or you are now representing the product mathematically with an n dimensional vector basically a collection of n features for each right now what you want to do is two products"
+    },
+    {
+      "start_seconds": 850,
+      "end_seconds": 910,
+      "start_timestamp": "00:14:10",
+      "end_timestamp": "00:15:10",
+      "text": "quantified it mathematically or you are now representing the product mathematically with an n dimensional vector basically a collection of n features for each right now what you want to do is two products are similar to each other if in this n dimensional space they are closer to each other how do you determine that here visually if you look carefully or visually you can see that a and b are closer to each other then a and c you can very clearly see but how do you measure it how do you know how similar these two are if you look carefully here I am doing it in two dimensional space making it easier to understand you can easily extend it to n dimensional space right okay but just one thing more n does not mean it is better you typically do dimensionality reduction to reduce the number of n and then your model typically works fine okay but here if I look at the screen I would I can easily tell that hey a and b are closer to each other so these two must be similar ever says a and c how do you do that look at the angle between them if you look"
+    },
+    {
+      "start_seconds": 900,
+      "end_seconds": 960,
+      "start_timestamp": "00:15:00",
+      "end_timestamp": "00:16:00",
+      "text": "to reduce the number of n and then your model typically works fine okay but here if I look at the screen I would I can easily tell that hey a and b are closer to each other so these two must be similar ever says a and c how do you do that look at the angle between them if you look carefully the angle between them it says that if the angle between these two vectors is small these products are close to each other because if these vectors are far away from each other the angle would be large right okay so what we know is smaller the angle similar the object larger the angle so dissimilar are the objects right okay so we need something that is inversely pro quote unquote inversely proportional to that so how do you do it the idea is pretty simple cosine function cos 0 is 1 cos 90 is equal to 0 correct so cos 0 is 1 so the closer that the two object the closer the two vectors are the cos theta of that would approach 1 and more dissimilar"
+    },
+    {
+      "start_seconds": 950,
+      "end_seconds": 1010,
+      "start_timestamp": "00:15:50",
+      "end_timestamp": "00:16:50",
+      "text": "function cos 0 is 1 cos 90 is equal to 0 correct so cos 0 is 1 so the closer that the two object the closer the two vectors are the cos theta of that would approach 1 and more dissimilar the product are it would approach 90 degree and it would become dissimilar correct which means it would approach 0 so this the cos theta would the cos of angle between the two vectors is a very nice quantification of how similar the two products are this is the idea of cosine similarity right and this is not the only way to define similarity you can use other distance so I used a measure called cosine similarity to figure out how similar these two things are but you can go with absolute distances between it so somehow if you represent this in an endimensional space you can go with the linear distance between those two to figure out hey these two are more similar these two are quote unquote closer to each other you can go with the gradient distance you can go with cosine"
+    },
+    {
+      "start_seconds": 1000,
+      "end_seconds": 1060,
+      "start_timestamp": "00:16:40",
+      "end_timestamp": "00:17:40",
+      "text": "with absolute distances between it so somehow if you represent this in an endimensional space you can go with the linear distance between those two to figure out hey these two are more similar these two are quote unquote closer to each other you can go with the gradient distance you can go with cosine similarity up up the and basically there are many more but these two are more commonly there for beginners right that's why I'm talking about it and this is what like what I believe system design is all about where you go into this granular details and know the and know how to implement it rather than just drawing boxes knowing how to implement makes a ton of difference right okay so this is how you cluster this how you would serve right okay let's talk about second approach the second approach what we saw was exploitation you were suggesting things that are similar to the ones that user has already consumed that was exploitation now we'll talk about exploration and it is called and the approach is called collaborative filtering first one was content filtering this is collaborative filtering now what collaborative filtering"
+    },
+    {
+      "start_seconds": 1050,
+      "end_seconds": 1110,
+      "start_timestamp": "00:17:30",
+      "end_timestamp": "00:18:30",
+      "text": "now we'll talk about exploration and it is called and the approach is called collaborative filtering first one was content filtering this is collaborative filtering now what collaborative filtering says is that instead of and it is more about exploration so what you would recommend is for example it recommends the thing to the user that other users similar to that purchased so for example if a bought iPhone a is similar to be so be could buy an iPhone this becomes a recommendation so what you are doing is a bought an iPhone be similar to a so transitively this is the missing edge so you can recommend iPhone to be so if users are similar then if a purchase is something be is likely to purchase what a has purchased because these two folks are very similar to each other this is the concept of collaborative"
+    },
+    {
+      "start_seconds": 1100,
+      "end_seconds": 1160,
+      "start_timestamp": "00:18:20",
+      "end_timestamp": "00:19:20",
+      "text": "transitively this is the missing edge so you can recommend iPhone to be so if users are similar then if a purchase is something be is likely to purchase what a has purchased because these two folks are very similar to each other this is the concept of collaborative filtering right okay now here what we are doing is we are exploring it's not that we would be serving something similar we would be serving something might be totally dissimilar to what user has actually purchased because for example if be just now purchased iPhone and be similar to a I'll just recommend a iPhone please buy iPhone it may not be possible or it is not really that hey this is exactly what a is looking for and I'm actually recommending that so this is exploration and now you can see exploration in YouTube algorithm that hey if I am similar to a particular user and if that particular user watches a particular video they can throw it in my recommendation feed this way your platform adoption increases you are not serving the exact same content to the user but instead giving them something fresh"
+    },
+    {
+      "start_seconds": 1150,
+      "end_seconds": 1210,
+      "start_timestamp": "00:19:10",
+      "end_timestamp": "00:20:10",
+      "text": "that hey if I am similar to a particular user and if that particular user watches a particular video they can throw it in my recommendation feed this way your platform adoption increases you are not serving the exact same content to the user but instead giving them something fresh something new so what you can do is whenever you want to have what's new or suggest something new this is what you can go for so suggesting new book suggesting new shows on Netflix suggesting new articles on medium suggesting new products on Amazon new for new part typically comes from collaborative filtering and this is exploration and always remember that it's not a fight the grass is not or it's not always zeros and ones that I would either go with content filtering or I would only go with collaborative filtering it's never like that a good feed is a blend of content filtering and collaborative filtering you want to show user not something always like out of the box things and not always very niche so good feed"
+    },
+    {
+      "start_seconds": 1200,
+      "end_seconds": 1260,
+      "start_timestamp": "00:20:00",
+      "end_timestamp": "00:21:00",
+      "text": "with content filtering or I would only go with collaborative filtering it's never like that a good feed is a blend of content filtering and collaborative filtering you want to show user not something always like out of the box things and not always very niche so good feed is typically the combination of these two where you have few exploration few items of exploration and few items of exploitation now the ratio depends that how much of exploration you want to do and how much of exploitation you want to do but that's how you generate feed for anything exploration and exploitation this is a good way to understand how user behavior how you can model good user behavior and suggest them good things to consume and keep them engaged on your platform right okay so how do we implement again very similar to what we just did so here the idea is pretty similar clustering but here we are not clustering the products but we would be clustering the users right because collaborative filtering is all about finding"
+    },
+    {
+      "start_seconds": 1250,
+      "end_seconds": 1310,
+      "start_timestamp": "00:20:50",
+      "end_timestamp": "00:21:50",
+      "text": "so here the idea is pretty similar clustering but here we are not clustering the products but we would be clustering the users right because collaborative filtering is all about finding out similar users and then checking if A purchase something B is similar to A so I that recommend that same item to be correct okay so what we need to do is we need to cluster users so we would have a user clustering algorithm running now how would we cluster the users depending on but how would we find similar users isn't that a question how do you know let's say if we talk about Amazon how can we tell that these two users are similar that should be a way to do it because it does there is no profile there that is these people work at the same place to these two people are similar how do we tell them it's very simple you go through their orders history if two people have purchased similar items they are similar to each other and that is one way to look at it but you may not go through the exact same"
+    },
+    {
+      "start_seconds": 1300,
+      "end_seconds": 1360,
+      "start_timestamp": "00:21:40",
+      "end_timestamp": "00:22:40",
+      "text": "at the same place to these two people are similar how do we tell them it's very simple you go through their orders history if two people have purchased similar items they are similar to each other and that is one way to look at it but you may not go through the exact same order same item but similar items if two people are constantly browsing electronics two people are constantly browsing let's say motivational books two people are constantly browsing physics related at these two are similar but on that aspect right so on some book aspect these two people would be similar on some other aspect or some other two people would be similar right so you would create clusters of users and these can be overlapping clusters it is not that hey these are mutually exclusive a user can be part of multiple clusters right because in case of book I'm similar to user a in case of electronics I'm similar to user c because user c by cheap electronic I by cheap electronics user a worried physics books I read physics books so it's not that two users are very close to each other always in all aspects but in some"
+    },
+    {
+      "start_seconds": 1350,
+      "end_seconds": 1410,
+      "start_timestamp": "00:22:30",
+      "end_timestamp": "00:23:30",
+      "text": "user c by cheap electronic I by cheap electronics user a worried physics books I read physics books so it's not that two users are very close to each other always in all aspects but in some aspects these are closer in some other aspect these are like these are the clusters are the user is part of so user is typically part of multiple clusters so now how do you create clusters similar thing we go through historical orders made by the user and dump it on s3 correct we go through users database and take the user information and dump it on s3 now we do take this information whatever we have on s3 around users orders and maybe browsing history you may be very creative in this I just used orders and users you may also go for browsing history and dump all actually that's a good idea let's just go with browsing history why not why not we should always go on that side right so we'll go with browsing history over here of the user and we dump it on s3 right so this is how where all your browsing history also goes"
+    },
+    {
+      "start_seconds": 1400,
+      "end_seconds": 1460,
+      "start_timestamp": "00:23:20",
+      "end_timestamp": "00:24:20",
+      "text": "history and dump all actually that's a good idea let's just go with browsing history why not why not we should always go on that side right so we'll go with browsing history over here of the user and we dump it on s3 right so this is how where all your browsing history also goes so this way you take the users data you take the browsing history you get the orders put everything on s3 and then apply a clustering algorithm pick up favorite clustering algorithm and apply that pick up favorite similarity cosang similarity ukulele didn't sense whatever you want to do it apply them and create clusters out of this user also called as cohorts of users right okay now comes an interesting part now what you want to do is for a user you want to recommend something that a similar user has purchased so you want to query the data that looks something like this that be is similar to a a just now purchased an iPhone we know that"
+    },
+    {
+      "start_seconds": 1450,
+      "end_seconds": 1510,
+      "start_timestamp": "00:24:10",
+      "end_timestamp": "00:25:10",
+      "text": "recommend something that a similar user has purchased so you want to query the data that looks something like this that be is similar to a a just now purchased an iPhone we know that b has not yet purchased iPhone so I want to recommend this to be this is a classic graph query graph databases specializes in answering these this specializes in answering these queries where you have this edge but this edge does not exist graph databases are meant to solve this problem very efficiently so now what we do we take the clusters of the users and put them in a graph database Neo4j for example and de graph Neo4j pick up your new for the let's add the Neo4j right so we take that data and put the take the clusters literally the clusters created by this algorithm we take those clusters and put them on graph database right and now here what we want is"
+    },
+    {
+      "start_seconds": 1500,
+      "end_seconds": 1560,
+      "start_timestamp": "00:25:00",
+      "end_timestamp": "00:26:00",
+      "text": "right so we take that data and put the take the clusters literally the clusters created by this algorithm we take those clusters and put them on graph database right and now here what we want is we want to query like this that we have user clusters so up until now in graph database we have this that which all users are similar what we want is who bought what and who did not bought who did not buy what and so what we need is we want to replicate the orders DB in you this graph database also so we take user cluster from s3 and put into graph database we take orders and put into this graph database now in this graph database we have users cluster we have orders right and linkage it to the day arpit purchase this be purchased this see purchases and whatnot right and now we can fire the query that we want but how let's go step deeper let's see this is what the final system design is to be honest like going that step deeper but how would we query it because for example if a cluster contains 100 users would I check with 100 will"
+    },
+    {
+      "start_seconds": 1550,
+      "end_seconds": 1610,
+      "start_timestamp": "00:25:50",
+      "end_timestamp": "00:26:50",
+      "text": "right and now we can fire the query that we want but how let's go step deeper let's see this is what the final system design is to be honest like going that step deeper but how would we query it because for example if a cluster contains 100 users would I check with 100 will like there are 100 users similar to when these are all forming clusters and some people did what and what what would you recommend right if you think about implementation you would realize on these sort of pitfalls so now the thing is how do you pick what you would want to recommend right not a very simple first let's say it's a user is part of a cluster which contains thousands of similar users and you cannot participate all the ones right or right out there right so what you do is you pick a few users from the cluster item that's the simplest way that if a user is part of a cluster we pick few users at random one reason and then see what all things that day purchase but user like you did not purchase and you recommend that"
+    },
+    {
+      "start_seconds": 1600,
+      "end_seconds": 1660,
+      "start_timestamp": "00:26:40",
+      "end_timestamp": "00:27:40",
+      "text": "right so what you do is you pick a few users from the cluster item that's the simplest way that if a user is part of a cluster we pick few users at random one reason and then see what all things that day purchase but user like you did not purchase and you recommend that to yourself correct so that is one way picking people at random second is you pick top and similar users to a particular user because remember the way you would have formed this cluster you would have some sort of mathematical score assigned to you that how similar are your what is your representation in that so with that you can find the ones that are very similar to you because it's not that all the users part of a cluster are equally similar to you somewhat be more somewhat be less this is what your cosine similarities all about so you would know these are like any user which are very similar to me you pick that and if your cost is small enough like five or ten people only you pick the entire cluster right so this becomes your query this becomes your this becomes your candidate users so of these candidate users you see what items they purchased that you did not this is a very"
+    },
+    {
+      "start_seconds": 1650,
+      "end_seconds": 1710,
+      "start_timestamp": "00:27:30",
+      "end_timestamp": "00:28:30",
+      "text": "and if your cost is small enough like five or ten people only you pick the entire cluster right so this becomes your query this becomes your this becomes your candidate users so of these candidate users you see what items they purchased that you did not this is a very simple query for a graph database and as part of accesses I would highly recommend to do that I would I would also cover that exercise part NDN but I would want you to write those queries in a graph database because graph databases specializes in queries like this where you for each of the candidate users you would find items that they purchased but you did not and that becomes your candidate set of recommendations out of that you pick the ones that are that you that user is more likely to purchase right so this using this simple graph query you would first know that hey these are the items that other users which are similar to me they purchased but I did not so what should I get in recommendation those items right okay now comes the next part now that you have a similar set of users so from that"
+    },
+    {
+      "start_seconds": 1700,
+      "end_seconds": 1760,
+      "start_timestamp": "00:28:20",
+      "end_timestamp": "00:29:20",
+      "text": "you would first know that hey these are the items that other users which are similar to me they purchased but I did not so what should I get in recommendation those items right okay now comes the next part now that you have a similar set of users so from that cohort you picked out few users from that users you picked out items that they purchased but you did not now comes a part that of all these other let's say this content items of that this set contains 100 items would you recommend 100 how would you show the result in which order this is where your predicting comes in now the ranking mechanism is basically what what you are actually trying to do over here is for each of the candidate item that you have you would now have to figure out how likely is user purchasing it for example for example it would make sense if I talk in terms of movie recommendation it would be much simpler so for example if user A and B are very similar to each other if B watched a movie let's say"
+    },
+    {
+      "start_seconds": 1750,
+      "end_seconds": 1810,
+      "start_timestamp": "00:29:10",
+      "end_timestamp": "00:30:10",
+      "text": "you would now have to figure out how likely is user purchasing it for example for example it would make sense if I talk in terms of movie recommendation it would be much simpler so for example if user A and B are very similar to each other if B watched a movie let's say that item if A and B are very similar to each other what would be the rating if A watches that movie what would be the rating that A would give to that movie if you crack this and by the way the collaborative filtering actually does that it tries to predict what rating you would give to that movie this way for all the candidate movies that you have it would predict the rating that you would give to that movie and then arrange them in descending order and then that becomes your ranking this is really simple way to build it so you may take weighted average to do it and many formulas to do it but the idea is that for all the candidate items you try to predict the rating that you would give to that product so brother user A will"
+    },
+    {
+      "start_seconds": 1800,
+      "end_seconds": 1860,
+      "start_timestamp": "00:30:00",
+      "end_timestamp": "00:31:00",
+      "text": "then that becomes your ranking this is really simple way to build it so you may take weighted average to do it and many formulas to do it but the idea is that for all the candidate items you try to predict the rating that you would give to that product so brother user A will give to that product that he or she has not yet consumed and that becomes your score the higher the rating the higher the chance of user watching it and liking it higher the score higher the chances of user purchasing it and what not and you saw it in descending order and that becomes your ranking and again it's very subjective to the platform there is no one way to build it but the idea remains the same you need to predict that rating so that you can arrange the item in the order that it is more likely to be user being happy with your recommendation that's what you are trying to maximize okay now you have recommendations for the user now you have to send them so what you would do is for each user you in your recommendation data is a simple key value store and you would have to store this pre-computer data you cannot just do it on the fly because it's a very expensive process so for each user"
+    },
+    {
+      "start_seconds": 1850,
+      "end_seconds": 1910,
+      "start_timestamp": "00:30:50",
+      "end_timestamp": "00:31:50",
+      "text": "for the user now you have to send them so what you would do is for each user you in your recommendation data is a simple key value store and you would have to store this pre-computer data you cannot just do it on the fly because it's a very expensive process so for each user you would have a pre-computer set of recommendations that your recommendation engine is constantly running and is constantly computing like clusters are computing and this is getting computed and what not it is constantly churning out the part that these are the recommendations for each of the user right it is constantly doing that and now obviously the way it would be storing it in the database it like the recommendation DB in the recommendation DB you would have for each user the list of products that you are recommending and now for you to do that what your recommendation generator would be doing is the graph database that had your user's data and orders data your graph database becomes the input to this recommendation generator it is constantly growing going through this and generating recommendations for you and putting it into"
+    },
+    {
+      "start_seconds": 1900,
+      "end_seconds": 1960,
+      "start_timestamp": "00:31:40",
+      "end_timestamp": "00:32:40",
+      "text": "your recommendation generator would be doing is the graph database that had your user's data and orders data your graph database becomes the input to this recommendation generator it is constantly growing going through this and generating recommendations for you and putting it into this recommendation database when it is putting this into recommendation database it is putting it in a format that is easy to consume given a user recommend me the product given the product give me similar product and what not it just storing it in a very easy way for anyone to consume it right so this is our synchronous and this is synchronous so user when browsing the page or showing like logging in on YouTube first set of thing is this app calls come over here which talks to recommendation DB it rents since 10 recommendations because they are pre generated to the user and users use it and clicks it and watch it right now the part is you don't like what happens when recommendations exhaust let's say you went through all the people you're just doing next next next you didn't like anything so here simple your front end your front end knows that my recommendations are empty"
+    },
+    {
+      "start_seconds": 1950,
+      "end_seconds": 2010,
+      "start_timestamp": "00:32:30",
+      "end_timestamp": "00:33:30",
+      "text": "right now the part is you don't like what happens when recommendations exhaust let's say you went through all the people you're just doing next next next you didn't like anything so here simple your front end your front end knows that my recommendations are empty so it can trigger recommendations for you right so we want recommendations to be re-generated when they exhaust so what we can do is win because your front end would know that I am done with it so it can just shoot an event on the back end which can be consumed by Kafka and can be picked up by its same recommendation generator whose job is to proactively trigger a recommendation for a user so given a user ID add more recommended items to the list that's it so you do it asynchronously periodically or you do it proactively once a user exhaust the existing list and this is how you generate recommendations I will discuss two approaches the overall architecture still remains the same depending on how things are becoming more complex or more specific to your use case you can pick and choose some other systems here or there"
+    },
+    {
+      "start_seconds": 2000,
+      "end_seconds": 2060,
+      "start_timestamp": "00:33:20",
+      "end_timestamp": "00:34:20",
+      "text": "the existing list and this is how you generate recommendations I will discuss two approaches the overall architecture still remains the same depending on how things are becoming more complex or more specific to your use case you can pick and choose some other systems here or there you can take this exact same example and build similar systems like movie recommendation system article recommendation system for media recommending feed of the user exploration exploitation classic way to build anything quote unquote recommended and this is how you build a recommendation engine for almost any product out there this lays like almost all recommendation products look very similar to this just few integrated just few new securities of those systems change but overall this would be the flow over there right now as part of exercise what I want all of you to do this is a big system that we design right in one page it was not possible for me to draw the entire number take a pen take a paper and try to join this all the components and put them together you know how simple that one recommendation that you see what goes behind the scenes for companies"
+    },
+    {
+      "start_seconds": 2050,
+      "end_seconds": 2110,
+      "start_timestamp": "00:34:10",
+      "end_timestamp": "00:35:10",
+      "text": "this is a big system that we design right in one page it was not possible for me to draw the entire number take a pen take a paper and try to join this all the components and put them together you know how simple that one recommendation that you see what goes behind the scenes for companies to generate that then spend some time understanding what plus string is all about third our next is understanding collaborative filtering the way we did it go through just do a Google search on that and stumble upon resource stumble upon cable books and notes and problems it means and solve them solve at least one plus string question on cable solve one collaborative filtering question on cable so that you understand how collaborative filtering works spend some time go through the math don't be afraid of math at all go through them and understand what's happening behind the scene because that's where the magic happens and on local machine setup a graph database I would recommend I'll give you pointers setup Neo4j local and what you do put some random data users and orders and what not and then fire a query right are we are doing fire a query that answers this question"
+    },
+    {
+      "start_seconds": 2100,
+      "end_seconds": 2160,
+      "start_timestamp": "00:35:00",
+      "end_timestamp": "00:36:00",
+      "text": "and on local machine setup a graph database I would recommend I'll give you pointers setup Neo4j local and what you do put some random data users and orders and what not and then fire a query right are we are doing fire a query that answers this question give me the items that are not bought by me but are bought by all of my friends right write this query when you write this query you realize that hey how to setup graph database how to ingest data and graph database and how to query the data because this query is the heart and soul of collaborative filtering or in most cases recommendation in jane you would want to know how to fire that and this is what I want you to do so that you get deeper understanding and into those implementation details of the system and this is all what I wanted to cover as part of recommendation in jane I really hope you found it amusing how we approach this problem step by step understanding those details asking those critical questions going through that little intricate decisions into ensuring a good system is fit and now this is all what I"
+    },
+    {
+      "start_seconds": 2150,
+      "end_seconds": 2168,
+      "start_timestamp": "00:35:50",
+      "end_timestamp": "00:36:08",
+      "text": "I really hope you found it amusing how we approach this problem step by step understanding those details asking those critical questions going through that little intricate decisions into ensuring a good system is fit and now this is all what I wanted to cover in this one I hope you found it interesting hope you found it amusing that's it for this one I'll see you the next one thanks a lot"
+    }
+  ]
+}

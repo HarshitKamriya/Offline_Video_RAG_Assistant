@@ -1,0 +1,154 @@
+{
+  "source_file": "7. Scaling Databases.json",
+  "window_seconds": 60,
+  "overlap_seconds": 10,
+  "chunks": [
+    {
+      "start_seconds": 0,
+      "end_seconds": 60,
+      "start_timestamp": "00:00:00",
+      "end_timestamp": "00:01:00",
+      "text": "So, given how critical a database is to a system and how it is the most brittle component of your architecture, it is very important that your database scales to the requirements of your system. Right? Now, in this one, let's talk about how are different strategies to scale a particular database. Now, the strategies that we discussed are not just limited to relational database. You can apply to non relational database as well. The strategies are very common and very general way to scale any stateful things like database. Right? Okay. The first one is vertical scaling. When you talk about vertical scaling, vertical scaling or database is all about adding more CPU, more RAM, more disk to the database. Now, what happens is when let's say you are starting out, you just build an early version of your product, you say, hey, to 4GB RAM is more than enough for me to perform like to store all the data that I have."
+    },
+    {
+      "start_seconds": 50,
+      "end_seconds": 110,
+      "start_timestamp": "00:00:50",
+      "end_timestamp": "00:01:50",
+      "text": "Now, what happens is when let's say you are starting out, you just build an early version of your product, you say, hey, to 4GB RAM is more than enough for me to perform like to store all the data that I have. But when you see progress, when you see huge amount of load coming in that 4GB RAM does not seem enough. So, that is where for you to be able to handle a huge amount of load, you would have to pour in more resources into that database. So, which is mean that you add more CPU, more RAM, more disk to the database and make it pay enough to handle the load. Right? So, this, when you do this, when you upgrade your database, so typically in today's day and age, most of our infrastructure is on cloud, which means that you typically don't have to deal with all the ugliness that comes into copying data and whatnot. Almost all cloud providers, Azure, GCP, AWS, they give you one click solution to upgrade your database. Right? So, what I would recommend is take that as a black box. Right?"
+    },
+    {
+      "start_seconds": 100,
+      "end_seconds": 160,
+      "start_timestamp": "00:01:40",
+      "end_timestamp": "00:02:40",
+      "text": "Almost all cloud providers, Azure, GCP, AWS, they give you one click solution to upgrade your database. Right? So, what I would recommend is take that as a black box. Right? That is something that you just need to do two clicks to upgrade your database to a higher infrastructure level. So, from 4GB RAM to let's say 8GB RAM. So, when you do this, although it says although your cloud provider abstracts out all the complexities of it, but it would still require a downtime because a database would reboot at that time. So, whenever you are scaling up vertically, there is a short duration of time your database would be unavailable, which means your system would have a small downtime. But it does give you ability to handle photon code scale or more load that you are receiving. Right? So, in most cases, it is just two or three clicks away and you would be able to vertically scale your database. Right? Now, here, one key thing to note is whatever you are scaling vertically, it has a limit."
+    },
+    {
+      "start_seconds": 150,
+      "end_seconds": 210,
+      "start_timestamp": "00:02:30",
+      "end_timestamp": "00:03:30",
+      "text": "But it does give you ability to handle photon code scale or more load that you are receiving. Right? So, in most cases, it is just two or three clicks away and you would be able to vertically scale your database. Right? Now, here, one key thing to note is whatever you are scaling vertically, it has a limit. Even when you go to any cloud console, AWS, GCP, Azure, you would see that only up until a certain point the options are there. You cannot go beyond that. Right? Because vertical scaling has a physical limit. I will give a small example for that. Let's say you purchased a phone, right? A smartphone. That smartphone comes with an expandable storage. Now, that expandable storage, you get this option that hey, you can put at max 128 GB expandable storage. Now, what happens when you put in one terabyte? Right? One terabyte SD card in that. Right? It does not recognize it. Right? Because of physical limitation. If I want to go deeper into computer architecture, that is why your cash lines, bus ratios, and all of these details come in."
+    },
+    {
+      "start_seconds": 200,
+      "end_seconds": 260,
+      "start_timestamp": "00:03:20",
+      "end_timestamp": "00:04:20",
+      "text": "Right? It does not recognize it. Right? Because of physical limitation. If I want to go deeper into computer architecture, that is why your cash lines, bus ratios, and all of these details come in. Right? So, there is a big, there is an actual hardware integrated circuit level limitation because of which you cannot go beyond a certain level, which is why people say vertical scaling has a limit. Right? So, if vertical scaling has a, and it does not mean that you cannot, you should not do vertical scaling only horizontal scale. Vertical scale is very easy to click. Once one downtime, you have your database up and running. Like you have your database upgraded to handle mode load. And necessary complications of horizontal scaling, you can avoid to most extent. But if your data is huge, humongous, the amount of load you are handling is humongous. That's why you have to think of horizontal scaling. Now. Another way of scaling it, first we talk about vertical scaling. Now, instead of doing vertical scaling, let's do horizontal scaling. In that, first one we will talk about is lead replicas."
+    },
+    {
+      "start_seconds": 250,
+      "end_seconds": 310,
+      "start_timestamp": "00:04:10",
+      "end_timestamp": "00:05:10",
+      "text": "That's why you have to think of horizontal scaling. Now. Another way of scaling it, first we talk about vertical scaling. Now, instead of doing vertical scaling, let's do horizontal scaling. In that, first one we will talk about is lead replicas. Now, lead replicas is a very standard way to scale the reads. In most workloads around the world, around the products, around the, around the company, sorry, you would always see a very high read to write ratio, which means if there are 90 for every 100 operations that are happening on the database, 90 are reads and only 10 are writes. Right. So there is a huge difference in read to write ratio, which means that what we need is if there is a lot of reads request coming in, what if we put all the read request onto something called as a lead replica, while my other database is handling all the rights. This way, I'm not just having one database, which is handling both reads and writes."
+    },
+    {
+      "start_seconds": 300,
+      "end_seconds": 360,
+      "start_timestamp": "00:05:00",
+      "end_timestamp": "00:06:00",
+      "text": "there is a lot of reads request coming in, what if we put all the read request onto something called as a lead replica, while my other database is handling all the rights. This way, I'm not just having one database, which is handling both reads and writes. I'm just moving my reads to another database. This way, what we do is we scale our reads independently. This is a concept of read replica. Now, what happens over here is you move reads to another rep. But now, how do you call like how do you know that reads need to go to read replicas and writes need to go to master? Oh, by the way, I sorry, I did not add the term master. So when you add a read replica, one database becomes the master database, which takes up all the rights, while the other database becomes read replica or slave. I don't prefer the term slave read replica or follower whose job is to follow whatever right has happened on the master that happens through replication, which will take a look in five minutes. Right."
+    },
+    {
+      "start_seconds": 350,
+      "end_seconds": 410,
+      "start_timestamp": "00:05:50",
+      "end_timestamp": "00:06:50",
+      "text": "I don't prefer the term slave read replica or follower whose job is to follow whatever right has happened on the master that happens through replication, which will take a look in five minutes. Right. But with this structure in place with master and replicine place, what happens is master is free to handle as many right request as are coming in while all the reads are handled by read replicas. Now the next question comes in that hey, if now I have two databases, how would I know that reads need to go to replica while writes need to go to master? How would we know that this is where a very simple way to do this is to it at your API server level. So in your APIs that you write, you create a database connection object. The database connection object that you create can create connection with will typically create connection with one database. Instead of creating one connection, you have you create another connection with another database. Instead of having one connection object, you have two connection objects, one with master,"
+    },
+    {
+      "start_seconds": 400,
+      "end_seconds": 460,
+      "start_timestamp": "00:06:40",
+      "end_timestamp": "00:07:40",
+      "text": "The database connection object that you create can create connection with will typically create connection with one database. Instead of creating one connection, you have you create another connection with another database. Instead of having one connection object, you have two connection objects, one with master, one with replica. Now depending on what your read is, what your write is in your business logic that you're writing, you pick the connection object on which you would want to fire the query. So if you'd want to fire a query, it's a read query, you can know that it can go to read replica just to use the connection object of the read replica to query it as simple as that as simple as that right. And when you're doing it on master or when you know that this is a right operation and I want to do it on master, you use the connection object of the master. So what I would recommend, implement a very quick prototype of horizontal scaling using read replica has a simple API server making calls on two different databases. I have two different APIs that does that. You'd know how easy it is to just put your request to either master or read replica."
+    },
+    {
+      "start_seconds": 450,
+      "end_seconds": 510,
+      "start_timestamp": "00:07:30",
+      "end_timestamp": "00:08:30",
+      "text": "So what I would recommend, implement a very quick prototype of horizontal scaling using read replica has a simple API server making calls on two different databases. I have two different APIs that does that. You'd know how easy it is to just put your request to either master or read replica. A lot of folks think it is automatically happening. No, it's not automatically happening. A simplest way to implement is let your API server decide where to send the request to either to read replica or to master. You just create objects around it and pick one over other, right? Okay. Now, we know that master and replica are connected via quote unquote replication. So this replication determines how rights from master go to replica. Now there are two modes of replication. First is synchronous replication. Second is our synchronous replication. Now we'll talk about synchronous replication first. When synchronous replication what happens is when your right comes when your right comes to a API server your API server pushes or makes the right to the database."
+    },
+    {
+      "start_seconds": 500,
+      "end_seconds": 560,
+      "start_timestamp": "00:08:20",
+      "end_timestamp": "00:09:20",
+      "text": "Second is our synchronous replication. Now we'll talk about synchronous replication first. When synchronous replication what happens is when your right comes when your right comes to a API server your API server pushes or makes the right to the database. Now the right is happened on the database. Now you hear in synchronous replication the rights from the master goes to replica. Right? So either your master makes a call to replica or a piece of a makes a call to replica irrespective. The idea is that API server does not respond back to the client unless the right has happened on the master and on the replica. Then only you would say that right is successful and then only we would return it to the user that hey, right is done. This way your master and your replica will always be in perfect sync. There will always be a very strong consistency between these database because you are not terminating your right until the right is also written or your right is done on the"
+    },
+    {
+      "start_seconds": 550,
+      "end_seconds": 610,
+      "start_timestamp": "00:09:10",
+      "end_timestamp": "00:10:10",
+      "text": "This way your master and your replica will always be in perfect sync. There will always be a very strong consistency between these database because you are not terminating your right until the right is also written or your right is done on the replica and then only you are saying that hey, now I'll return it to the user. So this is obviously very slow because it would increase the latency that user observes because now user does not have to just write like the API server does not have to just write to the one database and return the rights have to go to two databases now. So you would see a slightly higher latency but what you get is you get almost zero replication lag because rights are going on both sides and then one more databases and then only being returned to the user which means that there is zero replication lag between the two database but your rights are slow. You can't help right it's entire world is a trade up entire domain of computer science is straight up so we are trading off strong consistency and replication lag right."
+    },
+    {
+      "start_seconds": 600,
+      "end_seconds": 660,
+      "start_timestamp": "00:10:00",
+      "end_timestamp": "00:11:00",
+      "text": "returned to the user which means that there is zero replication lag between the two database but your rights are slow. You can't help right it's entire world is a trade up entire domain of computer science is straight up so we are trading off strong consistency and replication lag right. Second mode of replication which is very common in day to day world almost all databases follow this is a synchronous replication in a synchronous replication what happens is the right coming into API server is written on to master and master and then the response is taken by a server and sent back to the user right. So there is no waiting that needs to be the master does not have to write to replica immediately. So what happens over here is your right typically goes to master and sent back to the user done and does that so user sees very fast rights it does not have to wait for the right to propagate to replica yet. So now how does replica get the updates on the master which is where what happens is almost all databases come up with a way to create replicas my sequel postgres MongoDB everyone"
+    },
+    {
+      "start_seconds": 650,
+      "end_seconds": 710,
+      "start_timestamp": "00:10:50",
+      "end_timestamp": "00:11:50",
+      "text": "done and does that so user sees very fast rights it does not have to wait for the right to propagate to replica yet. So now how does replica get the updates on the master which is where what happens is almost all databases come up with a way to create replicas my sequel postgres MongoDB everyone has a replica. So what you do you set you create a small configuration it's a small configuration that you enable that here this database is a replica while this database is master so you specify that this replica is being is following this master. So what happens is replica periodically pulls the data from the master it knows up until this point it has the data it periodically checks with the master and says hey what's next after this so master sends all the queries that are with fired after that and it sends to replica replica applies those things on that and on itself and this way instead of master pushing the data to the replica replica pulls it periodically from the master. Now here you can see that it there might be some delay after which a replica is pulling"
+    },
+    {
+      "start_seconds": 700,
+      "end_seconds": 760,
+      "start_timestamp": "00:11:40",
+      "end_timestamp": "00:12:40",
+      "text": "to replica replica applies those things on that and on itself and this way instead of master pushing the data to the replica replica pulls it periodically from the master. Now here you can see that it there might be some delay after which a replica is pulling it from the master so which means that there is no strong consistency between these database. So there would be a chance where your right has happened on the master but before it has gone to replica you make a read on the replica there are other challenges that comes with it right. So the right would have still not been there on replica but it would be there in master so the databases are not in perfect sync this is replica lag that we are talking about right. So these are two very common ways of doing replication synchronous and asynchronous asynchronous replication is what we all configure in day to day world we all on my sequel postgres MongoDB red is pick up every database almost every single database supports read replica and this is how almost all of them do replication it's all asynchronous but there are places"
+    },
+    {
+      "start_seconds": 750,
+      "end_seconds": 810,
+      "start_timestamp": "00:12:30",
+      "end_timestamp": "00:13:30",
+      "text": "replication is what we all configure in day to day world we all on my sequel postgres MongoDB red is pick up every database almost every single database supports read replica and this is how almost all of them do replication it's all asynchronous but there are places where synchronous replication is also very helpful especially when you need strong consistency between master and replica when I say consistency it's more about having almost zero replication lag between master and replica right. Now the next way to do horizontal scaling is sharding. Now sharding is very interesting so now here what we did is we scaled the reads now we can add many read replicas reading from the master and we have been able to scale the reads but now what if we get huge amount of rights what if reads are okay we scaled the reads but now we are seeing enough rights we say we do vertical scaling but after a certain point you cannot do vertical scaling what if you want to go beyond that which is where sharding comes in. So what sharding suggest and I'll give a brief intro to sharding at the moment then we'll"
+    },
+    {
+      "start_seconds": 800,
+      "end_seconds": 860,
+      "start_timestamp": "00:13:20",
+      "end_timestamp": "00:14:20",
+      "text": "now we are seeing enough rights we say we do vertical scaling but after a certain point you cannot do vertical scaling what if you want to go beyond that which is where sharding comes in. So what sharding suggest and I'll give a brief intro to sharding at the moment then we'll go deeper into sharding in the next one. So sharding is all about because your one note cannot handle the data or the incoming load right load. We split it into exclusive subsets of data right. So for example what we do is instead of having one data node holding all the data you have three nodes containing three subsets of data. So you shall expose the subset of data I'll give a simple example. Let's say I have a key value database in which I'm storing keys where that starts with a to z. So what I can do is I can have a to j over here k to t over here and t to z over here. I can define my own logic that hey all the keys that are in a to j range they would all go over here from j to t will go over here and from t to z sorry from u to z will go"
+    },
+    {
+      "start_seconds": 850,
+      "end_seconds": 910,
+      "start_timestamp": "00:14:10",
+      "end_timestamp": "00:15:10",
+      "text": "So what I can do is I can have a to j over here k to t over here and t to z over here. I can define my own logic that hey all the keys that are in a to j range they would all go over here from j to t will go over here and from t to z sorry from u to z will go over here. This way what we are doing is we are creating three mutually exclusive subsets of data and each shard is responsible for its own thing right. This is sharding. Now similar to how your API knows about redriplica and master here your API the simplest implementation says that you your API knows about existence of all the three shards and it knows where to go to. It knows that API server has the logic that if the keys in range a to j I would have to go use connection object of shard one otherwise shard to otherwise shard three. So this is where the logic of quote unquote routing this is called routing logic where the request from your user comes in API server knows where to route the request which means which connection object to use to make calls to these databases to one of these databases"
+    },
+    {
+      "start_seconds": 900,
+      "end_seconds": 960,
+      "start_timestamp": "00:15:00",
+      "end_timestamp": "00:16:00",
+      "text": "go use connection object of shard one otherwise shard to otherwise shard three. So this is where the logic of quote unquote routing this is called routing logic where the request from your user comes in API server knows where to route the request which means which connection object to use to make calls to these databases to one of these databases right. This is where you are defining the routing logic at the API server side right. This is how sharding works will go detail into sharding in the next video but you get the overview of sharding right. This way what happens is because now each shard is responsible for one third of the keys. It's not responsible like one shard does not is not holding all the keys. So we are literally slashing the load on each database by a factor of three. We're splitting it into by splitting that one database into three databases each handling mutually exclusive subset of data right. And you are a describe one very simple way to route it where your API server knows about existence of all the three shards and the routing logic. There are multiple ways to do it a little advanced but you'll get the idea that what sharding"
+    },
+    {
+      "start_seconds": 950,
+      "end_seconds": 1010,
+      "start_timestamp": "00:15:50",
+      "end_timestamp": "00:16:50",
+      "text": "And you are a describe one very simple way to route it where your API server knows about existence of all the three shards and the routing logic. There are multiple ways to do it a little advanced but you'll get the idea that what sharding does why it is important and how you can lively implemented. Now what I would recommend I would highly recommend you to implement read replicas just have two databases and in your API server use either of the connection object to fire the query on that particular database. You know what sharding is you know how quote unquote read replicas you don't if you are feeling excited implement a replication on that set up a data node set up to databases make one as one as follower of other whatever whichever database you are picking up just Google how to create read replica for let's say my sequence you would get those steps and implement it right. You would have a time of your life when you do that replication on your own sharding on your own API server handling or routing that logic to individual thing you would have"
+    },
+    {
+      "start_seconds": 1000,
+      "end_seconds": 1023,
+      "start_timestamp": "00:16:40",
+      "end_timestamp": "00:17:03",
+      "text": "Google how to create read replica for let's say my sequence you would get those steps and implement it right. You would have a time of your life when you do that replication on your own sharding on your own API server handling or routing that logic to individual thing you would have a time of your life implementing it like I would highly highly highly highly highly recommend you to implement that and yeah I hope you found it interesting hope you found it amazing that's it for this one I'll see you in the next one thanks a ton."
+    }
+  ]
+}

@@ -1,0 +1,182 @@
+{
+  "source_file": "23. Bloom Filters.json",
+  "window_seconds": 60,
+  "overlap_seconds": 10,
+  "chunks": [
+    {
+      "start_seconds": 0,
+      "end_seconds": 60,
+      "start_timestamp": "00:00:00",
+      "end_timestamp": "00:01:00",
+      "text": "So, let's talk about Bloom filters. Bloom filters are approximate data structures, also called as probabilistic data software. We will understand it in depth, don't worry. What it does is, it says with 100% certainty that an element does not belong to a set. What does this mean? This means that, for example, let's say Instagram wants to recommend Reels to you. But does it make sense for Instagram to recommend the same Reel that you already watched before? Because then, you are literally seeing that exact same Reel that you saw some time back. So, which means that whenever you are recommending something to your user, you typically have to ensure that you are showing them something new, something exciting, not something that I've already watched before. Which means that, for you to do this, you have to recommend something to the user that they have definitely not watched. Correct. A way to implement. Now, how about you implement? Let's say you didn't know about Bloom filters."
+    },
+    {
+      "start_seconds": 50,
+      "end_seconds": 110,
+      "start_timestamp": "00:00:50",
+      "end_timestamp": "00:01:50",
+      "text": "not something that I've already watched before. Which means that, for you to do this, you have to recommend something to the user that they have definitely not watched. Correct. A way to implement. Now, how about you implement? Let's say you didn't know about Bloom filters. How would you implement? The first thing that comes to your mind is, hey, let me store everything in set for every user. I'll keep track of everything that the user always, like that the user ever watched, the IDs of the post. And I would store them in a set that's the first thing that would come to your mind. And which is perfectly fine because now what you can do is you can have a user for every user you are maintaining a set of everything that the user always watched. Whenever your recommendation engine is recommending something to your user, it would check this set. If the keys not present, it would recommend it. If case present and it would discard it. This solves a problem. But people watched hundreds and thousands of Reels every day. Over time, the set would grow to be very huge. Which means that for you to check the existence of a particular key, you have to"
+    },
+    {
+      "start_seconds": 100,
+      "end_seconds": 160,
+      "start_timestamp": "00:01:40",
+      "end_timestamp": "00:02:40",
+      "text": "not present, it would recommend it. If case present and it would discard it. This solves a problem. But people watched hundreds and thousands of Reels every day. Over time, the set would grow to be very huge. Which means that for you to check the existence of a particular key, you have to check the set. Or it's like, ah, what's the problem? I'll store the set on the disk. Think about it. If you store the set on the disk, how will you check it? For you to check it, you have to load the entire set in memory because sets are what? Set sets can be implemented as a binary search tree. Which means that you would have to load the entire set in memory and then check for existence. Which means that when every, when millions of users watch hundreds and thousands of Reels every day, over months, the amount of data that you are collecting is huge. And you cannot have this much of memory to store this information. So this is super expensive. This is also time consuming. So can we do better? This gave the rise to an approximate data structure called Bloom filter."
+    },
+    {
+      "start_seconds": 150,
+      "end_seconds": 210,
+      "start_timestamp": "00:02:30",
+      "end_timestamp": "00:03:30",
+      "text": "of Reels every day, over months, the amount of data that you are collecting is huge. And you cannot have this much of memory to store this information. So this is super expensive. This is also time consuming. So can we do better? This gave the rise to an approximate data structure called Bloom filter. Or this problem gave rise to Bloom filter. A key insight that helps us understand where Bloom filter shine. The key insight is when someone has watched something, you cannot take it back. For example, in a set, when you add something, you can also take it out. Set offers you that operation to add and remove. But if you think about it, when someone has watched a Reel, do they unwatch it? No, it's registered. The view is registered. Which means that you are relaxing, you can relax the constraint that you can take out from the set. Now, because now you don't want to take something out from the set, so can you do something with it? So almost all variants of data"
+    },
+    {
+      "start_seconds": 200,
+      "end_seconds": 260,
+      "start_timestamp": "00:03:20",
+      "end_timestamp": "00:04:20",
+      "text": "do they unwatch it? No, it's registered. The view is registered. Which means that you are relaxing, you can relax the constraint that you can take out from the set. Now, because now you don't want to take something out from the set, so can you do something with it? So almost all variants of data structures start from something very similar, where it's okay, where they relax some constraints and they make something better. So here we relax the constraint of, it's fine if we don't have an ability to take something out from the set, but we need better space efficiency or better time efficiency. So you get some, you lose some, which is probably the entire domain of computer sciences, field, bit rate of, always remember that, right? Okay. So once a post slash Reel is watched by you, we do not take it out of the set, which means that, hey, do I really need to store the actual post ID? Because I'm not going to take it out, this forms the crux of Bloom filter. So whenever you hear the term filter, filter implies a bit array, a normal, simple bit array,"
+    },
+    {
+      "start_seconds": 250,
+      "end_seconds": 310,
+      "start_timestamp": "00:04:10",
+      "end_timestamp": "00:05:10",
+      "text": "watched by you, we do not take it out of the set, which means that, hey, do I really need to store the actual post ID? Because I'm not going to take it out, this forms the crux of Bloom filter. So whenever you hear the term filter, filter implies a bit array, a normal, simple bit array, not even byte array, bit array, array of bits is called as a filter, right? So Bloom filter is someone is a filter created by a researcher named Bloom, that's why it's called as Bloom filter. And the idea is here, we take a very simple example to understand what's happening and how it works, right? We'll then take a look at how to use it, how it scales, the disadvantages of it and what not. Well, let's understand how it works. So in case of Bloom filter, let's say I take a bit array of 8 bits, which is 1 byte, right? Now let's say I want to store words in it. So if I let's, I want to store Apple, given that, when we put something, we are never going to take it out. So it is finally, if I don't store the"
+    },
+    {
+      "start_seconds": 300,
+      "end_seconds": 360,
+      "start_timestamp": "00:05:00",
+      "end_timestamp": "00:06:00",
+      "text": "right? Now let's say I want to store words in it. So if I let's, I want to store Apple, given that, when we put something, we are never going to take it out. So it is finally, if I don't store the actual string Apple in it. So what I do is I take Apple, pass it through the hash function, mod 8 because I have 8 bits, I get let's say output 2. This hash function can be MDPI-SHA, any hash function, Mermer hash, big of every hash function. But the idea is you get a number in mod 8 because here there are 8 bits. You may have larger Bloom filter of let's say 10KB. So this would be 10KB, and like 10 into 8 into 1024, right? Those many. So whatever the length of the bit array is, by that you mod it over here. This way what you get is you get an index that needs to be set as 1. So for this Apple, I get 2. So I set the second bit as 1. Now let's say I have another word call"
+    },
+    {
+      "start_seconds": 350,
+      "end_seconds": 410,
+      "start_timestamp": "00:05:50",
+      "end_timestamp": "00:06:50",
+      "text": "by that you mod it over here. This way what you get is you get an index that needs to be set as 1. So for this Apple, I get 2. So I set the second bit as 1. Now let's say I have another word call ball. When I pass ball through the same hash function, mod 8, I get 6. So I mark the 6th bit as 1. Then let's say the third word I get is cat. Cat pass the hash function, mod 8, I get 2, I mark the second bit as 1. Remember the second bit was marked as 1 by Apple also. Now it is done by cat also. Now let's say this is what I stored. I only stored existence of 3 words, Apple ball and cat. Okay, let's take a look at the space. If I were to store the actual words Apple and ball and cat, Apple is 5 bytes, ball is 4 bytes, 9 bytes, 10 11 12, 12 bytes, sure itself. But what we are doing is we are just storing it in 1 byte 8 bits. So you see a humongous space safe."
+    },
+    {
+      "start_seconds": 400,
+      "end_seconds": 460,
+      "start_timestamp": "00:06:40",
+      "end_timestamp": "00:07:40",
+      "text": "Apple is 5 bytes, ball is 4 bytes, 9 bytes, 10 11 12, 12 bytes, sure itself. But what we are doing is we are just storing it in 1 byte 8 bits. So you see a humongous space safe. This is the space advantage that you get by using Bloom filter. Now I took a very simplistic example of 8 bits. Now let's see what if I stored these 3 words or let's say I want to check, it does dog exist. We only added 3 words, Apple ball and cat. Now I want to check does dog exist. So I'll pass the dog through the exact same hash function, mod 8, let's say I got 5. I'll check what is the fifth bit, fifth bit is 0. Dog does not exist and indeed dog does not exist. So my Bloom filter says no, it means dog and Bloom filter says no because the bit is set to 0, which means dog definitely does not exist. Correct. Now let's say I check for elephant. When I pass elephant through the hash function, mod 8, let's say I get 6. So I check 6, 6 bit is 1."
+    },
+    {
+      "start_seconds": 450,
+      "end_seconds": 510,
+      "start_timestamp": "00:07:30",
+      "end_timestamp": "00:08:30",
+      "text": "So my Bloom filter says no, it means dog and Bloom filter says no because the bit is set to 0, which means dog definitely does not exist. Correct. Now let's say I check for elephant. When I pass elephant through the hash function, mod 8, let's say I get 6. So I check 6, 6 bit is 1. But I just stored Apple ball and cat. I didn't store elephant at all. But when my Bloom filter says yes, it means that elephant may be present. It is not saying it is present. It says it may be present. This is the idea of Bloom filter. So when Bloom filter says no, it says with 100% certainty that the word is definitely not present. But when my Bloom filter says yes, it means that my word can be present. I have to check it explicitly. In case you'd want to do anything with it. In most cases, you typically discard. You don't want to. For example, when Instagram is recommending you reels, it will not recommend you at all. It would not have to check your data actually. Send this like did I actually recommend this or not? It does not. It just discards it."
+    },
+    {
+      "start_seconds": 500,
+      "end_seconds": 560,
+      "start_timestamp": "00:08:20",
+      "end_timestamp": "00:09:20",
+      "text": "you typically discard. You don't want to. For example, when Instagram is recommending you reels, it will not recommend you at all. It would not have to check your data actually. Send this like did I actually recommend this or not? It does not. It just discards it. But what it would definitely do is it would definitely show you something that is definitely you something have never watched. That is how recommendation engine works. So you typically don't care of these use case. It's okay to miss out on some data. But what you would want to focus on is when you are serving something to the user. You definitely want to sort something new, which is where Bloom filter shine. So you are picking up Bloom filter for this use case where it says no, you definitely know that it is not there. Highly optimized way for you to get that information and use it. You have clearly seen how Bloom filter is very space efficient. We store the existence of three words Apple ball and cat within eight bits. And we could store you with further more."
+    },
+    {
+      "start_seconds": 550,
+      "end_seconds": 610,
+      "start_timestamp": "00:09:10",
+      "end_timestamp": "00:10:10",
+      "text": "know that it is not there. Highly optimized way for you to get that information and use it. You have clearly seen how Bloom filter is very space efficient. We store the existence of three words Apple ball and cat within eight bits. And we could store you with further more. But here you see the benefit of it that Bloom filters are really space efficient. So you don't need to store massive sets holding massive information. So which is why people out of Bloom filters at scale because at scale it's okay to have some false positive rate. This is called false positive rate because the word element was not present. But Bloom filter said it is present is false positive. It is falsely classifying it as existing. But in reality, it is not false positive. So here we get space efficiency. We get time efficiency. But we get false positive. You get some, you lose some. What you are losing on your losing on correctness. So when Bloom filter says no, it is 100% correct. When Bloom filter says yes, it is it might be incorrect."
+    },
+    {
+      "start_seconds": 600,
+      "end_seconds": 660,
+      "start_timestamp": "00:10:00",
+      "end_timestamp": "00:11:00",
+      "text": "So here we get space efficiency. We get time efficiency. But we get false positive. You get some, you lose some. What you are losing on your losing on correctness. So when Bloom filter says no, it is 100% correct. When Bloom filter says yes, it is it might be incorrect. Now we utter the word false positive. Now you can clearly see over here that as I increase more and more words that are insert in Bloom filter, the more and more bits will be filled. And eventually a time would come where all the bits will be one. And what would happen? No matter which word you give, your Bloom filter will always say yes, present, yes, present. Which is wrong. So over time, you are as you keep on adding more and more words to your Bloom filter, the false positivity rate increases. This is a problem with Bloom filter. So always ensure that your Bloom filter. So as you because when you create a Bloom filter, it's all that Bloom filter is infinitely growable. When you create a Bloom filter, you specify the"
+    },
+    {
+      "start_seconds": 650,
+      "end_seconds": 710,
+      "start_timestamp": "00:10:50",
+      "end_timestamp": "00:11:50",
+      "text": "your Bloom filter, the false positivity rate increases. This is a problem with Bloom filter. So always ensure that your Bloom filter. So as you because when you create a Bloom filter, it's all that Bloom filter is infinitely growable. When you create a Bloom filter, you specify the size of the Bloom filter. That way, this is how big I want my Bloom filter to be. Let's say one KB. One KB means 1024 bytes, which means 1024 into 8 8196 bits. Those is just that is the size of the Bloom filter that you are operating with. And I'm taking one KB as an example. You can start with any value that you would like. So now as in when you keep on adding more keys in that, earlier the false positivity rate will be very less. But then over time, it would grow because now as more and more bits starts to fill out, for more and more keys that you are checking, it would say yes, it is present, but in reality, it is not. So what you have to do is, you have to tune the size of the Bloom filter depending on the number of keys that you are putting in."
+    },
+    {
+      "start_seconds": 700,
+      "end_seconds": 760,
+      "start_timestamp": "00:11:40",
+      "end_timestamp": "00:12:40",
+      "text": "you are checking, it would say yes, it is present, but in reality, it is not. So what you have to do is, you have to tune the size of the Bloom filter depending on the number of keys that you are putting in. There is a formula. There is a very standard formula to do that. You just google search away. To figure out the size of the Bloom filter for a false positivity rate that you are interested in. So if you want lower false positivity rate for a certain number of keys, you want to have a big enough Bloom filter. But how big that formula will tell you. It's a very simple formula, but I want you to explore that. Right? Okay. So what what happens when let's say you started with one KB of Bloom filter, you inserted a lot of let's say million keys in that now your false positive rate rate is very bad. Now what you want to do is you want to make it better. Now how will you make it better? You cannot take anything out from the Bloom filter. You cannot grow it because as soon as you grow the Bloom filter, your mod function, your hash function changes because here you had 8 bits. That's why you did mod it. You just cannot extend it. If this would become 16, then"
+    },
+    {
+      "start_seconds": 750,
+      "end_seconds": 810,
+      "start_timestamp": "00:12:30",
+      "end_timestamp": "00:13:30",
+      "text": "it better? You cannot take anything out from the Bloom filter. You cannot grow it because as soon as you grow the Bloom filter, your mod function, your hash function changes because here you had 8 bits. That's why you did mod it. You just cannot extend it. If this would become 16, then the mapping would change. That's the limitation of hash based stuff. Right? So you cannot do that. So what would you do is you typically try to minimize that in the first place, but you will have to recreate the Bloom filter with a larger size and populate it with the keys again. So literally all the keys that you put in in the Bloom filter would have to iterate through all of them. Maybe you would have another database where you're storing it because this cannot be your source of truth where all the pictures or all the rules that you saw cannot be your source of truth. It will be presenting some database. This is just an auxiliary data structure helping you get a performance out of your system. This is not the source of truth. So what happens is you go through the source of truth, iterate through all the keys and re-injust it in this enlarged Bloom filter. It's a complicated"
+    },
+    {
+      "start_seconds": 800,
+      "end_seconds": 860,
+      "start_timestamp": "00:13:20",
+      "end_timestamp": "00:14:20",
+      "text": "presenting some database. This is just an auxiliary data structure helping you get a performance out of your system. This is not the source of truth. So what happens is you go through the source of truth, iterate through all the keys and re-injust it in this enlarged Bloom filter. It's a complicated process. It's a lengthy process. So you typically overprovisioned Bloom filter. You know how more data you would store it. You know how much of false positivity rate that you would want to tolerate. So you give enough, you give it enough size. But in case you would want to do that, you know how to do it. What you do? You first create a new Bloom filter with a large size. You go to your actual database, iterate through all the keys that you ingested. You ingest it in this Bloom filter because now your hash function is totally changed and then you start serving it. So this is how you would take care when you would want to scale a Bloom filter. But it's always better to start with something big enough. And to be honest, one KB is good enough for most use cases out there unless you operate a massive scale. So which is where that formula comes in. That hey, you know the maximum keys that you would put in. You know the false positivity rate,"
+    },
+    {
+      "start_seconds": 850,
+      "end_seconds": 910,
+      "start_timestamp": "00:14:10",
+      "end_timestamp": "00:15:10",
+      "text": "better to start with something big enough. And to be honest, one KB is good enough for most use cases out there unless you operate a massive scale. So which is where that formula comes in. That hey, you know the maximum keys that you would put in. You know the false positivity rate, which would help you derive the maximum size of the Bloom filter that you would want to start with. Right? Okay. But do we need to build your Bloom filter every time? Not really. Redis. One of the most amazing databases out there, they offer you Bloom filters. They offer you Bloom filter as a native data structure. You just create a Bloom filter on Redis and get things done. Use it as a black box. You don't have to worry about much. Redis can also take care of scaling of Bloom filter if required. Typically you should pass in the maximum size that you are comfortable with. But no, actually sorry, sorry, my bad, my bad, my bad. Redis does not give you that. I thought it was other database, my bad. Redis does not give you that. So when you create a Bloom filter on Redis, you have to specify the size of it. So there are default is I think one KB or 10 KB. But when you're creating a Bloom filter,"
+    },
+    {
+      "start_seconds": 900,
+      "end_seconds": 960,
+      "start_timestamp": "00:15:00",
+      "end_timestamp": "00:16:00",
+      "text": "sorry, my bad, my bad, my bad. Redis does not give you that. I thought it was other database, my bad. Redis does not give you that. So when you create a Bloom filter on Redis, you have to specify the size of it. So there are default is I think one KB or 10 KB. But when you're creating a Bloom filter, you can specify the size of it and false positive and whatnot. And then you can start putting the time. But when you would want to enlarge a Bloom filter, it's your responsibility to re-injust the case. So once the size is when you create a Bloom filter, the size is fixed. You cannot change it. So which means you need to be very aware of the how big your Bloom filter is going to be. So that's a challenge that comes in. That is where the formula I'll talk about. The maximum number of keys that you would ingest, the false positivity rate that you would want to tolerate determines the length of the Bloom filter that you should have. Now practical applications of Bloom filter use it whenever you insert but not remove the data and you want to get very fast reads over there. You need a no with 100% certainty. Typically recommendation engines are a great"
+    },
+    {
+      "start_seconds": 950,
+      "end_seconds": 1010,
+      "start_timestamp": "00:15:50",
+      "end_timestamp": "00:16:50",
+      "text": "tolerate determines the length of the Bloom filter that you should have. Now practical applications of Bloom filter use it whenever you insert but not remove the data and you want to get very fast reads over there. You need a no with 100% certainty. Typically recommendation engines are a great place for Bloom filters. When you want with 100% certainty that hey, something doesn't exist. And having some false positivity rate is okay because if you cannot tolerate false positivity, that hey, you want it's okay for you for that Bloom filter to say yes to something even though that does not exist. If this is not okay for you, then Bloom filter is not for you. So you should be okay with some false positivity that's only when you can adopt a Bloom filter. Right? This is a limitation. But at scale, for example, for medium recommendation, let's say you medium also recommend an article for you, they use Bloom filters for that. So for every article that you read on medium, they put it in a Bloom filter that hey, Arpithra, this article and then they just check that Bloom filter. The LTE does this entry exist or not."
+    },
+    {
+      "start_seconds": 1000,
+      "end_seconds": 1060,
+      "start_timestamp": "00:16:40",
+      "end_timestamp": "00:17:40",
+      "text": "Right? This is a limitation. But at scale, for example, for medium recommendation, let's say you medium also recommend an article for you, they use Bloom filters for that. So for every article that you read on medium, they put it in a Bloom filter that hey, Arpithra, this article and then they just check that Bloom filter. The LTE does this entry exist or not. But they have to make its face efficient because millions of users are reading millions of articles, or thousands of articles. For them, they have to keep those things very efficient in checking and recommending. They cannot use a set for that. It would become a riskically slow. You don't want that to happen. Other thing is WebCrawler. Let's say you crawled a particular way, why do you want to crawl that again, which is where you would use Bloom filter in case of WebCrawler's to mark the day. This is a URL that I already visited. I don't want to visit it again. Very space efficient way to check for existence of a certain, to check for non-existence of a certain thing. Then feed generation. You want to add to the feed of a user, oppose that a user has not definitely not seen feed generation. Blue filters. Tinder feed. I want to swipe or I should not get a person who has swiped before in my Tinder feed. Blue filters."
+    },
+    {
+      "start_seconds": 1050,
+      "end_seconds": 1110,
+      "start_timestamp": "00:17:30",
+      "end_timestamp": "00:18:30",
+      "text": "thing. Then feed generation. You want to add to the feed of a user, oppose that a user has not definitely not seen feed generation. Blue filters. Tinder feed. I want to swipe or I should not get a person who has swiped before in my Tinder feed. Blue filters. So wherever you want with 100% certainty that something doesn't exist, you go for Bloom filter. And in Tinder, it's okay that if a certain person was said here, Arpith swipe did, but in reality, Arpith did not, which is fine. If in a crowd of let's say 100,000 folks, if I miss on 10 or 100, it's fine. Because it's okay to miss out on something, but performance is really important. So yeah, this is the idea of Bloom filter. This is how Bloom filter works. This is where you can use Bloom filter and use it with reddit. At least use it with reddit. Reddit offers you native Bloom filter features. So as part of exercise, what I want all of you to do is you set up reddit"
+    },
+    {
+      "start_seconds": 1100,
+      "end_seconds": 1160,
+      "start_timestamp": "00:18:20",
+      "end_timestamp": "00:19:20",
+      "text": "Bloom filter and use it with reddit. At least use it with reddit. Reddit offers you native Bloom filter features. So as part of exercise, what I want all of you to do is you set up reddit locally. First of all, second, read the reddit's documentation on Bloom filter. Third, write a small code simple reddit CLI to use that Bloom filter and see what happens. See how you insert the data. See how you retrieve the data and try to mimic something. Try to see that false positivity rate in that. Write a script, write random data into that Bloom filter, but play around with it. And then just try to get one false positive result, which means that it should say that this exists, but you know that that doesn't exist. So have a list of keys that you're randomly ingesting, and just just keeping track of what you have ingested, and then query it and see if it says yes to something that does not actually that you have definitely not ingested. That would be fun to get a false positivity rate in that. Try to do that. You have quite a bit of fun while do I get."
+    },
+    {
+      "start_seconds": 1150,
+      "end_seconds": 1210,
+      "start_timestamp": "00:19:10",
+      "end_timestamp": "00:20:10",
+      "text": "and just just keeping track of what you have ingested, and then query it and see if it says yes to something that does not actually that you have definitely not ingested. That would be fun to get a false positivity rate in that. Try to do that. You have quite a bit of fun while do I get. And I have a huge repository. I did a very detailed day of Diwan Bloom filters few months back. So I want you to check out this repository. GitHub.com slash arpebi bhaiani slash a bloom. So it's arpeggs bloom. That's why I bloom. It has the code for Bloom filter in Golang, in case you are interested. It has multiple variants of Bloom filter, multiple benchmarks of Bloom filter, how false positivity rate changes as you insert more keys and how to like you know to find a ton of statistics around it. You go through the repository, go through that source code to build even deeper understanding of Bloom filter. Take your time. There is no hurry. Take your time. Go through the repository. Understand it code. Understand how false positivity rate impacts bloom filter, the"
+    },
+    {
+      "start_seconds": 1200,
+      "end_seconds": 1225,
+      "start_timestamp": "00:20:00",
+      "end_timestamp": "00:20:25",
+      "text": "statistics around it. You go through the repository, go through that source code to build even deeper understanding of Bloom filter. Take your time. There is no hurry. Take your time. Go through the repository. Understand it code. Understand how false positivity rate impacts bloom filter, the the correctness of the system and what not. You'll have quite a bit of file while exploring that. And this is what I wanted to cover about Bloom filters. I hope you found it interesting. Hope you found it amusing. That's it for this one. I'll see you in the next one. Thanks a ton."
+    }
+  ]
+}

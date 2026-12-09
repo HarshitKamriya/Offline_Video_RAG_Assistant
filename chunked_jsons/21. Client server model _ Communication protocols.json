@@ -1,0 +1,189 @@
+{
+  "source_file": "21. Client server model _ Communication protocols.json",
+  "window_seconds": 60,
+  "overlap_seconds": 10,
+  "chunks": [
+    {
+      "start_seconds": 0,
+      "end_seconds": 60,
+      "start_timestamp": "00:00:00",
+      "end_timestamp": "00:01:00",
+      "text": "So, in this one, let's talk about the client server model. This is one of the most common ways through which two machines talk to each other. One acts as the client who demands something to be done from the server and the server is the one who does the heavy lifting to get it done. For example, client says, hey server, give me the profile with this particular ID. Hey server, please delete the post with this particular ID. Hey server, spin up and easy to instance for me. Hey server, send an email to this user. Hey server, do this. Hey server, do that. Now, the way your client tells the server what needs to be done is what this model describes. So whenever two machines need to talk to each other. So here when I say machine, it could also be our end user's mobile device. It could be web browser. It could be literally anything. So the idea is the way the communication happens between the two is always over the network because what's common between the two machines, the underlying network. So the communication happens over the network between the client and the server. And the two very famous protocols out of which one is more famous than the other that is"
+    },
+    {
+      "start_seconds": 50,
+      "end_seconds": 110,
+      "start_timestamp": "00:00:50",
+      "end_timestamp": "00:01:50",
+      "text": "So the idea is the way the communication happens between the two is always over the network because what's common between the two machines, the underlying network. So the communication happens over the network between the client and the server. And the two very famous protocols out of which one is more famous than the other that is used to exchange the data between the two is TCP and UDP. UDP, very few use cases use that and it's not really like it's critical for very few set of applications. But most of the communication that you hear about, they're all TCP based communication, which is where we dive deeper into TCP and ignore UDP for now. So almost all applications that you see, almost all web applications, almost all backend APIs that you create, they all listen on web server, web server understands TCP through which over which the communication happens because it is reliable. TCP inherently gives you those properties through which the communication layer between the two is reliable. TCP takes care of retransmission, TCP takes care of quality, TCP takes care of a lot of"
+    },
+    {
+      "start_seconds": 100,
+      "end_seconds": 160,
+      "start_timestamp": "00:01:40",
+      "end_timestamp": "00:02:40",
+      "text": "TCP inherently gives you those properties through which the communication layer between the two is reliable. TCP takes care of retransmission, TCP takes care of quality, TCP takes care of a lot of things. Right? So here some important properties that you definitely need to know about TCP. We do not go very deep into TCP but something that you really, really, really need to know about TCP are number one. The TCP connection requires three way handshake for setup, which means that whenever your client needs to do some or needs to tell server to do something and if there is no connection established between the two, this connection is established with a three way handshake. When I say three way handshake, it means your client sends something to the server, server acknowledges it and then client sends a confirmation. Right? This is protocol specification. But if you understand this closely, you would realize that if two machines are very far from each other, client has to send the packet all over the network to the server, server"
+    },
+    {
+      "start_seconds": 150,
+      "end_seconds": 210,
+      "start_timestamp": "00:02:30",
+      "end_timestamp": "00:03:30",
+      "text": "This is protocol specification. But if you understand this closely, you would realize that if two machines are very far from each other, client has to send the packet all over the network to the server, server has to then send an acknowledgement to the client that it is open to service the connection, then the client acknowledges it again. So this three way handshake requires you to do packet movement thrice over the network. So it is expensive. But if you want to use TCP, this needs to be done. So every time a TCP connection is established, this is what is happening behind the scenes, a three way handshake. Right? From that, when the job is done between the client and the server and now either one of them wants to terminate the connection, what happens? There happens a two way teardown which means your client sends something, hey please terminate the connection, servers are okay and connection terminated. So two way handshake for the teardown."
+    },
+    {
+      "start_seconds": 200,
+      "end_seconds": 260,
+      "start_timestamp": "00:03:20",
+      "end_timestamp": "00:04:20",
+      "text": "There happens a two way teardown which means your client sends something, hey please terminate the connection, servers are okay and connection terminated. So two way handshake for the teardown. So three way for setup, two way for teardown which means that if you are establishing TCP connection every time between your client and the server, three way handshake will always happen two way teardown will always happen upon termination. Okay. So here one key thing to remember, a lot of people think that hey once my request is sent and I get that response, my connection is broke. Not really, not necessarily. The TCP, the TCP protocol does not enforce anything like this. The TCP protocol does not say that hey once you send the data as in the response and it's done. No. The TCP connection does not break immediately after the data is exchanged. It remains as is. It breaks only when there is a network interruption."
+    },
+    {
+      "start_seconds": 250,
+      "end_seconds": 310,
+      "start_timestamp": "00:04:10",
+      "end_timestamp": "00:05:10",
+      "text": "The TCP connection does not break immediately after the data is exchanged. It remains as is. It breaks only when there is a network interruption. Due to any reason, if any switch in the network, the actual physical hardware switch I'm talking about, if that flips, that breaks the connection, that reboots. Something like that, if there is a network interruption between your client and the server, that is where the connection is terminated. Number one, number two, when either party client or server wants to terminate a connection, until then the connection remains open forever. Always remember this, your TCP does not enforce a termination. It's up to the involved parties, the client and the server to decide when to terminate or either due to some enforceance or circumstances the network itself terminates or other network itself interrupts the connection. Okay. So TCP is just about establishing the connection and it's about whatever data I can say,"
+    },
+    {
+      "start_seconds": 300,
+      "end_seconds": 360,
+      "start_timestamp": "00:05:00",
+      "end_timestamp": "00:06:00",
+      "text": "either due to some enforceance or circumstances the network itself terminates or other network itself interrupts the connection. Okay. So TCP is just about establishing the connection and it's about whatever data I can say, I can define any way through which I would want to send the data. TCP creates those packets and sends the data over the network. So TCP takes care of that. Now the way your client can tell server, hey, invoke this API, hey, do this, hey, do that. That protocol is totally up to us. So TCP does not dictate what data can be sent over it. It's up to us on how we want to do it. TCP just takes care of taking the data from one place, putting it into another, or rather chopping it into bytes and sending it and sequencing those bytes and whatnot. These are internals of TCP. You can explore it on your own. But the idea is your TCP does not restrict on what can be sent in it."
+    },
+    {
+      "start_seconds": 350,
+      "end_seconds": 410,
+      "start_timestamp": "00:05:50",
+      "end_timestamp": "00:06:50",
+      "text": "chopping it into bytes and sending it and sequencing those bytes and whatnot. These are internals of TCP. You can explore it on your own. But the idea is your TCP does not restrict on what can be sent in it. It's up to you or what we want to do with it. Now a common format which means that when whichever format your client sends the data, your server needs to understand it and in or otherwise oversaw. So for anyone to talk to the server they need to send data in a particular format. Right. This is exactly how humans communicate. If I communicate in a particular language and you do not understand that, then you don't know what to do with it. That exact same thing is what message I am, I am trying to communicate needs to be sent in a particular format to you so that you understand it. This is what a common protocol between us is the common language in this case English. Similarly, a client and a server agrees upon a common language that tells the server"
+    },
+    {
+      "start_seconds": 400,
+      "end_seconds": 460,
+      "start_timestamp": "00:06:40",
+      "end_timestamp": "00:07:40",
+      "text": "in a particular format to you so that you understand it. This is what a common protocol between us is the common language in this case English. Similarly, a client and a server agrees upon a common language that tells the server what I need to do with that which is in most common cases HTTP. Your client sends an HTTP request. Your server understands that if I get this bytes, if I have this kind of format, it is an HTTP request. So it knows what to do with it and then it does that appropriate things and sends back the response in the HTTP response format which client understands. So HTTP is the common language of communication between your client and the server and it is by far the most common one out there. So HTTP, if we go because HTTP is the most common one, so we need to know it in depth. So HTTP is just a format in which a data is sent from the client to the server. When I say data, it means early quest which means you are telling the server what needs"
+    },
+    {
+      "start_seconds": 450,
+      "end_seconds": 510,
+      "start_timestamp": "00:07:30",
+      "end_timestamp": "00:08:30",
+      "text": "So HTTP, if we go because HTTP is the most common one, so we need to know it in depth. So HTTP is just a format in which a data is sent from the client to the server. When I say data, it means early quest which means you are telling the server what needs to be done and your server needs to understand. So HTTP is just a format through which you are able to send the data. So HTTP request headers, response headers and what not the body. There is a protocol specification of HTTP that both the parties like a client needs to encode it, send it, server needs to decode it, understand it, do the action, generate the response, send the response to the client, client understands the response and does whatever it needs to do with that. Right. So this is a format. Now this means because TCP does not dictated it only has to be HTTP which means that you can define your own custom format so long as your server understands it as simple as that. For example, if I am writing a simple key value store, I can define my own format."
+    },
+    {
+      "start_seconds": 500,
+      "end_seconds": 560,
+      "start_timestamp": "00:08:20",
+      "end_timestamp": "00:09:20",
+      "text": "Now this means because TCP does not dictated it only has to be HTTP which means that you can define your own custom format so long as your server understands it as simple as that. For example, if I am writing a simple key value store, I can define my own format. Hey, once the TCP connection is established, I would send GET space K and a slash and as soon as you get slash and understand that is a command and the first word you split it by space, the first thing that you do, the first thing that you get is the command that you would want to run. Second thing is the key that I want you to do with it like whatever arguments that command is. Now this is a format that you defined. So long as a server understands it good enough. HTTP is a common format that most web servers understand which is why the world is working with HTTP but it does not mean that you cannot define your own format. So long as your server supports it, your server understands it, your server knows what to"
+    },
+    {
+      "start_seconds": 550,
+      "end_seconds": 610,
+      "start_timestamp": "00:09:10",
+      "end_timestamp": "00:10:10",
+      "text": "HTTP is a common format that most web servers understand which is why the world is working with HTTP but it does not mean that you cannot define your own format. So long as your server supports it, your server understands it, your server knows what to do when it receives a command or a set of input over the TCP connection you are good. Right. So always remember everything, almost everything in computer science is all about abstractions. This has been abstracted. TCP just takes care of sending the data from one place in a reliable way to other. Now what data you send, how that other machine interprets it, it's a RIDEC, it's a TCP's HIDEC. So you can define your own custom format also, you can use HTTP, you can use web sockets, you can use HTTP too, anything. No one cares about it. The idea is so long as your client knows how to send, your server knows how to interpret and get it done good enough. This is something that you should always remember that HTTP is not an enforcement, you can"
+    },
+    {
+      "start_seconds": 600,
+      "end_seconds": 660,
+      "start_timestamp": "00:10:00",
+      "end_timestamp": "00:11:00",
+      "text": "The idea is so long as your client knows how to send, your server knows how to interpret and get it done good enough. This is something that you should always remember that HTTP is not an enforcement, you can define your own format as well. For example, let me give you a practical example, RIDEC does not use HTTP to get the key, put the key, delete the key. It has defined its own custom format which is optimized for its own use case. So a lot of tools, a lot of databases, a lot of technologies, they defried their own custom formats but then which means that you need to have your own clients to do that. The idea is you keep it agnostic, it's up to you. HTTP is a common way to do it, it's a common way to do it. Right? So in most cases, the HTTP, the APS hours that you write will mostly be an HTTP but it need not be that it can only be an HTTP, be open to other possibilities. Right? Okay. Now, HTTP, as a protocol, have multiple specifications. HTTP 1.1 is by far the most adopted, the world is now some of, part of the world has moved"
+    },
+    {
+      "start_seconds": 650,
+      "end_seconds": 710,
+      "start_timestamp": "00:10:50",
+      "end_timestamp": "00:11:50",
+      "text": "Right? Okay. Now, HTTP, as a protocol, have multiple specifications. HTTP 1.1 is by far the most adopted, the world is now some of, part of the world has moved to HTTP 2 and a very small fragment to HTTP 3 but in most cases, you would always see HTTP 1.1 still used very heavily in production which is what will go through the key things that you need to know about HTTP 1.1. HTTP to HTTP 3 are just enhancement on top of it but this is bare minimum that you should definitely know. So HTTP 1.1 is the most commonly used one of the two date. So for a client and server to talk over HTTP, they need to first establish the TCP connection. It can also happen over UDP but in most cases, it is TCP because it is reliable. So now what happens is in HTTP 1.1, your connection is terminated by the web server as part of specification when it sends the response back to the client."
+    },
+    {
+      "start_seconds": 700,
+      "end_seconds": 760,
+      "start_timestamp": "00:11:40",
+      "end_timestamp": "00:12:40",
+      "text": "So now what happens is in HTTP 1.1, your connection is terminated by the web server as part of specification when it sends the response back to the client. So your client, your client wanted to get something done from the server, client created a request, made a request to the server, server received data, server generated response, server send a response to the client and the connection is broken. This is a very common behavior that you see while you write HTTP based web servers. It is typically terminated, it is not an enforcement which is where you see a header like keep it alive or keep alive header just Google about it. So if this header is passed your server would not terminate the connection. So long as the server supports that header but the idea is that typically your connection is broken once you send the request, you get the response to TCP connection is broken. So you almost tend to create a new connection for every request response which is expensive"
+    },
+    {
+      "start_seconds": 750,
+      "end_seconds": 810,
+      "start_timestamp": "00:12:30",
+      "end_timestamp": "00:13:30",
+      "text": "So long as the server supports that header but the idea is that typically your connection is broken once you send the request, you get the response to TCP connection is broken. So you almost tend to create a new connection for every request response which is expensive because 3 way handshake 2 way to get down one request, one response. So for one request and one response, we are sending 3 handshake for our creation and 2 handshake for termination. So it gets very expensive but as I said that it is not mandatory that hey I have to always terminate the connection. There are modern web servers that understands the header connection keep alive. So you pass the case connection and value as keep alive in the HTTP header. Google about it in case you are unaware. Very simple thing but Google about it to get a deeper understanding. Now here what happens is when you pass this header while making the request it tells the server to not terminate the connection unless explicitly asked. So this is how your server. So it is up to the server to decide if I want to terminate or not."
+    },
+    {
+      "start_seconds": 800,
+      "end_seconds": 860,
+      "start_timestamp": "00:13:20",
+      "end_timestamp": "00:14:20",
+      "text": "Now here what happens is when you pass this header while making the request it tells the server to not terminate the connection unless explicitly asked. So this is how your server. So it is up to the server to decide if I want to terminate or not. When it gets keep alive server does not terminate the connection which is what I was saying. That TCP does not enforce a termination of connection. TCP says hey my connection will open forever unless there is an network interruptions or you folks chose to decide to terminate. So your keep alive header is a way for your client to tell the server that hey please not terminate the connection. I might reuse it again. So this is how it looks like. There is no hard bound rules to anything. Everything is flexible in the world of software engineering. Always remember this. Okay. Now the next one that I would like to talk about is web socket. Web socket is the heart and soul of any real time application. So web web socket does is web socket is meant to do by directional communication."
+    },
+    {
+      "start_seconds": 850,
+      "end_seconds": 910,
+      "start_timestamp": "00:14:10",
+      "end_timestamp": "00:15:10",
+      "text": "Web socket is the heart and soul of any real time application. So web web socket does is web socket is meant to do by directional communication. Now what is by directional? So over here in HTTP 1.1 what we saw was client had to invoke an API to the server for which it need to establish the TCP connection. Fire the request get the response and terminate the connection. Now that is expensive and here your client had to make a request for a server to do something. Now what it was or wants to proactively send it to the client that could never happen. This is a limitation of having unidirectional communication which is what web socket solves us for. So what web socket solves us? It solves us for proactive communication from the server to the client without client asking for it. I will give a practical example for that. Imagine you are building a messaging application. Instructor messaging, LinkedIn messaging, anything."
+    },
+    {
+      "start_seconds": 900,
+      "end_seconds": 960,
+      "start_timestamp": "00:15:00",
+      "end_timestamp": "00:16:00",
+      "text": "It solves us for proactive communication from the server to the client without client asking for it. I will give a practical example for that. Imagine you are building a messaging application. Instructor messaging, LinkedIn messaging, anything. Now one way for you to receive a new message is hey you have established the connection periodically. You make a call to the backend server to check hey do I have any new message? Do I have any new message? Do I have any new message? Do I have any new message? You keep pinging the server which is short polling. You are polling the server to see if there is something new for you. If you have something new for you image it is rendering it in the UI. The message you get in the response and you render it in the UI right? That is one way to do it. But if you look carefully, making requests every few seconds is very expensive. Now to give a very rich user experience, it is always better that your server proactively pushes the incoming messages to the user. This happens or this requires servers to proactively push the reader to the client which is what"
+    },
+    {
+      "start_seconds": 950,
+      "end_seconds": 1010,
+      "start_timestamp": "00:15:50",
+      "end_timestamp": "00:16:50",
+      "text": "Now to give a very rich user experience, it is always better that your server proactively pushes the incoming messages to the user. This happens or this requires servers to proactively push the reader to the client which is what bi-directional communication is all about and is facilitated by web socket. So if this pictorial representation of it tells exactly what happens behind the scenes. So for web sockets, your client, obviously your client has to initiate a connection to the server because clients, I don't know clients, I think unless the connection is established. Your client establishes the connection with the server. Once the connection, so this is a normal TCP connection. When the TCP connection is established by doing a three way handshake, then the connection is not terminated unless there is a network interaction or both of them decides to terminate. So connection remains as is and the actual data is sent one after another. Any real time message is stock market ticker water. You can build a lot of real time stock for that. But if you look carefully, there is no termination in between unless all the data is sent or until"
+    },
+    {
+      "start_seconds": 1000,
+      "end_seconds": 1060,
+      "start_timestamp": "00:16:40",
+      "end_timestamp": "00:17:40",
+      "text": "So connection remains as is and the actual data is sent one after another. Any real time message is stock market ticker water. You can build a lot of real time stock for that. But if you look carefully, there is no termination in between unless all the data is sent or until wherever the connection remains open. There is no termination at all. Which means that once the connection is established, all of your latencies are literally transmitting the actual data and getting the actual data. No overhead of anything. So this is why it is used to build real time applications. For example, messaging apps, chat applications, real time experiences, we'll talk about those use cases in some time. But if I were to do this with HTTP 1.1, what would happen? You would have three way handshake, one request, one response, two way teardown, then again three way handshake, one request, one response and then two way teardown. You look closely that here we did so much of actual data transfer rather than worrying about just handshakes for creation and termination."
+    },
+    {
+      "start_seconds": 1050,
+      "end_seconds": 1110,
+      "start_timestamp": "00:17:30",
+      "end_timestamp": "00:18:30",
+      "text": "three way handshake, one request, one response and then two way teardown. You look closely that here we did so much of actual data transfer rather than worrying about just handshakes for creation and termination. Here every time after use sent request and get response, you have to terminate it and so on and so forth. So this is a very significant overhead when you use HTTP 1.1. When you say, but if there is a problem, then why are we even using HTTP 1.1? Why can't we just use WebSockets for all? Persistent connections are very costly. You should not have because it puts a lot of load on your server. So unless there is a very specific need for you to have those connections open forever, having those persistent connections, it only makes sense when you need them. Otherwise, you don't need it. This is this overhead, a lot of companies, a lot of products just accept because it's fine. Right? Because managing WebSockets is a huge pain. So always remember, where to use WebSockets? Whenever you need anything, quote unquote, real time low latency, this is where WebSockets"
+    },
+    {
+      "start_seconds": 1100,
+      "end_seconds": 1160,
+      "start_timestamp": "00:18:20",
+      "end_timestamp": "00:19:20",
+      "text": "fine. Right? Because managing WebSockets is a huge pain. So always remember, where to use WebSockets? Whenever you need anything, quote unquote, real time low latency, this is where WebSockets are your friend. Because this is where your connection is established and then only latency that you encourage for actual data transfer and nothing else. So practical use cases of this is chat. Real time likes on live streams. So let's say some of your favorite celebrity went live on Instagram. There is a small heart button that you press. You tap on it. The cell phone celebrity screen you see, hearts popping out. Right? Real time interaction, which is what is powered through WebSockets. Then stock market takes. If you invest in stock market, you would have seen stock market ticker. Every second you get what is happening in the market and the graph goes up and down and up and down. How that is happening? The backend servers of your favorite app, you're stock trading up like zero, that grew and what not. They're constantly sending data to us. So first your client establishes connection with the backend and then your stock market ticking server, they constantly emit the data to you one after another."
+    },
+    {
+      "start_seconds": 1150,
+      "end_seconds": 1210,
+      "start_timestamp": "00:19:10",
+      "end_timestamp": "00:20:10",
+      "text": "The backend servers of your favorite app, you're stock trading up like zero, that grew and what not. They're constantly sending data to us. So first your client establishes connection with the backend and then your stock market ticking server, they constantly emit the data to you one after another. Right? So this is why you would use WebSockets. When you want to build real time experience, something where you need server to proactively push to you, that is where you would use WebSockets. Right? So as part of exercise for you to have deeper understanding of WebSockets, HTTP 1.1, I assume all of you have it in case you don't write a simple HTTP Web server. Use Flask, use Django, use your favorite programming language and write a simple, expose a simple HTTP based REST API. Data requires, get a response, code it out. That's where you get deeper understanding. Pick your favorite language and start coding it in. Right? Write a simple to do application that takes the data, puts into DB, gets the data, sends it back to the user, build a small front end, build a small backend to get understanding. Right? But specifically to have deeper into WebSockets, there is a very good library called Socket"
+    },
+    {
+      "start_seconds": 1200,
+      "end_seconds": 1260,
+      "start_timestamp": "00:20:00",
+      "end_timestamp": "00:21:00",
+      "text": "Write a simple to do application that takes the data, puts into DB, gets the data, sends it back to the user, build a small front end, build a small backend to get understanding. Right? But specifically to have deeper into WebSockets, there is a very good library called Socket IO. Almost everyone uses that. So try to build a chat application in Socket IO. You can find a ton of tutorials about building chat applications using Socket IO. Do that. Do that. And you see, you would see the benefits of having real time communication. You would see the stark differences that come in when you are proactively sending data from the server to the client without client requesting for it. And you'd see how real time, how great the user experience becomes. Right? I would highly, highly, highly recommend you to implement this. Understand what Socket IO is. You might want to go, like, you may use other languages, but JavaScript preferable. You will find a ton of tutorials around it. JavaScript plus Socket IO. Like, maybe a MongoDB in backend. Even if you don't want to add data, it's fine. But at least build a simple chat application using Socket IO."
+    },
+    {
+      "start_seconds": 1250,
+      "end_seconds": 1273,
+      "start_timestamp": "00:20:50",
+      "end_timestamp": "00:21:13",
+      "text": "You might want to go, like, you may use other languages, but JavaScript preferable. You will find a ton of tutorials around it. JavaScript plus Socket IO. Like, maybe a MongoDB in backend. Even if you don't want to add data, it's fine. But at least build a simple chat application using Socket IO. It would solidify a lot of concepts in your head. Right? And yeah, this is all what I wanted to cover in this one. I hope you found it interesting. Hope you found it. I'm using that set for this one. I'll see you in the next one. Thanks a lot."
+    }
+  ]
+}
