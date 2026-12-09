@@ -1,0 +1,1204 @@
+{
+    "number": "3",
+    "title": "How to approach system design",
+    "text": " So in this one, let's talk about how to approach system design. Let's say you are thrown, like let's say someone has thrown a problem at you. How would you approach that? Because it seemed overwhelming because there are so many components, so many things to decide, like what should be the approach to solve anything? So these are some of the things that I have always done throughout my career, whenever I am designing any system. So let's start with the first one. That first understand that system design is extremely practical. So whenever you are designing any system, think in a very realistic manner. Think if you are the one who are building it, who are going to code it out. How would you design it? Instead of just drawing boxes for the sake of it, that's not a good way to do it. So think of it in a very practical way and then you tackle one problem at a time. So the way I put it is I say that take baby steps no matter what. No matter what you have at hand, take really small baby steps and just go small one step at a time and eventually you will cover you will build a very good system. So there are four or five steps that I do and this is how I recommend people to approach system design. First of all, understand the problem statement. One of the most important things to do over here is have a very good understanding of the problem statement because if you don't have an understanding of problem statement, it's very easy to go in random directions. You are not focusing on the problem that needs to be solved but you will start extending system into different random direction and that's not what you should do. Whenever you are given a problem statement, understand what you are supposed to do. Understand the constraints of the problem statement. For example, if someone says, hey, let's design a tiny URL. Let's design a URL shortener which would handle 100 million requests per month. My God, 100 million requests per month. You are supposed to only handle 100 million requests per month but if you are building system that handles 1 billion requests per month, it's easy to digress. You would be doing over engineering when you are designing the system because when you are given a certain constraint and when you live within that box, you will design a highly optimized system and more often than not, if that system is highly optimized, be it 100 million, be it 200 million, be it 1 million, it's some small changes here and there and you would be able to handle that scale. But it's very essential, very essential for you to limit yourself into the constraints that you have. Ask those critical questions to yourself. The day, whatever you are designing, how you are designing, what are the constraints, what are the core features that you definitely want to have and drop boxes around it. You don't have to digress from those things. That's really important. So build a really solid understanding of the problem statement that is step one into approaching any system design. Step number two is you break the problem statement down into components. It's really essential. So for example, let's say someone tells you, hey, let's design Facebook. Now when someone throws a problem at you that you have want to design something as big as Facebook, the first thing that should come to your mind is hey, what are the features of whatever I'm design in this case Facebook, right? Instead of like, instead of getting overmodified, it's really important to break it down because no one can tackle entire Facebook in one shot. It's really important to split that into multiple, almost mutually exclusive, subcomponent, mutual exclusive components. For example, it could be components, it could be features. For example, I'll give an example to make it much more clear. So let's say if you'd say, hey, design Facebook, you would say hey, whether it would be one component that would take care of authentication, one component would take care of notification, one component would take care of feed, right? I just took three simple features that we use big enough to be its own microservice, right? And then we tackle one at a time. So if the problem statement is big enough, like Facebook split it into features, right? This is the feature one authentication. I need notification, I need feed around it, right? Once you have it, then you pick one at a time and you go deep into it, right? Let's pick authentication and go deep into it or let's say let's pick feed and go deep into it, right? So let's step one that if the problem statement is big enough, you break it down into smaller components and then you tackle one at a time, right? When you're picking up a component, point number three, you dissect that component and then you go deeper into it. That hey, let's say I want to pick feed for implementation. In order to implement feed, what would I need? In order to implement a feed, I would definitely need one web server who is serving the feed that whenever a user comes online, user would make a request, web server would talk to the database, gets the feed and sends it to the user. That's the bare minimum that you have to do. So you need a web server. We're still not designing it, but we are just breaking it into smaller components, smaller code, unquote, subcomponents if we require, right? So we need a web server. We need a database. But now if you think about it, we just solved reading part of it. What about who would write into that database? So you need a generator who is generating the feed for you. You don't know how, you're still not decided on that, but you have just, you're just drawn a boundary that if web server is the one who is serving the feed from the database, there has to be something that is putting in the database, right? So what we do with defined generator that is putting into the database. This way you just drew the line around it, right? Once you become, once you become basically acquainted enough, once you've designed enough systems, you'd realize that hey, it's not just about generating, but let's say if I feed, I might want to aggregate my feed. Let's say there are a lot of posts, which I can aggregate into one post or I can filter things out to optimize. So maybe an optional aggregator, which is aggregating feed for you, you're, or other filtering it out things for you and whatnot. You may just add aggregator around it. But if you're not sure and I deliberately added this, if you're not sure what the responsibility of this would be, just keep it. It's better to not draw boxes for the sake of it. Like even while I was explaining, I deliberately wrote this to convey this message that hey, Arpith seems not so confident on what the responsibility of this aggregator would be. So it's better to skip that out. We know we need web server to serve the feed. We know we need generator to generate the feed. We are not sure we just came up with a fancy word called aggregator and we added it. But we're not sure what it would do. So when in doubt, remove that part because once you build or once you go deeper into each of this sub component, you realize, hey, this is what we will definitely need and then you add that. So this is what structure thinking is all over. So when in doubt, skip that. Once you go deeper, you realize that hey, something like this needs to be there, then you add it. So drawing boxes for the sake of it is not good. Once you know what boundaries you would want to draw, what would be the clear set of responsibilities for each one of the component that you have. That's when you know that hey, I need this. Everything else can take a step back. So in this diagram that I have, I'll not propose anything around aggregator at all because I'm not sure what the responsibility is all about. Drawing for the sake of drawing, not a good idea. Right? Okay. Now for each sub component that we saw because we being engineers, we need to give a little deeper into it. Right? So what would this web server be? What extract would it have? Would it be Python, Bayes, Java, Bayes, NodeJs, Bayes, what not? Which data is would we pick? How would the generator generate the feed? Right? Those details needs to be. So now what the next step would be once you know that you have being like you have attained enough depth that now it's time to make those technical decisions, which is where you go into making these four technical decisions for any and every component that you have, these are the four key things that you need to decide on. Right? We'll go each one of them in very much detailed incoming videos, but I still want to just sprinkle those thoughts out on you. First component that we would first technical component that we would have to think about is database and caching anything and everything around storage. How are you storing the data? Do you need caches? If you need cash to make things fast, where would it lie? How would components talk to that? So first key decision that you would take in a sub component is around database and caching. So storage. Second is around scaling and fault tolerance. So how would a web server scale? Because if there is one server, and if I get one million users, one server will not be able to handle it. We need to have multiple servers put them behind a load balancer. Those decisions would need to be there. Right? Then about fault tolerance. What if my data is crashes? What is my strategy for my system to recover from this failure? Right? Really important. So when you go into those details around scaling and fault tolerance, this should be for every single technical thing that you are adding, think about, think on those lines that hey, how would each component scale? How would each component be fault tolerant? Third is most important, which is asynchronous processing. We will go into details of messaging, using messaging brokers, but just to give you a glimpse of it, asynchronous processing is something that you are not doing right away, but you are pushing a message for a consumer to pick up and do on their own. It's like you telling someone that you are like for example, you would want to do some task, you are not doing the task, you are asking your friend to do it for you. You delegated the task to your friend, you are not worried, you know your friend would do it for you. You are just handing him or her the task that needs to be typed. Right? This is what asynchronous processing is. Right? We will go deeper into what asynchronous processing is, but this is the idea. So for anything, for example, if my web server or other for me to generate a feed, does it need to be done while I am running the app? When user makes a call, should I generate my feed then or should I have it pre-generated? Right? Because imagine you are logging on to Instagram and Instagram taking five minutes to load the feed because it is generating on the time, on that time. Not a good idea, right? So you would want to do it in an asynchronous way that behind a scene it is generating and keeping the feed ready for you to just scroll through it. Right? This is asynchronous processing. Right? And the fourth one is around communication. How different components will communicate with each other? When I say communication, this is technical detail. TCP, UDP, HTTP, Web Sockets, GRPC, what not? How would communicate? How would web server and database talk to each other? How would generator service and web service like web server may want to talk to each other? How would generator read from other data sources, for example, communication part, web server or rather sorry, web socket, GRPC, HTTP and rest tank points, those parts, right? These are the things, these are four critical things that you would be looking at into all the sub components that you design. Because that's when you know that you are designing a good system, right? Okay, now that you went into details of each of this, but now you might find a need that, hey, web server is decent enough. I know it's like I literally just have to start writing code to power a web server, maybe flash jango, spring boot and whatnot, right? But when it comes to generator, I'm not sure like, I'm still know it better, like I can, I would still need to split this generator into something more, because this generator is not a stand-alone thing, it would need to read from other places, right? So that is what you do is you now start to think of that hey, do I need to split my generator into multiple even smaller components where each one having its own set of responsibility. When we design other systems, you would get a very nice idea of it, but try to understand what we are discussing here that if there if you find a need to split a component which is generic enough as a generator, that how do you actually do which is where I say that where the hat of an engineer and think with you are implementing it, how would you write code to implement a generator? How would you actually implement it? When you go into those details, you would find out that hey, I might need something that is reading from other services and merging it. Now, and merging it and maybe having some data space where you're storing some temporary information and this becomes your generator. So, generator itself consists of two or three components, right or other sub sub components, right? And it needs interaction from let's say post-service, recommendation service and follow service, right? Someone who knows that because for me to generate a feed, for a feed generator, to generate a feed, it needs to know who you follow, it needs to use information from recommendation engine so that it can recommend you content that you are more likely to like and share and subscribe and whatnot. And then a post service to populate the details of it, right? So, that is where information from the followers like your like the people you follow, the recommendation that the system generated and the post service, you would merge all of them and put it into feed database which is used by a observer to do it, right? When you start thinking of implementation, you realize hey, these are different things I would need to interface with which is where I say approach it in a very structured way. It's always better to go things top down when you're given a very big problem like Facebook, design Facebook, design Uber, design Tinder, right? Start with features, break each one of them down and solve it. If you're given a very specific problem, start bottom up, start with designing database and what not? So, that typically two ways to do it, big even problem, start top down, small details or rather very focused problem, start bottom up. It's typically how most senior engineers approach any system in general, right? So, yeah, that's all what I wanted to cover. This is all about how to approach system design and again, just to reiterate, it's very practical. Every single system design question, every single system design that you are thrown at is extremely practical and it needs to be approached in a very structured way. It's not something which is chaotic, it's not something that you can't mug, it's something that you need to build that intuition, right? And I hope I showed you one of the ways to build that intuition around it. When we design more systems, you'll get very nice idea on how we're approaching one problem at a time. And yeah, this is what I wanted to cover in this one. I hope you found it interesting. I hope you found it amazing. That's it for this one. I'll see you in the next one. Thanks a lot.",
+    "chunks": [
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 0.0,
+            "end": 3.52,
+            "text": " So in this one, let's talk about how to approach system design."
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 3.52,
+            "end": 7.5200000000000005,
+            "text": " Let's say you are thrown, like let's say someone has thrown a problem at you."
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 7.5200000000000005,
+            "end": 9.200000000000001,
+            "text": " How would you approach that?"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 9.200000000000001,
+            "end": 14.4,
+            "text": " Because it seemed overwhelming because there are so many components, so many things to decide,"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 14.4,
+            "end": 17.36,
+            "text": " like what should be the approach to solve anything?"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 17.36,
+            "end": 22.16,
+            "text": " So these are some of the things that I have always done throughout my career,"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 22.16,
+            "end": 24.560000000000002,
+            "text": " whenever I am designing any system."
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 24.560000000000002,
+            "end": 26.32,
+            "text": " So let's start with the first one."
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 26.32,
+            "end": 31.76,
+            "text": " That first understand that system design is extremely practical."
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 31.76,
+            "end": 36.56,
+            "text": " So whenever you are designing any system, think in a very realistic manner."
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 36.56,
+            "end": 41.84,
+            "text": " Think if you are the one who are building it, who are going to code it out."
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 42.64,
+            "end": 44.0,
+            "text": " How would you design it?"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 44.0,
+            "end": 47.84,
+            "text": " Instead of just drawing boxes for the sake of it, that's not a good way to do it."
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 48.64,
+            "end": 54.88,
+            "text": " So think of it in a very practical way and then you tackle one problem at a time."
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 54.88,
+            "end": 60.080000000000005,
+            "text": " So the way I put it is I say that take baby steps no matter what."
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 60.72,
+            "end": 65.28,
+            "text": " No matter what you have at hand, take really small baby steps and"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 66.32000000000001,
+            "end": 71.76,
+            "text": " just go small one step at a time and eventually you will cover you will build a very good system."
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 71.76,
+            "end": 78.0,
+            "text": " So there are four or five steps that I do and this is how I recommend people to approach system design."
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 78.0,
+            "end": 81.44,
+            "text": " First of all, understand the problem statement."
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 81.44,
+            "end": 86.96,
+            "text": " One of the most important things to do over here is have a very good understanding of the problem"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 86.96,
+            "end": 92.32,
+            "text": " statement because if you don't have an understanding of problem statement, it's very easy to go in random"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 92.32,
+            "end": 98.4,
+            "text": " directions. You are not focusing on the problem that needs to be solved but you will start"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 98.4,
+            "end": 103.2,
+            "text": " extending system into different random direction and that's not what you should do."
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 103.68,
+            "end": 108.47999999999999,
+            "text": " Whenever you are given a problem statement, understand what you are supposed to do."
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 108.48,
+            "end": 112.08,
+            "text": " Understand the constraints of the problem statement."
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 112.08,
+            "end": 116.0,
+            "text": " For example, if someone says, hey, let's design a tiny URL."
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 116.0,
+            "end": 121.68,
+            "text": " Let's design a URL shortener which would handle 100 million requests per month."
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 122.64,
+            "end": 124.16,
+            "text": " My God, 100 million requests per month."
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 124.88,
+            "end": 131.84,
+            "text": " You are supposed to only handle 100 million requests per month but if you are building system that"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 131.84,
+            "end": 135.36,
+            "text": " handles 1 billion requests per month, it's easy to digress."
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 136.32000000000002,
+            "end": 140.96,
+            "text": " You would be doing over engineering when you are designing the system because when you are given"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 140.96,
+            "end": 147.04000000000002,
+            "text": " a certain constraint and when you live within that box, you will design a highly optimized system"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 147.04000000000002,
+            "end": 154.0,
+            "text": " and more often than not, if that system is highly optimized, be it 100 million, be it 200 million,"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 154.0,
+            "end": 159.12,
+            "text": " be it 1 million, it's some small changes here and there and you would be able to handle that scale."
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 159.12,
+            "end": 166.08,
+            "text": " But it's very essential, very essential for you to limit yourself into the constraints that you have."
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 166.08,
+            "end": 168.16,
+            "text": " Ask those critical questions to yourself."
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 168.16,
+            "end": 172.0,
+            "text": " The day, whatever you are designing, how you are designing, what are the constraints,"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 172.0,
+            "end": 176.64000000000001,
+            "text": " what are the core features that you definitely want to have and drop boxes around it."
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 176.64000000000001,
+            "end": 179.84,
+            "text": " You don't have to digress from those things."
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 180.4,
+            "end": 181.36,
+            "text": " That's really important."
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 181.36,
+            "end": 187.44,
+            "text": " So build a really solid understanding of the problem statement that is step one into approaching any"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 187.44,
+            "end": 193.76,
+            "text": " system design. Step number two is you break the problem statement down into components."
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 193.76,
+            "end": 200.64,
+            "text": " It's really essential. So for example, let's say someone tells you, hey, let's design Facebook."
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 200.64,
+            "end": 205.92,
+            "text": " Now when someone throws a problem at you that you have want to design something as big as Facebook,"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 206.4,
+            "end": 213.2,
+            "text": " the first thing that should come to your mind is hey, what are the features of whatever I'm"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 213.2,
+            "end": 219.92,
+            "text": " design in this case Facebook, right? Instead of like, instead of getting overmodified,"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 219.92,
+            "end": 226.16,
+            "text": " it's really important to break it down because no one can tackle entire Facebook in one shot."
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 226.16,
+            "end": 232.64,
+            "text": " It's really important to split that into multiple, almost mutually exclusive,"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 233.51999999999998,
+            "end": 238.23999999999998,
+            "text": " subcomponent, mutual exclusive components. For example, it could be components, it could be features."
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 238.72,
+            "end": 241.92000000000002,
+            "text": " For example, I'll give an example to make it much more clear."
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 241.92000000000002,
+            "end": 247.28,
+            "text": " So let's say if you'd say, hey, design Facebook, you would say hey, whether it would be one component"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 247.28,
+            "end": 252.32000000000002,
+            "text": " that would take care of authentication, one component would take care of notification, one component"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 252.32000000000002,
+            "end": 259.28000000000003,
+            "text": " would take care of feed, right? I just took three simple features that we use big enough to be its own"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 259.28000000000003,
+            "end": 266.16,
+            "text": " microservice, right? And then we tackle one at a time. So if the problem statement is big enough,"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 266.16,
+            "end": 272.40000000000003,
+            "text": " like Facebook split it into features, right? This is the feature one authentication. I need"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 272.40000000000003,
+            "end": 279.20000000000005,
+            "text": " notification, I need feed around it, right? Once you have it, then you pick one at a time and you go"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 279.20000000000005,
+            "end": 284.32000000000005,
+            "text": " deep into it, right? Let's pick authentication and go deep into it or let's say let's pick feed"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 284.32000000000005,
+            "end": 290.0,
+            "text": " and go deep into it, right? So let's step one that if the problem statement is big enough,"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 290.0,
+            "end": 296.16,
+            "text": " you break it down into smaller components and then you tackle one at a time, right?"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 296.72,
+            "end": 302.88,
+            "text": " When you're picking up a component, point number three, you dissect that component and then you go"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 302.88,
+            "end": 309.04,
+            "text": " deeper into it. That hey, let's say I want to pick feed for implementation. In order to implement"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 309.04,
+            "end": 315.2,
+            "text": " feed, what would I need? In order to implement a feed, I would definitely need one web server"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 315.28,
+            "end": 320.88,
+            "text": " who is serving the feed that whenever a user comes online, user would make a request,"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 321.44,
+            "end": 327.59999999999997,
+            "text": " web server would talk to the database, gets the feed and sends it to the user. That's the"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 327.59999999999997,
+            "end": 332.0,
+            "text": " bare minimum that you have to do. So you need a web server. We're still not designing it, but we are"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 332.0,
+            "end": 338.88,
+            "text": " just breaking it into smaller components, smaller code, unquote, subcomponents if we require, right?"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 338.88,
+            "end": 344.64,
+            "text": " So we need a web server. We need a database. But now if you think about it, we just solved"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 344.64,
+            "end": 352.0,
+            "text": " reading part of it. What about who would write into that database? So you need a generator who is"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 352.0,
+            "end": 357.84,
+            "text": " generating the feed for you. You don't know how, you're still not decided on that, but you have just,"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 358.56,
+            "end": 365.36,
+            "text": " you're just drawn a boundary that if web server is the one who is serving the feed from the database,"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 365.36,
+            "end": 371.84000000000003,
+            "text": " there has to be something that is putting in the database, right? So what we do with defined"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 371.84000000000003,
+            "end": 378.8,
+            "text": " generator that is putting into the database. This way you just drew the line around it, right? Once you"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 378.8,
+            "end": 384.24,
+            "text": " become, once you become basically acquainted enough, once you've designed enough systems,"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 384.24,
+            "end": 389.36,
+            "text": " you'd realize that hey, it's not just about generating, but let's say if I feed, I might want to"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 389.36,
+            "end": 394.64,
+            "text": " aggregate my feed. Let's say there are a lot of posts, which I can aggregate into one post or I can"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 394.64,
+            "end": 401.12,
+            "text": " filter things out to optimize. So maybe an optional aggregator, which is aggregating feed for you,"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 401.12,
+            "end": 407.03999999999996,
+            "text": " you're, or other filtering it out things for you and whatnot. You may just add aggregator around it."
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 407.03999999999996,
+            "end": 412.08,
+            "text": " But if you're not sure and I deliberately added this, if you're not sure what the responsibility of"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 412.08,
+            "end": 420.56,
+            "text": " this would be, just keep it. It's better to not draw boxes for the sake of it. Like even while I was"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 420.56,
+            "end": 429.28000000000003,
+            "text": " explaining, I deliberately wrote this to convey this message that hey, Arpith seems not so confident"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 429.28000000000003,
+            "end": 434.8,
+            "text": " on what the responsibility of this aggregator would be. So it's better to skip that out."
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 435.6,
+            "end": 441.84000000000003,
+            "text": " We know we need web server to serve the feed. We know we need generator to generate the feed. We are"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 441.84000000000003,
+            "end": 448.56,
+            "text": " not sure we just came up with a fancy word called aggregator and we added it. But we're not sure what"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 448.56,
+            "end": 455.44,
+            "text": " it would do. So when in doubt, remove that part because once you build or once you go deeper into"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 455.44,
+            "end": 461.12,
+            "text": " each of this sub component, you realize, hey, this is what we will definitely need and then you add that."
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 462.16,
+            "end": 468.96,
+            "text": " So this is what structure thinking is all over. So when in doubt, skip that. Once you go deeper,"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 468.96,
+            "end": 474.56,
+            "text": " you realize that hey, something like this needs to be there, then you add it. So drawing boxes for"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 474.56,
+            "end": 481.36,
+            "text": " the sake of it is not good. Once you know what boundaries you would want to draw, what would be the"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 481.36,
+            "end": 488.08,
+            "text": " clear set of responsibilities for each one of the component that you have. That's when you know that"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 488.08,
+            "end": 493.84000000000003,
+            "text": " hey, I need this. Everything else can take a step back. So in this diagram that I have, I'll not"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 493.84000000000003,
+            "end": 499.04,
+            "text": " propose anything around aggregator at all because I'm not sure what the responsibility is all about."
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 499.04,
+            "end": 505.68,
+            "text": " Drawing for the sake of drawing, not a good idea. Right? Okay. Now for each sub component that we saw"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 505.68,
+            "end": 512.24,
+            "text": " because we being engineers, we need to give a little deeper into it. Right? So what would this"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 512.24,
+            "end": 517.6,
+            "text": " web server be? What extract would it have? Would it be Python, Bayes, Java, Bayes, NodeJs, Bayes,"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 517.6,
+            "end": 523.2,
+            "text": " what not? Which data is would we pick? How would the generator generate the feed? Right? Those details"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 523.2,
+            "end": 528.6400000000001,
+            "text": " needs to be. So now what the next step would be once you know that you have being like you have"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 528.6400000000001,
+            "end": 534.24,
+            "text": " attained enough depth that now it's time to make those technical decisions, which is where you go"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 534.24,
+            "end": 540.0,
+            "text": " into making these four technical decisions for any and every component that you have, these are the"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 540.0,
+            "end": 545.2,
+            "text": " four key things that you need to decide on. Right? We'll go each one of them in very much detailed"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 545.2,
+            "end": 551.2800000000001,
+            "text": " incoming videos, but I still want to just sprinkle those thoughts out on you. First component that"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 551.28,
+            "end": 556.3199999999999,
+            "text": " we would first technical component that we would have to think about is database and caching anything"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 556.3199999999999,
+            "end": 562.16,
+            "text": " and everything around storage. How are you storing the data? Do you need caches? If you need cash to"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 562.16,
+            "end": 567.8399999999999,
+            "text": " make things fast, where would it lie? How would components talk to that? So first key decision"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 567.8399999999999,
+            "end": 574.3199999999999,
+            "text": " that you would take in a sub component is around database and caching. So storage. Second is around"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 574.3199999999999,
+            "end": 580.16,
+            "text": " scaling and fault tolerance. So how would a web server scale? Because if there is one server,"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 580.16,
+            "end": 584.9599999999999,
+            "text": " and if I get one million users, one server will not be able to handle it. We need to have multiple"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 584.9599999999999,
+            "end": 590.0,
+            "text": " servers put them behind a load balancer. Those decisions would need to be there. Right? Then about fault"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 590.0,
+            "end": 597.4399999999999,
+            "text": " tolerance. What if my data is crashes? What is my strategy for my system to recover from this failure?"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 597.4399999999999,
+            "end": 602.9599999999999,
+            "text": " Right? Really important. So when you go into those details around scaling and fault tolerance,"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 602.9599999999999,
+            "end": 607.68,
+            "text": " this should be for every single technical thing that you are adding, think about, think on those"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 607.68,
+            "end": 611.92,
+            "text": " lines that hey, how would each component scale? How would each component be fault tolerant?"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 612.64,
+            "end": 618.16,
+            "text": " Third is most important, which is asynchronous processing. We will go into details of messaging,"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 618.16,
+            "end": 623.1999999999999,
+            "text": " using messaging brokers, but just to give you a glimpse of it, asynchronous processing is something"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 623.1999999999999,
+            "end": 630.56,
+            "text": " that you are not doing right away, but you are pushing a message for a consumer to pick up and do"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 630.56,
+            "end": 636.3199999999999,
+            "text": " on their own. It's like you telling someone that you are like for example, you would want to do"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 636.32,
+            "end": 641.84,
+            "text": " some task, you are not doing the task, you are asking your friend to do it for you. You delegated"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 641.84,
+            "end": 648.1600000000001,
+            "text": " the task to your friend, you are not worried, you know your friend would do it for you. You are just"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 648.1600000000001,
+            "end": 654.08,
+            "text": " handing him or her the task that needs to be typed. Right? This is what asynchronous processing is."
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 654.08,
+            "end": 658.4000000000001,
+            "text": " Right? We will go deeper into what asynchronous processing is, but this is the idea. So for anything,"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 658.4000000000001,
+            "end": 666.0,
+            "text": " for example, if my web server or other for me to generate a feed, does it need to be done"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 666.88,
+            "end": 672.4000000000001,
+            "text": " while I am running the app? When user makes a call, should I generate my feed then or should I have"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 672.4000000000001,
+            "end": 678.72,
+            "text": " it pre-generated? Right? Because imagine you are logging on to Instagram and Instagram taking five"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 678.72,
+            "end": 684.88,
+            "text": " minutes to load the feed because it is generating on the time, on that time. Not a good idea, right?"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 684.88,
+            "end": 689.6,
+            "text": " So you would want to do it in an asynchronous way that behind a scene it is generating and keeping"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 689.6800000000001,
+            "end": 696.64,
+            "text": " the feed ready for you to just scroll through it. Right? This is asynchronous processing. Right?"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 696.64,
+            "end": 702.8000000000001,
+            "text": " And the fourth one is around communication. How different components will communicate with each"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 702.8000000000001,
+            "end": 710.24,
+            "text": " other? When I say communication, this is technical detail. TCP, UDP, HTTP, Web Sockets, GRPC, what not?"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 710.24,
+            "end": 714.4,
+            "text": " How would communicate? How would web server and database talk to each other? How would"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 714.4,
+            "end": 719.52,
+            "text": " generator service and web service like web server may want to talk to each other? How would generator"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 719.52,
+            "end": 725.68,
+            "text": " read from other data sources, for example, communication part, web server or rather sorry,"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 725.68,
+            "end": 731.36,
+            "text": " web socket, GRPC, HTTP and rest tank points, those parts, right? These are the things, these are"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 731.36,
+            "end": 737.12,
+            "text": " four critical things that you would be looking at into all the sub components that you design."
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 737.76,
+            "end": 745.04,
+            "text": " Because that's when you know that you are designing a good system, right? Okay, now that you"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 745.04,
+            "end": 754.72,
+            "text": " went into details of each of this, but now you might find a need that, hey, web server is decent enough."
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 754.72,
+            "end": 759.76,
+            "text": " I know it's like I literally just have to start writing code to power a web server, maybe"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 759.84,
+            "end": 766.08,
+            "text": " flash jango, spring boot and whatnot, right? But when it comes to generator, I'm not sure like,"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 766.08,
+            "end": 773.6,
+            "text": " I'm still know it better, like I can, I would still need to split this generator into something more,"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 773.6,
+            "end": 780.56,
+            "text": " because this generator is not a stand-alone thing, it would need to read from other places, right?"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 780.56,
+            "end": 788.88,
+            "text": " So that is what you do is you now start to think of that hey, do I need to split my generator"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 788.88,
+            "end": 794.96,
+            "text": " into multiple even smaller components where each one having its own set of responsibility."
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 794.96,
+            "end": 800.64,
+            "text": " When we design other systems, you would get a very nice idea of it, but try to understand what we"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 800.64,
+            "end": 808.88,
+            "text": " are discussing here that if there if you find a need to split a component which is generic enough"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 808.88,
+            "end": 814.32,
+            "text": " as a generator, that how do you actually do which is where I say that where the hat of an engineer"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 814.32,
+            "end": 821.36,
+            "text": " and think with you are implementing it, how would you write code to implement a generator?"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 821.36,
+            "end": 826.6400000000001,
+            "text": " How would you actually implement it? When you go into those details, you would find out that hey,"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 826.6400000000001,
+            "end": 834.72,
+            "text": " I might need something that is reading from other services and merging it. Now, and merging it and"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 834.72,
+            "end": 839.6,
+            "text": " maybe having some data space where you're storing some temporary information and this becomes your"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 840.08,
+            "end": 846.96,
+            "text": " generator. So, generator itself consists of two or three components, right or other sub sub components,"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 846.96,
+            "end": 853.9200000000001,
+            "text": " right? And it needs interaction from let's say post-service, recommendation service and follow"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 853.9200000000001,
+            "end": 859.84,
+            "text": " service, right? Someone who knows that because for me to generate a feed, for a feed generator,"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 859.84,
+            "end": 865.12,
+            "text": " to generate a feed, it needs to know who you follow, it needs to use information from"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 865.12,
+            "end": 871.04,
+            "text": " recommendation engine so that it can recommend you content that you are more likely to like and share"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 871.04,
+            "end": 876.88,
+            "text": " and subscribe and whatnot. And then a post service to populate the details of it, right? So,"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 876.88,
+            "end": 883.52,
+            "text": " that is where information from the followers like your like the people you follow, the recommendation"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 883.52,
+            "end": 888.24,
+            "text": " that the system generated and the post service, you would merge all of them and put it into feed"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 888.24,
+            "end": 893.52,
+            "text": " database which is used by a observer to do it, right? When you start thinking of implementation,"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 893.52,
+            "end": 897.92,
+            "text": " you realize hey, these are different things I would need to interface with which is where I say"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 898.64,
+            "end": 905.76,
+            "text": " approach it in a very structured way. It's always better to go things top down when you're given"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 905.76,
+            "end": 912.24,
+            "text": " a very big problem like Facebook, design Facebook, design Uber, design Tinder, right? Start with"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 912.24,
+            "end": 917.28,
+            "text": " features, break each one of them down and solve it. If you're given a very specific problem,"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 917.28,
+            "end": 922.24,
+            "text": " start bottom up, start with designing database and what not? So, that typically two ways to do it,"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 922.96,
+            "end": 929.04,
+            "text": " big even problem, start top down, small details or rather very focused problem, start bottom up."
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 929.04,
+            "end": 936.0,
+            "text": " It's typically how most senior engineers approach any system in general, right? So, yeah, that's all"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 936.0,
+            "end": 941.6800000000001,
+            "text": " what I wanted to cover. This is all about how to approach system design and again, just to reiterate,"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 941.6800000000001,
+            "end": 946.96,
+            "text": " it's very practical. Every single system design question, every single system design that you are"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 946.96,
+            "end": 953.6800000000001,
+            "text": " thrown at is extremely practical and it needs to be approached in a very structured way. It's not"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 953.6800000000001,
+            "end": 959.0400000000001,
+            "text": " something which is chaotic, it's not something that you can't mug, it's something that you need to build"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 959.0400000000001,
+            "end": 964.72,
+            "text": " that intuition, right? And I hope I showed you one of the ways to build that intuition around it."
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 964.72,
+            "end": 970.5600000000001,
+            "text": " When we design more systems, you'll get very nice idea on how we're approaching one problem at a time."
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 970.5600000000001,
+            "end": 974.48,
+            "text": " And yeah, this is what I wanted to cover in this one. I hope you found it interesting. I hope you"
+        },
+        {
+            "number": "3",
+            "title": "How to approach system design",
+            "start": 974.48,
+            "end": 978.8000000000001,
+            "text": " found it amazing. That's it for this one. I'll see you in the next one. Thanks a lot."
+        }
+    ]
+}

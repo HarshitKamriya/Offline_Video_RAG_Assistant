@@ -1,0 +1,1617 @@
+{
+    "number": "5",
+    "title": "Relational Databases",
+    "text": " So in this one, let's talk about relational databases. Now databases in general are most critical component of any system. The way I put it is I always say database is the most brittle component of any architecture. If you know your database will have more than half the battle is one because most response buying most latencies most things that if it goes down it takes everybody with it its database. If you solve your database problem really well your system will be very stable no matter what right. So in this one let's go deeper into relational databases. Future videos will cover non relational databases and other aspects of it but today like in this one I like to spend a lot of time around relational databases and more importantly as it properties. Okay, so in relational databases data is stored and represented in rows and columns everyone knows it but now let me tell you a very interesting story. So always remember this whenever something new comes up something revolutionary comes up. It always finds its first set of application in the financial domain. So when computers were invented the first set of programs that were written were all accounting programs right. So what happened earlier people used to do accounting on sheets of papers which were literally arranged in rows and columns exactly how our Microsoft Excel or Google spreadsheet looks like exactly the same right people used to do accounting on that. So when computers came in the first set of programs that were written sold ledgers for them ledgers basically excellent spreadsheet right. So you would always find this whenever something revolutionary comes up it always finds its application in the financial domain. Let's start with that when computers came up financial problem internet came up payment systems were the were the first ones that were built bank went on banks went online the first thing databases were built to cater to those needs when blockchain came in the first set of applications were cryptocurrency doing money transfer. So you see something revolutionary comes up it would always find its first set of applications in the financial domain. So which means that when databases were first created they were created to solve the problems of financial systems. So which is where you see the way ledgers were drawn on sheet of paper were exactly how our databases were modeled in rows and columns right. And given that now the information was digitized earlier it was sheets of papers that people used to do accounting in those rows and columns are now in computers in databases not get connected to internet per se right right now when the computers first came up there was no internet still isolated setup of computers had those small databases where people connected and get it done like so small networks were created not massive internet per se right. So which is where the first set of databases that were created were created for the sake of financial systems. So which is where because the hundred financial data the kind of properties also that the databases provide were related to enter that financial systems were just fine. Which is where you see the day they needed data to be consistent they needed data to be durable they needed high integrity between it will cover all of them in detail right they needed constraints to ensure that they needed everything to be in one place. Which is why you see these are like very common traits of relational databases right. So we'll go into acid properties that relational databases provide and how and what each of those guarantees right and this is the heart and soul of why most people pick relational databases whenever they need quote unquote transactions right. So let me talk about it. So in relational databases we have something called as transactions transactions are atomic unit of work will cover acid in very detail in the coming sections. But the transactions are something that helps us build systems which are correct. They help us build applications logic which is correct no matter what the reason relational databases are famous is because they give us acid guarantees. Now names aren't fancy but that's what it says A for atomicity C for consistency I for isolation B for durability. Now let's talk about each one of them in depth. First is atomicity atomicity implies that all the statements within a transaction takes effect or none of them takes effect. So the idea is let's say in my financial system in my financial system if I were to insert data in two different tables I can wrap it in a transaction such that either both of them happens or none of them happens. It would never happen that I made entry in one data in one table but before I was able to write in another my system crash and I am now having an inconsistent state. This is what atomicity is all about that no matter how many statements I run in my transaction either all of them would be executed or none of them would be executed. This is atomicity and this is one of the most important features of relational databases. Even not it does not mean that non-radational databases do not provide that they are just talking about relational databases at the moment. So atomicity is one of the most critical properties of any relational databases that is out there. Now I will give an example from a non-financial domain to make a very clear understanding of it. So let's say if I am building a social network and in social network what I want to do is I would want to whenever a user publishes a post I want to create an entry in the post table and in the statistics table I have total post I want to into a count plus plus of that for that specific user. Now I have two updates. First is insert which is changing something in the database inserting the row in the post table. Second is update where I am updating the total post of the user. Now what happens if I do not trap this in a transaction. So let's say my first statement ran and before it could execute second statement my machine crashed. What would happen? I would have an entry in my post table but my counts would not have been updated which means that it would say that actually this user has let's say five post but my count still says four post. So when someone goes to the profile they would say oh total four post but with scrolls would fight five post. This is inconsistency. We don't want that. We want strong consistency of data. We want atomicity that if it happens both of the statements execute either none of them does. This is what relational databases provide out of the box. You just have to wrap your statements within the transaction. So you say transaction start and then you write your statement and then you say commit. When you say commit both of them would take its effect otherwise none of them would. This is atomicity. No matter how many statements you provide either all of them take its effect or none of them take its effect. This ensures that it would never happen that one of them took effect while others did not even get chance to execute. This is a brilliant property specially for financial systems and obviously by financial systems needed because assume that you are moving or you are transferring data from A's account to B's account and amount divided from A but before it got traded to be my system crashed what would happen money just to vanished right that cannot happen that's why atomicity is very important property and relational databases through the RSA transactions provide that. Second is consistency. Now in financial system it is very important to have your data in a very consistent state which means that for example I should not be allowed to transfer money from one account to another in a situation where let's say I only have 100 dollars in my account I should not be able to I should not be allowed to transfer 200 dollars to the users right to another user. Now this is consistency no matter what happens my database always moves from one consistent state to another consistent state. The way relational databases give you this is through constraints. You can define constraints on relational databases some are called check constraints some are called foreign key constraints and whatnot. So these there are many depending on your favorite database my SQL postgres or I go through the documentation and see the different kinds of constraints they provide and when you use them you ensure that no matter what happens your data will never go in an inconsistent state. Some examples constraints cascades and triggers. Now I'll just brief you about what cascades is so cascades are very interesting cascades suggest that if you delete a particular row you want to delete everything associated with it. For example let's say I have a foreign key relationship between two tables one is parent another is child right. If my parent got deleted let's say let me be little more specific. Let's say my parent table is user stable child table is post table right. So whenever I post this created the post is created for a particular user that this user published a post. Now if I delete my users entry one of the user's entry then all of this post for that were written by that user are now orphaned. So cascades what they do is if your parent gets deleted all the children gets automatically deleted. You don't have to write explicit delete for that but if you'd want to you can just define a cascade on cascade delete which would delete the other stuff the child when the parent gets deleted the child automatically ties off or they're deleted there. This is such a beautiful feature because what it would ensure is you don't have to make your application logic complicated you can just rely on your database because your database would do it within a transaction without you having to worry about anything right. So if you want to do something like triggers what they do is when you use specify a trigger that on update trigger this and on trigger specify what you need to do when something else happens you can invoke a function you can write a sequence statement at a when a particular entry gets updated update this particular part I'll give an example live example on that. Then whenever I create an entry in the post table I want to do countless plus you can also implement this with triggers you can also wrap it in a transaction with typically prefer wrapping it in a transaction because it's your business logic you have under control otherwise when you write triggers it's very much specific to databases right. So people typically prefer writing transactions and putting those business logic there rather than triggers but you should know what constraints are what cascades are and what triggers are in case you are unaware just go ahead and implement prototype it you'll have much deeper understanding but this is exactly what I've explained and this is what happens behind the scenes okay now here is this is what consistency was all about now next is durability imagine in financial system you cannot just say hey my data just finished you cannot do that right because this is where when you say that hey this transaction is coated committed no matter what happens no matter if your machine crashes so long as your disk is there your data should be durable your data should not get deleted or sorry your data should not just vanish out of the blue right your transaction when your transaction commits your changes should outlive the outage durability is one of the most important feature of almost any database because they give you that guarantee especially when I talk about a relational database they give you this guarantee that when you commit a transaction that commit is actually being written on the disk no matter now what happens except someone just drills the hole through the disk your data would still be there this is what your abilities all about and the final one which is the most important was most interesting one is isolation so we learned about transactions right transactions you can specify multiple statements now when your relational database is running it's not that at one time only one transaction is happening at one time multiple transactions can run now when multiple transactions are executing at the same time how much of transparency of one transaction should be visible to other is defined by isolation now the worst case you will say hey when one transaction is running I should not be running any other transaction this is what serializable isolation level is all about there are three other isolation levels it's little out of scope but more than but would recommend you to just go through it just you're just to google such away but just understand this part on what isolation is all about when I say isolation it implies that how much of details of one transaction is available to other transaction right so for example if my one transition have was running this one two three four five statements my second transaction was running this three statement let's see these two are at happening at the exact same time should the changes happening in this three statement be visible in this transaction or not this is what isolation is all about depending on there are four isolation levels each one of them makes it more stricter than other some says it's totally there some says it's after commuter some says it's not at all and what not little out of scope little specific to database but you'll get a idea the idea of isolation level over here is purely purely how much of transparency from these statements of this one transaction be there on this other transaction right this is isolation so when multiple transactions run at the exact same time now how much of data of one is available to other I'll give an example just to clarify that if let's say my transaction one wrote a data into a particular table let's say there was a table in which there was a column whose value was updated to 10 but transaction has not yet committed now the value that was updated was through this update statement now when transaction to ran and it read the value should transaction to read 10 but if transaction one is not yet committed and transaction to read 10 that transaction to becomes inconsistent right so you can configure this I these are isolation levels F I I these are isolation levels and how much of isolation you want transaction one to be from transaction to right so should you allow this 10 to be read by transaction to or not this is what our isolation level defines this is how your database arranges the transaction such that it maintains that isolation between them so there are four very common isolation levels but databases can choose to implement others just Google search of it just Google search isolation level in relational databases you'll find a bunch of you'll find four of them four most common other databases choose to implement few here and then but I would recommend you to play around with it and see how it behaves right okay this is about isolation in most cases let me talk a little more practical in most cases you don't tune the isolation level most cases you go with something called as repeatable read which is fairly almost standard practice when you start your my sequels are what that is the default one that it starts with and in most cases you don't have to change it most cases right in some high throughput application in some use cases you do change it but it's not so critical about it right you should definitely be aware of what isolation levels are just Google search away right okay so relational databases are there to answer these or are there to provide you with this four amazing guarantees atomicity consistency isolation durability right now you get this four thing when you get this four thing you choose when you pick a relational database you pick one because you want acid because that's the highlight of it right so you need to have a very detailed understanding of what acid is all about right so what I would recommend is do this exercise because theoretical knowledge it's okay but having that hands on experience makes a lot of difference so what I would recommend is do this very three simple thing first set up a sequel database beat my sequel post where pick your favorite right create a schema for a social network like user post profile photos following stats and whatnot go in the complexities that you would want to dive deep into right and try to model relationship between them try to model constraints within them right once you do that so this would help you build an understanding on how relational databases are modeled go through Google search it you'll find some schemas you'll find something but explore it on your right go through that struggle go through that grind and understand it in depth and once you do this once you have this schema at least have your users and profile tables and users is your authentication users table and profile is your detailed profile that we that we typically have now what you do to understand transactions what I would recommend is you insert the data in users and profile in one transaction and see what happens right and when you do it just when you write that transaction kill your process in between and see how your data is reacts to it right it's very fun when you do it you just have to log it to my sequel console and fire those statements start transaction insert this and then you kill your database and then see how your database reacts has like do like is any inconsistent senior data or not if there is why there is an inconsistent in data if not then you understand how transactions are working right highly highly highly highly recommend you to go through this you'll have wide effort to when you go into those implementation details of it right so yeah that is all what I wanted to cover about relational databases and I hope you found it interesting hope you found it amazing that's it for this one I'll see in the next one thanks a",
+    "chunks": [
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 0.0,
+            "end": 6.32,
+            "text": " So in this one, let's talk about relational databases."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 6.32,
+            "end": 14.0,
+            "text": " Now databases in general are most critical component of any system."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 14.0,
+            "end": 21.0,
+            "text": " The way I put it is I always say database is the most brittle component of any architecture."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 21.0,
+            "end": 27.900000000000002,
+            "text": " If you know your database will have more than half the battle is one because most response"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 27.9,
+            "end": 35.18,
+            "text": " buying most latencies most things that if it goes down it takes everybody with it its database."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 35.18,
+            "end": 41.239999999999995,
+            "text": " If you solve your database problem really well your system will be very stable no matter"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 41.239999999999995,
+            "end": 42.239999999999995,
+            "text": " what right."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 42.239999999999995,
+            "end": 45.86,
+            "text": " So in this one let's go deeper into relational databases."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 45.86,
+            "end": 50.019999999999996,
+            "text": " Future videos will cover non relational databases and other aspects of it but today like"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 50.019999999999996,
+            "end": 54.82,
+            "text": " in this one I like to spend a lot of time around relational databases and more importantly"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 54.82,
+            "end": 55.82,
+            "text": " as it properties."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 55.82,
+            "end": 63.42,
+            "text": " Okay, so in relational databases data is stored and represented in rows and columns everyone"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 63.42,
+            "end": 67.38,
+            "text": " knows it but now let me tell you a very interesting story."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 67.38,
+            "end": 74.5,
+            "text": " So always remember this whenever something new comes up something revolutionary comes up."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 74.5,
+            "end": 80.42,
+            "text": " It always finds its first set of application in the financial domain."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 80.42,
+            "end": 85.58,
+            "text": " So when computers were invented the first set of programs that were written were all"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 85.58,
+            "end": 88.1,
+            "text": " accounting programs right."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 88.1,
+            "end": 93.54,
+            "text": " So what happened earlier people used to do accounting on sheets of papers which were"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 93.54,
+            "end": 98.94,
+            "text": " literally arranged in rows and columns exactly how our Microsoft Excel or Google spreadsheet"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 98.94,
+            "end": 103.66,
+            "text": " looks like exactly the same right people used to do accounting on that."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 103.66,
+            "end": 109.74000000000001,
+            "text": " So when computers came in the first set of programs that were written sold ledgers for"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 109.74,
+            "end": 112.74,
+            "text": " them ledgers basically excellent spreadsheet right."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 112.74,
+            "end": 117.41999999999999,
+            "text": " So you would always find this whenever something revolutionary comes up it always finds its"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 117.41999999999999,
+            "end": 119.74,
+            "text": " application in the financial domain."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 119.74,
+            "end": 125.06,
+            "text": " Let's start with that when computers came up financial problem internet came up payment"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 125.06,
+            "end": 130.1,
+            "text": " systems were the were the first ones that were built bank went on banks went online the"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 130.1,
+            "end": 135.74,
+            "text": " first thing databases were built to cater to those needs when blockchain came in the first"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 135.74,
+            "end": 138.9,
+            "text": " set of applications were cryptocurrency doing money transfer."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 138.9,
+            "end": 144.82,
+            "text": " So you see something revolutionary comes up it would always find its first set of applications"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 144.82,
+            "end": 147.14000000000001,
+            "text": " in the financial domain."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 147.14000000000001,
+            "end": 154.3,
+            "text": " So which means that when databases were first created they were created to solve the problems"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 154.3,
+            "end": 156.1,
+            "text": " of financial systems."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 156.1,
+            "end": 162.46,
+            "text": " So which is where you see the way ledgers were drawn on sheet of paper were exactly how"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 162.46,
+            "end": 166.78,
+            "text": " our databases were modeled in rows and columns right."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 166.78,
+            "end": 172.9,
+            "text": " And given that now the information was digitized earlier it was sheets of papers that people"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 172.9,
+            "end": 179.38,
+            "text": " used to do accounting in those rows and columns are now in computers in databases not get"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 179.38,
+            "end": 183.62,
+            "text": " connected to internet per se right right now when the computers first came up there was"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 183.62,
+            "end": 189.94,
+            "text": " no internet still isolated setup of computers had those small databases where people connected"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 189.94,
+            "end": 195.1,
+            "text": " and get it done like so small networks were created not massive internet per se right."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 195.1,
+            "end": 199.85999999999999,
+            "text": " So which is where the first set of databases that were created were created for the sake"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 199.85999999999999,
+            "end": 201.18,
+            "text": " of financial systems."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 201.18,
+            "end": 206.29999999999998,
+            "text": " So which is where because the hundred financial data the kind of properties also that the"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 206.29999999999998,
+            "end": 213.74,
+            "text": " databases provide were related to enter that financial systems were just fine."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 213.74,
+            "end": 217.66,
+            "text": " Which is where you see the day they needed data to be consistent they needed data to be"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 217.66,
+            "end": 221.82,
+            "text": " durable they needed high integrity between it will cover all of them in detail right they"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 221.82,
+            "end": 226.18,
+            "text": " needed constraints to ensure that they needed everything to be in one place."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 226.18,
+            "end": 230.98,
+            "text": " Which is why you see these are like very common traits of relational databases right."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 230.98,
+            "end": 237.54,
+            "text": " So we'll go into acid properties that relational databases provide and how and what each of"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 237.54,
+            "end": 243.66,
+            "text": " those guarantees right and this is the heart and soul of why most people pick relational"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 243.66,
+            "end": 247.66,
+            "text": " databases whenever they need quote unquote transactions right."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 247.66,
+            "end": 248.82,
+            "text": " So let me talk about it."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 248.82,
+            "end": 255.82,
+            "text": " So in relational databases we have something called as transactions transactions are atomic"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 255.82,
+            "end": 261.26,
+            "text": " unit of work will cover acid in very detail in the coming sections."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 261.26,
+            "end": 269.53999999999996,
+            "text": " But the transactions are something that helps us build systems which are correct."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 269.53999999999996,
+            "end": 275.58,
+            "text": " They help us build applications logic which is correct no matter what the reason relational"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 275.58,
+            "end": 279.58,
+            "text": " databases are famous is because they give us acid guarantees."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 279.58,
+            "end": 284.97999999999996,
+            "text": " Now names aren't fancy but that's what it says A for atomicity C for consistency I for"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 284.97999999999996,
+            "end": 286.9,
+            "text": " isolation B for durability."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 286.9,
+            "end": 290.53999999999996,
+            "text": " Now let's talk about each one of them in depth."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 290.53999999999996,
+            "end": 298.29999999999995,
+            "text": " First is atomicity atomicity implies that all the statements within a transaction takes effect"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 298.29999999999995,
+            "end": 300.09999999999997,
+            "text": " or none of them takes effect."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 300.1,
+            "end": 306.82000000000005,
+            "text": " So the idea is let's say in my financial system in my financial system if I were to insert"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 306.82000000000005,
+            "end": 314.14000000000004,
+            "text": " data in two different tables I can wrap it in a transaction such that either both of them"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 314.14000000000004,
+            "end": 316.62,
+            "text": " happens or none of them happens."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 316.62,
+            "end": 322.14000000000004,
+            "text": " It would never happen that I made entry in one data in one table but before I was able"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 322.14000000000004,
+            "end": 327.94,
+            "text": " to write in another my system crash and I am now having an inconsistent state."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 327.94,
+            "end": 335.02,
+            "text": " This is what atomicity is all about that no matter how many statements I run in my transaction"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 335.02,
+            "end": 340.7,
+            "text": " either all of them would be executed or none of them would be executed."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 340.7,
+            "end": 347.5,
+            "text": " This is atomicity and this is one of the most important features of relational databases."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 347.5,
+            "end": 351.65999999999997,
+            "text": " Even not it does not mean that non-radational databases do not provide that they are just"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 351.65999999999997,
+            "end": 354.94,
+            "text": " talking about relational databases at the moment."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 354.94,
+            "end": 360.66,
+            "text": " So atomicity is one of the most critical properties of any relational databases that is out there."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 360.66,
+            "end": 365.5,
+            "text": " Now I will give an example from a non-financial domain to make a very clear understanding of"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 365.5,
+            "end": 366.5,
+            "text": " it."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 366.5,
+            "end": 372.46,
+            "text": " So let's say if I am building a social network and in social network what I want to do is"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 372.46,
+            "end": 379.34,
+            "text": " I would want to whenever a user publishes a post I want to create an entry in the post"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 379.34,
+            "end": 386.73999999999995,
+            "text": " table and in the statistics table I have total post I want to into a count plus plus of that"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 386.73999999999995,
+            "end": 388.9,
+            "text": " for that specific user."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 388.9,
+            "end": 391.38,
+            "text": " Now I have two updates."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 391.38,
+            "end": 395.65999999999997,
+            "text": " First is insert which is changing something in the database inserting the row in the post"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 395.65999999999997,
+            "end": 396.65999999999997,
+            "text": " table."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 396.65999999999997,
+            "end": 401.09999999999997,
+            "text": " Second is update where I am updating the total post of the user."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 401.09999999999997,
+            "end": 405.38,
+            "text": " Now what happens if I do not trap this in a transaction."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 405.38,
+            "end": 410.86,
+            "text": " So let's say my first statement ran and before it could execute second statement my machine"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 410.86,
+            "end": 411.86,
+            "text": " crashed."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 411.86,
+            "end": 412.86,
+            "text": " What would happen?"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 412.86,
+            "end": 418.3,
+            "text": " I would have an entry in my post table but my counts would not have been updated which"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 418.3,
+            "end": 423.5,
+            "text": " means that it would say that actually this user has let's say five post but my count"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 423.5,
+            "end": 425.7,
+            "text": " still says four post."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 425.7,
+            "end": 429.78,
+            "text": " So when someone goes to the profile they would say oh total four post but with scrolls would"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 429.78,
+            "end": 431.06,
+            "text": " fight five post."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 431.06,
+            "end": 432.34,
+            "text": " This is inconsistency."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 432.34,
+            "end": 434.1,
+            "text": " We don't want that."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 434.1,
+            "end": 436.1,
+            "text": " We want strong consistency of data."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 436.1,
+            "end": 441.22,
+            "text": " We want atomicity that if it happens both of the statements execute either none of them"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 441.22,
+            "end": 442.22,
+            "text": " does."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 442.22,
+            "end": 445.54,
+            "text": " This is what relational databases provide out of the box."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 445.54,
+            "end": 450.3,
+            "text": " You just have to wrap your statements within the transaction."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 450.3,
+            "end": 456.22,
+            "text": " So you say transaction start and then you write your statement and then you say commit."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 456.22,
+            "end": 461.14000000000004,
+            "text": " When you say commit both of them would take its effect otherwise none of them would."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 461.14000000000004,
+            "end": 462.54,
+            "text": " This is atomicity."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 462.54,
+            "end": 466.40000000000003,
+            "text": " No matter how many statements you provide either all of them take its effect or none of"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 466.40000000000003,
+            "end": 467.70000000000005,
+            "text": " them take its effect."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 467.70000000000005,
+            "end": 473.18,
+            "text": " This ensures that it would never happen that one of them took effect while others did not"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 473.18,
+            "end": 474.62,
+            "text": " even get chance to execute."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 474.62,
+            "end": 479.42,
+            "text": " This is a brilliant property specially for financial systems and obviously by financial systems"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 479.42,
+            "end": 485.02000000000004,
+            "text": " needed because assume that you are moving or you are transferring data from A's account"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 485.02000000000004,
+            "end": 490.98,
+            "text": " to B's account and amount divided from A but before it got traded to be my system crashed"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 490.98,
+            "end": 495.54,
+            "text": " what would happen money just to vanished right that cannot happen that's why atomicity"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 495.54,
+            "end": 501.26,
+            "text": " is very important property and relational databases through the RSA transactions provide that."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 501.26,
+            "end": 503.82,
+            "text": " Second is consistency."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 503.82,
+            "end": 509.66,
+            "text": " Now in financial system it is very important to have your data in a very consistent state"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 509.66,
+            "end": 517.5,
+            "text": " which means that for example I should not be allowed to transfer money from one account"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 517.5,
+            "end": 524.74,
+            "text": " to another in a situation where let's say I only have 100 dollars in my account I should"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 524.74,
+            "end": 530.46,
+            "text": " not be able to I should not be allowed to transfer 200 dollars to the users right to another"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 530.46,
+            "end": 531.46,
+            "text": " user."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 531.46,
+            "end": 537.06,
+            "text": " Now this is consistency no matter what happens my database always moves from one consistent"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 537.06,
+            "end": 539.82,
+            "text": " state to another consistent state."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 539.82,
+            "end": 544.74,
+            "text": " The way relational databases give you this is through constraints."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 544.74,
+            "end": 549.94,
+            "text": " You can define constraints on relational databases some are called check constraints some are"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 549.94,
+            "end": 552.78,
+            "text": " called foreign key constraints and whatnot."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 552.78,
+            "end": 558.02,
+            "text": " So these there are many depending on your favorite database my SQL postgres or I go through"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 558.02,
+            "end": 563.26,
+            "text": " the documentation and see the different kinds of constraints they provide and when you use"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 563.26,
+            "end": 568.9,
+            "text": " them you ensure that no matter what happens your data will never go in an inconsistent"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 568.9,
+            "end": 569.9,
+            "text": " state."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 569.9,
+            "end": 573.22,
+            "text": " Some examples constraints cascades and triggers."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 573.22,
+            "end": 578.58,
+            "text": " Now I'll just brief you about what cascades is so cascades are very interesting cascades"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 578.58,
+            "end": 584.82,
+            "text": " suggest that if you delete a particular row you want to delete everything associated with"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 584.82,
+            "end": 585.82,
+            "text": " it."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 585.82,
+            "end": 594.26,
+            "text": " For example let's say I have a foreign key relationship between two tables one is parent"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 594.26,
+            "end": 596.34,
+            "text": " another is child right."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 596.34,
+            "end": 600.62,
+            "text": " If my parent got deleted let's say let me be little more specific."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 600.62,
+            "end": 606.0600000000001,
+            "text": " Let's say my parent table is user stable child table is post table right."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 606.0600000000001,
+            "end": 610.42,
+            "text": " So whenever I post this created the post is created for a particular user that this user"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 610.42,
+            "end": 611.78,
+            "text": " published a post."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 611.78,
+            "end": 619.74,
+            "text": " Now if I delete my users entry one of the user's entry then all of this post for that were"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 619.74,
+            "end": 622.3,
+            "text": " written by that user are now orphaned."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 622.3,
+            "end": 629.0600000000001,
+            "text": " So cascades what they do is if your parent gets deleted all the children gets automatically"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 629.0600000000001,
+            "end": 630.0600000000001,
+            "text": " deleted."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 630.06,
+            "end": 634.26,
+            "text": " You don't have to write explicit delete for that but if you'd want to you can just define"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 634.26,
+            "end": 639.6999999999999,
+            "text": " a cascade on cascade delete which would delete the other stuff the child when the parent"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 639.6999999999999,
+            "end": 644.3,
+            "text": " gets deleted the child automatically ties off or they're deleted there."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 644.3,
+            "end": 648.42,
+            "text": " This is such a beautiful feature because what it would ensure is you don't have to make"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 648.42,
+            "end": 652.6999999999999,
+            "text": " your application logic complicated you can just rely on your database because your database"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 652.6999999999999,
+            "end": 657.54,
+            "text": " would do it within a transaction without you having to worry about anything right."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 657.54,
+            "end": 661.06,
+            "text": " So if you want to do something like triggers what they do is when you use specify a trigger"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 661.06,
+            "end": 666.02,
+            "text": " that on update trigger this and on trigger specify what you need to do when something else"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 666.02,
+            "end": 670.78,
+            "text": " happens you can invoke a function you can write a sequence statement at a when a particular"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 670.78,
+            "end": 675.98,
+            "text": " entry gets updated update this particular part I'll give an example live example on that."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 675.98,
+            "end": 679.8199999999999,
+            "text": " Then whenever I create an entry in the post table I want to do countless plus you can"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 679.8199999999999,
+            "end": 684.0999999999999,
+            "text": " also implement this with triggers you can also wrap it in a transaction with typically"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 684.1,
+            "end": 688.94,
+            "text": " prefer wrapping it in a transaction because it's your business logic you have under control"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 688.94,
+            "end": 692.46,
+            "text": " otherwise when you write triggers it's very much specific to databases right."
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 692.46,
+            "end": 697.26,
+            "text": " So people typically prefer writing transactions and putting those business logic there rather"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 697.26,
+            "end": 701.98,
+            "text": " than triggers but you should know what constraints are what cascades are and what triggers are"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 701.98,
+            "end": 707.26,
+            "text": " in case you are unaware just go ahead and implement prototype it you'll have much deeper"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 707.26,
+            "end": 712.1,
+            "text": " understanding but this is exactly what I've explained and this is what happens behind the scenes"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 712.66,
+            "end": 721.3000000000001,
+            "text": " okay now here is this is what consistency was all about now next is durability imagine"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 721.3000000000001,
+            "end": 726.82,
+            "text": " in financial system you cannot just say hey my data just finished you cannot do that right because"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 726.82,
+            "end": 734.86,
+            "text": " this is where when you say that hey this transaction is coated committed no matter what happens no"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 734.86,
+            "end": 741.62,
+            "text": " matter if your machine crashes so long as your disk is there your data should be durable your data"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 741.62,
+            "end": 747.98,
+            "text": " should not get deleted or sorry your data should not just vanish out of the blue right your"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 747.98,
+            "end": 755.14,
+            "text": " transaction when your transaction commits your changes should outlive the outage durability is one"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 755.14,
+            "end": 760.82,
+            "text": " of the most important feature of almost any database because they give you that guarantee especially"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 760.82,
+            "end": 764.98,
+            "text": " when I talk about a relational database they give you this guarantee that when you commit a"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 764.98,
+            "end": 771.86,
+            "text": " transaction that commit is actually being written on the disk no matter now what happens except"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 771.86,
+            "end": 776.9,
+            "text": " someone just drills the hole through the disk your data would still be there this is what your"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 776.9,
+            "end": 782.58,
+            "text": " abilities all about and the final one which is the most important was most interesting one is isolation"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 783.22,
+            "end": 790.1,
+            "text": " so we learned about transactions right transactions you can specify multiple statements now when your"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 790.1,
+            "end": 796.26,
+            "text": " relational database is running it's not that at one time only one transaction is happening at one"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 796.26,
+            "end": 803.14,
+            "text": " time multiple transactions can run now when multiple transactions are executing at the same time how"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 803.14,
+            "end": 811.38,
+            "text": " much of transparency of one transaction should be visible to other is defined by isolation now the"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 811.38,
+            "end": 816.26,
+            "text": " worst case you will say hey when one transaction is running I should not be running any other transaction"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 816.26,
+            "end": 823.14,
+            "text": " this is what serializable isolation level is all about there are three other isolation levels it's"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 823.14,
+            "end": 828.18,
+            "text": " little out of scope but more than but would recommend you to just go through it just you're just"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 828.18,
+            "end": 834.5,
+            "text": " to google such away but just understand this part on what isolation is all about when I say isolation"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 834.5,
+            "end": 843.78,
+            "text": " it implies that how much of details of one transaction is available to other transaction right so for"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 843.78,
+            "end": 850.02,
+            "text": " example if my one transition have was running this one two three four five statements my second"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 850.02,
+            "end": 854.9,
+            "text": " transaction was running this three statement let's see these two are at happening at the exact same"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 854.9,
+            "end": 862.1,
+            "text": " time should the changes happening in this three statement be visible in this transaction or not"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 862.1,
+            "end": 869.4599999999999,
+            "text": " this is what isolation is all about depending on there are four isolation levels each one of them"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 869.46,
+            "end": 876.26,
+            "text": " makes it more stricter than other some says it's totally there some says it's after commuter some says"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 876.26,
+            "end": 880.58,
+            "text": " it's not at all and what not little out of scope little specific to database but you'll get a"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 880.58,
+            "end": 889.5400000000001,
+            "text": " idea the idea of isolation level over here is purely purely how much of transparency from these"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 889.5400000000001,
+            "end": 896.5,
+            "text": " statements of this one transaction be there on this other transaction right this is isolation so"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 896.5,
+            "end": 903.94,
+            "text": " when multiple transactions run at the exact same time now how much of data of one is available to"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 903.94,
+            "end": 909.78,
+            "text": " other I'll give an example just to clarify that if let's say my transaction one wrote a data"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 910.9,
+            "end": 916.1,
+            "text": " into a particular table let's say there was a table in which there was a column whose value was"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 916.1,
+            "end": 922.34,
+            "text": " updated to 10 but transaction has not yet committed now the value that was updated was through this"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 922.34,
+            "end": 929.38,
+            "text": " update statement now when transaction to ran and it read the value should transaction to read 10"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 929.38,
+            "end": 934.98,
+            "text": " but if transaction one is not yet committed and transaction to read 10 that transaction to becomes"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 934.98,
+            "end": 941.5400000000001,
+            "text": " inconsistent right so you can configure this I these are isolation levels F I I these are isolation"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 941.5400000000001,
+            "end": 948.4200000000001,
+            "text": " levels and how much of isolation you want transaction one to be from transaction to right so should you"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 948.42,
+            "end": 956.02,
+            "text": " allow this 10 to be read by transaction to or not this is what our isolation level defines this is"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 956.02,
+            "end": 964.66,
+            "text": " how your database arranges the transaction such that it maintains that isolation between them so"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 964.66,
+            "end": 970.18,
+            "text": " there are four very common isolation levels but databases can choose to implement others just"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 970.18,
+            "end": 974.5799999999999,
+            "text": " Google search of it just Google search isolation level in relational databases you'll find a bunch of"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 975.0600000000001,
+            "end": 980.0200000000001,
+            "text": " you'll find four of them four most common other databases choose to implement few here and then"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 980.0200000000001,
+            "end": 986.1800000000001,
+            "text": " but I would recommend you to play around with it and see how it behaves right okay this is about"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 986.1800000000001,
+            "end": 992.5,
+            "text": " isolation in most cases let me talk a little more practical in most cases you don't tune the isolation"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 992.5,
+            "end": 999.5400000000001,
+            "text": " level most cases you go with something called as repeatable read which is fairly almost standard"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 999.54,
+            "end": 1004.26,
+            "text": " practice when you start your my sequels are what that is the default one that it starts with"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 1004.98,
+            "end": 1010.66,
+            "text": " and in most cases you don't have to change it most cases right in some high throughput application"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 1010.66,
+            "end": 1017.9399999999999,
+            "text": " in some use cases you do change it but it's not so critical about it right you should definitely be"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 1017.9399999999999,
+            "end": 1025.22,
+            "text": " aware of what isolation levels are just Google search away right okay so relational databases are"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 1025.22,
+            "end": 1032.42,
+            "text": " there to answer these or are there to provide you with this four amazing guarantees"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 1032.42,
+            "end": 1040.42,
+            "text": " atomicity consistency isolation durability right now you get this four thing when you get this four"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 1040.42,
+            "end": 1047.14,
+            "text": " thing you choose when you pick a relational database you pick one because you want acid"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 1047.8600000000001,
+            "end": 1054.5,
+            "text": " because that's the highlight of it right so you need to have a very detailed understanding of what"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 1054.5,
+            "end": 1060.66,
+            "text": " acid is all about right so what I would recommend is do this exercise because theoretical knowledge"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 1060.66,
+            "end": 1065.38,
+            "text": " it's okay but having that hands on experience makes a lot of difference so what I would recommend"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 1065.38,
+            "end": 1070.9,
+            "text": " is do this very three simple thing first set up a sequel database beat my sequel post where"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 1070.9,
+            "end": 1076.58,
+            "text": " pick your favorite right create a schema for a social network like user post profile photos"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 1076.58,
+            "end": 1083.06,
+            "text": " following stats and whatnot go in the complexities that you would want to dive deep into right and try to"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 1083.06,
+            "end": 1088.82,
+            "text": " model relationship between them try to model constraints within them right once you do that so"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 1088.82,
+            "end": 1093.54,
+            "text": " this would help you build an understanding on how relational databases are modeled go through Google"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 1094.1799999999998,
+            "end": 1100.02,
+            "text": " search it you'll find some schemas you'll find something but explore it on your right go through"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 1100.02,
+            "end": 1105.22,
+            "text": " that struggle go through that grind and understand it in depth and once you do this once you have this"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 1105.22,
+            "end": 1110.8999999999999,
+            "text": " schema at least have your users and profile tables and users is your authentication users table and"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 1110.9,
+            "end": 1116.42,
+            "text": " profile is your detailed profile that we that we typically have now what you do to understand"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 1116.42,
+            "end": 1122.18,
+            "text": " transactions what I would recommend is you insert the data in users and profile in one transaction"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 1122.8200000000002,
+            "end": 1128.9,
+            "text": " and see what happens right and when you do it just when you write that transaction kill your"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 1128.9,
+            "end": 1134.98,
+            "text": " process in between and see how your data is reacts to it right it's very fun when you do it you just"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 1134.98,
+            "end": 1140.18,
+            "text": " have to log it to my sequel console and fire those statements start transaction insert this and then"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 1140.18,
+            "end": 1146.26,
+            "text": " you kill your database and then see how your database reacts has like do like is any inconsistent"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 1146.26,
+            "end": 1151.14,
+            "text": " senior data or not if there is why there is an inconsistent in data if not then you understand"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 1151.14,
+            "end": 1156.98,
+            "text": " how transactions are working right highly highly highly highly recommend you to go through this you'll"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 1156.98,
+            "end": 1163.22,
+            "text": " have wide effort to when you go into those implementation details of it right so yeah that is all what"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 1163.22,
+            "end": 1167.6200000000001,
+            "text": " I wanted to cover about relational databases and I hope you found it interesting hope you found"
+        },
+        {
+            "number": "5",
+            "title": "Relational Databases",
+            "start": 1167.62,
+            "end": 1170.6599999999999,
+            "text": " it amazing that's it for this one I'll see in the next one thanks a"
+        }
+    ]
+}

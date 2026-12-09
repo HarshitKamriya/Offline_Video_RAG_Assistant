@@ -1,0 +1,574 @@
+{
+    "number": "4",
+    "title": "How do you evaluate that you have built a good system",
+    "text": " Every system is quote unquote infinitely buildable because you can keep on adding features, keep on adding components, keep on adding stuff to it and just keep on growing it. But how do you know that hey, this is where I need to stop? How do you know that you have built a good system? Because you might just draw six boxes and say, hey, this is what my system is all about. But hey, is this good enough? Is there a quantification? Is there some way I can say that hey, this is a good system? Right? So this is where I'd like to talk about how do you know that you have built good system? First step, that you have broke on your system into components. That when it was thrown at you, design something, you just didn't draw, hey, if I'm asking design Facebook, I just drew one box, Facebook, and done, right? Breaking things into components, having that clarity in your head is important. So first step, you know that you have built a good system when you broke it down into components. Second, the components that you broke down, each one of them has clear set of responsibilities. Really important. And in most cases, they need to be exclusive. So the responsibility of one component should not interfere with other. Right? No matter what, having those mutually exclusive set of responsibilities is really, really important. I'll give an example. Let's say we take the same example of designing feed. And designing feed, we know we need web server, we need generator. And now I'm adding an aggregator. In the previous one, I didn't add aggregators, we were not sure. But now we know we need aggregator. Now let me explain why. Because now you see clear separation of concerns between the three. Right? So first, the web server, the role of the web server would be to serve feed over HTTP, which means what it would do. Whenever the it would handle the request coming in from the user from the web server, it would go to the database, fetch the feed, send it to the user. Now the web server, because it is serving HTTP request, it is serving request to the end user, neither generator nor aggregator will do it. It's it's own. So that responsibility of serving end user HTTP request is only with web server. Right? Reading from the database, other services may do it. It's not, it means it doesn't mean that I only web server will read from this database. Even other services can other components can also read from this database. No one stopping them from doing it. But from the system's perspective, there is only one component that will be serving feed to the user. No one else would be doing it. Neither generator nor aggregator. Let's talk about generator. Now the job of the generator would be to generate a candidate feed, which means it would not generate a final feed. It would do what it would do. It would go through all the sources post service, post service, follow service and recommendation service and pull all the details in into a temporary database. Right? The day for this user, this is all the things I need to create the feed. This is what a generator would do. It would take all the items, all the things that it would find relevant enough, recent enough and put it into this database. Now this becomes the input to your aggregator. Now what a aggregator would do? So your aggregator's job would be to go through this temporary database for each user. It would say, hey, these are all the items out of these 10 I pick, which are put into the feed of this user. Right? It would pick the best one. It would filter out what's unnecessary filter out low quality content. Filter out things that user might not be excited about and create the final feed and put into the feed database. Now here you see the clear set of responsibility. First, web server is serving the end user stuff, talking to the database reading and sending. Generator is pulling data from multiple sources and putting it into some temporary database. Aggregator is operating on this temporary database, creating the final feed and putting it into the database to be consumed by web server. Here you see how generator has mutually exclusive set of responsibilities. Aggregator has mutually exclusive set of responsibilities. Web server has mutually exclusive set of responsibilities. Right? And they're all sharing the same database to do it. Now how to scale databases and all? We'll talk about it when we cover databases. Right? But you get this idea that how you are having clear set of responsibilities, which are non-overlapping. Right? This is when you know you have designed good system because you this tells that you are not just drawing boxes for the sake of it. You have given thought. You have some very rational, you made a very rational decision the way you have splitted into components. Very important to do so. Third thing for each component, like how do you know you build good systems? Third point, for each component you have slight technical details figured out. For example, database and caching, scaling and fault tolerance, asynchronous processing, communication, the four parameters that we looked into the previous video. The same four parameters for every single subcomponent that you have because it might be possible that for web server there should not be anything that is a synchronous there. In case there is, you added otherwise you don't add it. Right? Communication might be pretty straightforward HTTP but have those details figured out. Once you have those details figured out, you know that it's not just random boxes that you drew. It is very thoughtful. That is, these are the technical details around each one of this component. That's when you know you're designed a good system. And the final point is that each component in live solution is scalable, fault tolerant and available. Right? So in the previous one we talked about the technical details of it. Now extending to this is around how each one of those component scalable, fault tolerant and available. For example, is my database scalable or not? Which database am I picking? Why am I picking a certain database? What happens if I see if I get large number of requests? How would I scale it? You need to think about scaling this database. What if there are millions of users coming in? How do I generate feed for millions of users? So then adding more machines to do it, having those logics in place, right? Then when I have huge number of feeds to aggregate, how would my aggregator work in parallel for millions of users? Right? This is where your scaling comes in. Then comes fault tolerant. What if one of the web server goes down? If there are multiple web servers behind a load, it's not a problem. But what if my database goes down? What if servers on my aggregator side go down? Right? Think about fault tolerance. Are you making your things tolerant to faults that would happen? And availability. And think about availability that hey, what happens if one of the server goes down? Where is my system still available? Is there any subcomponent in my system that if it goes down, it is a complete outage. If that is the case, solve that. There should not be any component which is single point of failure. Right? Once you cover all these four points, you know you have built a good system. Right? This is the framework that I used to evaluate any system that I create. I'm just sharing with all of you. And every single thing that we talked about will do it consciously in every single system we design. Right? And this is precisely how we would tackle every system. Structured way in a very detailed manner. Right? So that's all what I wanted to cover in this one. I hope you found it interesting. Hope you found it amazing. That's it for this one. I'll see you in the next one. Thanks a ton.",
+    "chunks": [
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 0.0,
+            "end": 6.640000000000001,
+            "text": " Every system is quote unquote infinitely buildable because you can keep on adding features,"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 6.640000000000001,
+            "end": 11.120000000000001,
+            "text": " keep on adding components, keep on adding stuff to it and just keep on growing it."
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 11.84,
+            "end": 17.84,
+            "text": " But how do you know that hey, this is where I need to stop? How do you know that you have"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 17.84,
+            "end": 22.88,
+            "text": " built a good system? Because you might just draw six boxes and say, hey, this is what my"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 22.88,
+            "end": 29.36,
+            "text": " system is all about. But hey, is this good enough? Is there a quantification? Is there some way I can"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 29.36,
+            "end": 34.56,
+            "text": " say that hey, this is a good system? Right? So this is where I'd like to talk about how do you"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 34.56,
+            "end": 42.0,
+            "text": " know that you have built good system? First step, that you have broke on your system into"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 42.0,
+            "end": 48.72,
+            "text": " components. That when it was thrown at you, design something, you just didn't draw, hey, if I'm"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 48.72,
+            "end": 54.0,
+            "text": " asking design Facebook, I just drew one box, Facebook, and done, right? Breaking things into"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 54.0,
+            "end": 59.28,
+            "text": " components, having that clarity in your head is important. So first step, you know that you have"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 59.28,
+            "end": 66.16,
+            "text": " built a good system when you broke it down into components. Second, the components that you broke"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 66.16,
+            "end": 74.0,
+            "text": " down, each one of them has clear set of responsibilities. Really important. And in most cases,"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 74.0,
+            "end": 80.64,
+            "text": " they need to be exclusive. So the responsibility of one component should not interfere with other."
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 81.2,
+            "end": 87.2,
+            "text": " Right? No matter what, having those mutually exclusive set of responsibilities is really,"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 87.2,
+            "end": 92.32000000000001,
+            "text": " really important. I'll give an example. Let's say we take the same example of designing feed."
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 92.32000000000001,
+            "end": 97.76,
+            "text": " And designing feed, we know we need web server, we need generator. And now I'm adding an aggregator."
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 97.76,
+            "end": 102.96000000000001,
+            "text": " In the previous one, I didn't add aggregators, we were not sure. But now we know we need aggregator."
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 102.96000000000001,
+            "end": 108.88,
+            "text": " Now let me explain why. Because now you see clear separation of concerns between the three. Right?"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 108.88,
+            "end": 115.04,
+            "text": " So first, the web server, the role of the web server would be to serve feed over HTTP, which means"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 115.04,
+            "end": 120.08000000000001,
+            "text": " what it would do. Whenever the it would handle the request coming in from the user from the"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 120.08000000000001,
+            "end": 125.52000000000001,
+            "text": " web server, it would go to the database, fetch the feed, send it to the user. Now the web server,"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 125.52000000000001,
+            "end": 131.28,
+            "text": " because it is serving HTTP request, it is serving request to the end user, neither generator nor"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 131.28,
+            "end": 137.44,
+            "text": " aggregator will do it. It's it's own. So that responsibility of serving end user HTTP request is"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 137.44,
+            "end": 143.12,
+            "text": " only with web server. Right? Reading from the database, other services may do it. It's not,"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 143.12,
+            "end": 147.28,
+            "text": " it means it doesn't mean that I only web server will read from this database. Even other services can"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 147.28,
+            "end": 153.04,
+            "text": " other components can also read from this database. No one stopping them from doing it. But from"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 153.04,
+            "end": 158.4,
+            "text": " the system's perspective, there is only one component that will be serving feed to the user."
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 158.4,
+            "end": 163.68,
+            "text": " No one else would be doing it. Neither generator nor aggregator. Let's talk about generator."
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 163.68,
+            "end": 170.16,
+            "text": " Now the job of the generator would be to generate a candidate feed, which means it would not generate"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 170.16,
+            "end": 176.4,
+            "text": " a final feed. It would do what it would do. It would go through all the sources post service,"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 176.4,
+            "end": 183.51999999999998,
+            "text": " post service, follow service and recommendation service and pull all the details in into a temporary"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 183.51999999999998,
+            "end": 190.8,
+            "text": " database. Right? The day for this user, this is all the things I need to create the feed. This is"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 190.8,
+            "end": 196.24,
+            "text": " what a generator would do. It would take all the items, all the things that it would find relevant"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 196.24,
+            "end": 203.92000000000002,
+            "text": " enough, recent enough and put it into this database. Now this becomes the input to your aggregator."
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 203.92000000000002,
+            "end": 209.84,
+            "text": " Now what a aggregator would do? So your aggregator's job would be to go through this temporary"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 209.84,
+            "end": 216.56,
+            "text": " database for each user. It would say, hey, these are all the items out of these 10 I pick, which"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 216.56,
+            "end": 221.52,
+            "text": " are put into the feed of this user. Right? It would pick the best one. It would filter out what's"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 222.24,
+            "end": 229.12,
+            "text": " unnecessary filter out low quality content. Filter out things that user might not be excited about"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 229.12,
+            "end": 237.28,
+            "text": " and create the final feed and put into the feed database. Now here you see the clear set of responsibility."
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 237.28,
+            "end": 241.76000000000002,
+            "text": " First, web server is serving the end user stuff, talking to the database reading and sending."
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 242.32000000000002,
+            "end": 247.76000000000002,
+            "text": " Generator is pulling data from multiple sources and putting it into some temporary database."
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 247.76,
+            "end": 253.28,
+            "text": " Aggregator is operating on this temporary database, creating the final feed and putting it into"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 253.28,
+            "end": 259.76,
+            "text": " the database to be consumed by web server. Here you see how generator has mutually exclusive"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 259.76,
+            "end": 265.76,
+            "text": " set of responsibilities. Aggregator has mutually exclusive set of responsibilities. Web server has"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 265.76,
+            "end": 271.68,
+            "text": " mutually exclusive set of responsibilities. Right? And they're all sharing the same database to do it."
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 271.68,
+            "end": 277.28,
+            "text": " Now how to scale databases and all? We'll talk about it when we cover databases. Right? But you"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 277.28,
+            "end": 284.47999999999996,
+            "text": " get this idea that how you are having clear set of responsibilities, which are non-overlapping."
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 284.47999999999996,
+            "end": 290.71999999999997,
+            "text": " Right? This is when you know you have designed good system because you this tells that you are not"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 290.71999999999997,
+            "end": 296.71999999999997,
+            "text": " just drawing boxes for the sake of it. You have given thought. You have some very rational,"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 297.76,
+            "end": 303.91999999999996,
+            "text": " you made a very rational decision the way you have splitted into components. Very important to do so."
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 304.8,
+            "end": 310.0,
+            "text": " Third thing for each component, like how do you know you build good systems? Third point,"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 310.0,
+            "end": 315.6,
+            "text": " for each component you have slight technical details figured out. For example,"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 315.6,
+            "end": 319.44,
+            "text": " database and caching, scaling and fault tolerance, asynchronous processing, communication,"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 319.44,
+            "end": 324.64,
+            "text": " the four parameters that we looked into the previous video. The same four parameters for every"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 324.64,
+            "end": 330.16,
+            "text": " single subcomponent that you have because it might be possible that for web server there should not"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 330.16,
+            "end": 334.32000000000005,
+            "text": " be anything that is a synchronous there. In case there is, you added otherwise you don't add it."
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 334.32000000000005,
+            "end": 339.12,
+            "text": " Right? Communication might be pretty straightforward HTTP but have those details figured out."
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 339.12,
+            "end": 345.12,
+            "text": " Once you have those details figured out, you know that it's not just random boxes that you drew."
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 345.84000000000003,
+            "end": 351.92,
+            "text": " It is very thoughtful. That is, these are the technical details around each one of this component."
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 351.92,
+            "end": 357.20000000000005,
+            "text": " That's when you know you're designed a good system. And the final point is that each component"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 357.92,
+            "end": 366.8,
+            "text": " in live solution is scalable, fault tolerant and available. Right? So in the previous one we talked"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 366.8,
+            "end": 373.36,
+            "text": " about the technical details of it. Now extending to this is around how each one of those component"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 374.0,
+            "end": 380.08,
+            "text": " scalable, fault tolerant and available. For example, is my database scalable or not? Which database am I"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 380.08,
+            "end": 384.24,
+            "text": " picking? Why am I picking a certain database? What happens if I see if I get large number of"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 384.24,
+            "end": 389.36,
+            "text": " requests? How would I scale it? You need to think about scaling this database. What if there are"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 389.36,
+            "end": 394.24,
+            "text": " millions of users coming in? How do I generate feed for millions of users? So then adding more machines"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 394.24,
+            "end": 400.24,
+            "text": " to do it, having those logics in place, right? Then when I have huge number of feeds to aggregate,"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 400.24,
+            "end": 407.04,
+            "text": " how would my aggregator work in parallel for millions of users? Right? This is where your scaling comes in."
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 407.04,
+            "end": 412.8,
+            "text": " Then comes fault tolerant. What if one of the web server goes down? If there are multiple web servers"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 412.8,
+            "end": 418.64,
+            "text": " behind a load, it's not a problem. But what if my database goes down? What if servers on my aggregator"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 418.64,
+            "end": 424.24,
+            "text": " side go down? Right? Think about fault tolerance. Are you making your things tolerant to faults that"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 424.24,
+            "end": 430.64,
+            "text": " would happen? And availability. And think about availability that hey, what happens if one of the"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 430.64,
+            "end": 438.24,
+            "text": " server goes down? Where is my system still available? Is there any subcomponent in my system that if it goes"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 438.24,
+            "end": 446.0,
+            "text": " down, it is a complete outage. If that is the case, solve that. There should not be any component"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 446.0,
+            "end": 452.64,
+            "text": " which is single point of failure. Right? Once you cover all these four points, you know you have"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 452.64,
+            "end": 459.04,
+            "text": " built a good system. Right? This is the framework that I used to evaluate any system that I create."
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 459.04,
+            "end": 465.04,
+            "text": " I'm just sharing with all of you. And every single thing that we talked about will do it consciously"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 465.12,
+            "end": 471.76000000000005,
+            "text": " in every single system we design. Right? And this is precisely how we would tackle every system."
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 471.76000000000005,
+            "end": 477.6,
+            "text": " Structured way in a very detailed manner. Right? So that's all what I wanted to cover in this one."
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 477.6,
+            "end": 481.52000000000004,
+            "text": " I hope you found it interesting. Hope you found it amazing. That's it for this one. I'll see you"
+        },
+        {
+            "number": "4",
+            "title": "How do you evaluate that you have built a good system",
+            "start": 481.52000000000004,
+            "end": 482.72,
+            "text": " in the next one. Thanks a ton."
+        }
+    ]
+}
