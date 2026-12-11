@@ -1,12 +1,18 @@
 import json
 import os
+from pathlib import Path
+
 import whisper
 
 model = whisper.load_model("base")
 
-os.makedirs("jsons", exist_ok=True)
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+AUDIO_FOLDER = PROJECT_ROOT / "audios"
+JSON_FOLDER = PROJECT_ROOT / "jsons"
 
-audios = os.listdir("audios")
+JSON_FOLDER.mkdir(parents=True, exist_ok=True)
+
+audios = os.listdir(AUDIO_FOLDER)
 
 for audio in audios:
 
@@ -26,7 +32,7 @@ for audio in audios:
     print(f"Processing: {number} - {title}")
 
     result = model.transcribe(
-        audio=f"audios/{audio}",
+        audio=str(AUDIO_FOLDER / audio),
         language="en",
         task="translate",
         word_timestamps=False
@@ -50,7 +56,7 @@ for audio in audios:
         "chunks": chunks
     }
 
-    output_file = f"jsons/{filename}.json"
+    output_file = JSON_FOLDER / f"{filename}.json"
 
     with open(output_file, "w", encoding="utf-8") as f:
         json.dump(

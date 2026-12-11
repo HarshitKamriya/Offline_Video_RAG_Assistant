@@ -4,8 +4,9 @@ from pathlib import Path
 
 FFMPEG_PATH = r"E:\donwolads\ffmpeg-master-latest-win64-gpl-shared\ffmpeg-master-latest-win64-gpl-shared\bin\ffmpeg.exe"
 
-VIDEO_FOLDER = "videos"
-AUDIO_FOLDER = "audios"
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+VIDEO_FOLDER = PROJECT_ROOT / "videos"
+AUDIO_FOLDER = PROJECT_ROOT / "audios"
 
 os.makedirs(AUDIO_FOLDER, exist_ok=True)
 
@@ -20,10 +21,10 @@ video_files = sorted(
 
 for video_file in video_files:
 
-    video_path = os.path.join(VIDEO_FOLDER, video_file)
+    video_path = VIDEO_FOLDER / video_file
 
     audio_name = Path(video_file).stem + ".mp3"
-    audio_path = os.path.join(AUDIO_FOLDER, audio_name)
+    audio_path = AUDIO_FOLDER / audio_name
 
     print(f"Processing: {video_file}")
 

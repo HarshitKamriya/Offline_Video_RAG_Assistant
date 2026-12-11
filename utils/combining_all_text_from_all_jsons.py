@@ -1,9 +1,11 @@
 import os
 import json
 import re
+from pathlib import Path
 
-JSON_FOLDER = "jsons"
-OUTPUT_FILE = "full_course_notes.txt"
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+JSON_FOLDER = PROJECT_ROOT / "jsons"
+OUTPUT_FILE = Path(__file__).resolve().parent / "full_course_notes.txt"
 
 
 def extract_number(filename):
@@ -33,7 +35,7 @@ with open(OUTPUT_FILE, "w", encoding="utf-8") as output:
 
     for file_name in json_files:
 
-        file_path = os.path.join(JSON_FOLDER, file_name)
+        file_path = JSON_FOLDER / file_name
 
         try:
 

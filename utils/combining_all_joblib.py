@@ -1,8 +1,12 @@
 import os
+from pathlib import Path
+
 import joblib
 import pandas as pd
 
-JOBLIB_DIR = "joblibs"
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+JOBLIB_DIR = PROJECT_ROOT / "joblibs"
+OUTPUT_FILE = PROJECT_ROOT / "embeddings.joblib"
 
 all_dfs = []
 
@@ -26,7 +30,7 @@ final_df = pd.concat(
 
 joblib.dump(
     final_df,
-    "embeddings.joblib"
+    OUTPUT_FILE
 )
 
 print(

@@ -3,6 +3,8 @@ import os
 import re
 import json
 import time
+from pathlib import Path
+
 import joblib
 import ollama
 import numpy as np
@@ -12,10 +14,11 @@ import pandas as pd
 # CONFIGURATION
 # ==========================================
 
-INPUT_DIR = "chunked_jsons"
-JOBLIB_DIR = "joblibs"
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+INPUT_DIR = PROJECT_ROOT / "chunked_jsons"
+JOBLIB_DIR = PROJECT_ROOT / "joblibs"
 
-FINAL_OUTPUT = "embeddings.joblib"
+FINAL_OUTPUT = PROJECT_ROOT / "embeddings.joblib"
 
 EMBED_MODEL = "bge-m3"
 
@@ -47,7 +50,7 @@ def numeric_sort(filename):
 
 def save_checkpoint(data, path):
 
-    temp_path = path + ".tmp"
+    temp_path = path.with_name(path.name + ".tmp")
 
     joblib.dump(data, temp_path)
 
@@ -192,21 +195,12 @@ for file_number, json_file in enumerate(json_files, start=1):
 
         base_name = os.path.splitext(json_file)[0]
 
-        json_path = os.path.join(
-            INPUT_DIR,
-            json_file
-        )
+        json_path = INPUT_DIR / json_file
 
-        joblib_path = os.path.join(
-            JOBLIB_DIR,
-            f"{base_name}.joblib"
-        )
+        joblib_path = JOBLIB_DIR / f"{base_name}.joblib"
 
         # Progress checkpoint for partially processed files
-        progress_path = os.path.join(
-            JOBLIB_DIR,
-            f"{base_name}.progress"
-        )
+        progress_path = JOBLIB_DIR / f"{base_name}.progress"
 
         # ----------------------------------
         # SKIP COMPLETED FILES
@@ -442,10 +436,7 @@ all_dfs = []
 
 for file in joblib_files:
 
-    path = os.path.join(
-        JOBLIB_DIR,
-        file
-    )
+    path = JOBLIB_DIR / file
 
     try:
 

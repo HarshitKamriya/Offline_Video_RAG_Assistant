@@ -1,7 +1,10 @@
+from pathlib import Path
+
 import joblib
 
-data = joblib.load(
-    "../embeddings.joblib"
-)
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+EMBEDDINGS_FILE = PROJECT_ROOT / "embeddings.joblib"
+
+data = joblib.load(EMBEDDINGS_FILE)
 
 print(type(data))
