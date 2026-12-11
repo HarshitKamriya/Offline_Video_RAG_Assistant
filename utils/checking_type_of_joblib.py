@@ -1,7 +1,7 @@
 import joblib
 
 data = joblib.load(
-    "embeddings.joblib"
+    "../embeddings.joblib"
 )
 
 print(type(data))
